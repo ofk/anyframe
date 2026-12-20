@@ -16,7 +16,7 @@ run = "dprint check && node_modules/.bin/oxfmt --check"
 
 [tasks."check"]
 description = "全検査"
-run = "mise run fmt:check && npm run lint && npm run typecheck && npm test"
+run = "mise run fmt:check && npm run lint && npm run typecheck && npm test && npm run build && sh scripts/smoke.sh"
 
 [tasks."check:changed"]
 description = "ステージ済みの変更を検査"
@@ -33,3 +33,15 @@ run = "npm run lint"
 [tasks."typecheck"]
 description = "型検査"
 run = "npm run typecheck"
+
+[tasks.dev]
+description = "開発サーバーを起動（Ctrl+C で停止）"
+run = "npm run dev"
+
+[tasks.preview]
+description = "配信物を確認"
+run = "npm run preview"
+
+[tasks.build]
+description = "型検査と静的ビルド"
+run = "npm run build"
