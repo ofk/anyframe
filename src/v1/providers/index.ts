@@ -1,7 +1,8 @@
+import { extras } from "./extra.ts";
 import type { Options } from "../params.ts";
 import type { Plan } from "../engine.ts";
 import { Failure } from "../engine.ts";
-interface Provider {
+export interface Provider {
   urlPatterns: string[];
   id: string;
   name: string;
@@ -166,9 +167,109 @@ const gist: Provider = {
     };
   },
 };
-export const catalog: Provider[] = [youtube, gist, x];
+const github: Provider = {
+  id: "github",
+  name: "GitHub",
+  hosts: ["github.com"],
+  sizing: "content",
+  example: "https://github.com/github/gitignore/blob/main/Node.gitignore",
+  urlPatterns: ["https://github.com/{owner}/{repo}/blob/{ref}/{path}"],
+  parameters: ["#L10-L30"],
+  documentation: "https://docs.github.com/en/rest/repos/contents",
+  match(url) {
+    const parts = /^\/([\w-]+\/[\w.-]+)\/blob\/([\w.-]+)\/([\w./-]+)$/.exec(url.pathname);
+    const lines = /^#L([1-9]\d{0,6})(?:-L([1-9]\d{0,6}))?$/.exec(url.hash);
+    if (!parts || (url.hash && !lines)) return undefined;
+    const start = Number(lines?.[1] ?? 1);
+    const last = Number(lines?.[2] ?? lines?.[1] ?? Infinity);
+    if (last < start) return undefined;
+    const endpoint =
+      "https://api.github.com/repos/" + parts[1] + "/contents/" + parts[3] + "?ref=" + parts[2];
+    return {
+      provider: "github",
+      sizing: "content",
+      async render(root, signal) {
+        const content = await limited(
+          await fetch(endpoint, {
+            headers: { Accept: "application/vnd.github.raw+json" },
+            signal,
+            credentials: "omit",
+            redirect: "error",
+          }),
+        );
+        const rows = content.split("\n");
+        if (content.includes("\0") || start > rows.length) throw new Failure("load_failed");
+        const code = document.createElement("pre");
+        code.textContent = rows.slice(start - 1, Math.min(last, start + 199)).join("\n");
+        root.append(code);
+        if (Math.min(last, rows.length) > start + 199) {
+          const link = document.createElement("a");
+          link.href = url.href;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "続きを読む ↗";
+          root.append(link);
+        }
+      },
+    };
+  },
+};
+function media(video: boolean): Provider {
+  const id = video ? "video" : "image";
+  const host = "interactive-examples.mdn.mozilla.net";
+  const prefix = "https://" + host + "/media/cc0-" + id + "s/";
+  return {
+    id,
+    name: video ? "Video" : "Image",
+    hosts: [host],
+    example: prefix + (video ? "flower.mp4" : "grapefruit-slice-332-332.jpg"),
+    sizing: "content",
+    documentation: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/video",
+    parameters: [],
+    urlPatterns: [prefix + (video ? "{file}.mp4" : "{file}.jpg")],
+    match(url) {
+      if (
+        !url.href.startsWith(prefix) ||
+        !(video ? /^[\w-]+\.mp4$/ : /^[\w-]+\.jpg$/).test(url.href.slice(prefix.length))
+      )
+        return undefined;
+      return {
+        provider: id,
+        sizing: "content",
+        render(root) {
+          const node = video ? document.createElement("video") : document.createElement("img");
+          return new Promise<void>((resolve, reject) => {
+            if (node instanceof HTMLVideoElement) {
+              node.controls = true;
+              node.onloadedmetadata = () => resolve();
+            } else {
+              node.alt = "埋め込み画像";
+              node.onload = () => resolve();
+            }
+            node.onerror = () => reject(new Failure("load_failed"));
+            node.src = url.href;
+            root.append(node);
+          });
+        },
+      };
+    },
+  };
+}
+
+export const catalog: Provider[] = [
+  youtube,
+  gist,
+  x,
+  github,
+  media(false),
+  media(true),
+  ...extras.filter((item) => !["figma", "codepen"].includes(item.id)),
+];
 export function select(opts: Options) {
   const url = opts.url;
   if (!url) return undefined;
-  return catalog.find((item) => item.hosts.includes(url.hostname))?.match(url, opts);
+  return catalog
+    .filter((item) => item.hosts.includes(url.hostname))
+    .map((item) => item.match(url, opts))
+    .find(Boolean);
 }

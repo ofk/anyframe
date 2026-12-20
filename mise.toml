@@ -49,3 +49,11 @@ run = "npm run build"
 [tasks.gen]
 description = "公開一覧とメタデータを再生成"
 run = "sh scripts/generate.sh && npm run build"
+
+[tasks."test:e2e"]
+description = "3 エンジンで結合テスト"
+run = "npm run build && npm run e2e"
+
+[tasks."test:e2e:smoke"]
+description = "Chromium で動作確認"
+run = "npm run build && npm run e2e -- --project=chromium"
