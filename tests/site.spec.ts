@@ -66,7 +66,20 @@ test("別 origin の親から SDK で高さを伸縮する", async ({ page }) =>
   await expect(frame).toHaveCSS("height", "180px");
 });
 test("デモは複数の通知を分離する", async ({ page }) => {
-  await page.goto("./demo/");
+  await page.goto("./");
+  await page.getByRole("link", { name: /高さ調整/ }).click();
+  await expect(page.getByRole("combobox")).toHaveValue("youtube");
+  await page.setViewportSize({ width: 375, height: 800 });
+  await expect(page.getByRole("slider")).toHaveAttribute("max", "319");
+  await page.getByRole("slider").press("Home");
+  await Promise.all(
+    [0, 1].map(async (index) =>
+      expect(page.locator("iframe").nth(index)).toHaveCSS("height", "135px"),
+    ),
+  );
+  await page.getByRole("combobox").selectOption("gist");
+  await expect(page).toHaveURL(/provider=gist/);
+  await page.getByText("無効な URL の例").click();
   await expect(page.locator("iframe")).toHaveCount(3);
   await expect(page.frameLocator("iframe").nth(2).locator("main")).toContainText("URL");
   await expect(page.frameLocator("iframe").nth(1).frameLocator("iframe").locator("pre")).toHaveText(

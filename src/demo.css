@@ -1,0 +1,106 @@
+body {
+  width: min(96%, 1224px);
+}
+main {
+  width: 100%;
+  padding: 36px 0;
+}
+h1 {
+  font-size: clamp(32px, 5vw, 52px);
+  line-height: 1.2;
+  margin: 8px 0;
+}
+.controls,
+.comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.controls {
+  margin: 24px 0;
+  align-items: center;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 16px 20px;
+  border-radius: 16px;
+}
+select,
+input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+input {
+  accent-color: var(--accent);
+  margin-inline: 0;
+  padding: 0;
+  height: 40px;
+  cursor: pointer;
+}
+section {
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+}
+h2 {
+  font-size: 19px;
+  margin: 0;
+}
+section p,
+.note {
+  font-size: 14px;
+  margin: 8px 0 16px;
+}
+.comparison p {
+  min-height: 3.2em;
+}
+code,
+output {
+  font-family: ui-monospace, monospace;
+  color: var(--accent);
+}
+output {
+  font-weight: 650;
+}
+#limit {
+  float: right;
+}
+.stage {
+  background: radial-gradient(var(--line) 1px, transparent 1px) 0 0/14px 14px;
+  margin: 12px 0;
+}
+.host {
+  width: min(100%, var(--demo-width, 100%));
+  margin: auto;
+}
+section details {
+  padding-bottom: 0;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 240px;
+  overflow: auto;
+  background: var(--paper);
+  padding: 12px;
+  margin-bottom: 0;
+}
+.note {
+  margin: 20px 0;
+}
+#invalid {
+  margin-top: 16px;
+}
+@media (max-width: 820px) {
+  body {
+    width: 94%;
+  }
+  .controls,
+  .comparison {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .comparison p {
+    min-height: 0;
+  }
+}

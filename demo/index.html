@@ -3,31 +3,66 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>anyframe</title>
-    <style>
-      body {
-        font: 16px system-ui;
-        margin: 4vw;
-      }
-      section {
-        width: 600px;
-        max-width: 100%;
-        resize: horizontal;
-        overflow: auto;
-        border: 1px solid silver;
-        margin-bottom: 16px;
-        padding: 1em;
-        box-sizing: border-box;
-      }
-      pre {
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
-      }
-    </style>
+    <title>高さ調整デモ — anyframe</title>
+    <link rel="stylesheet" href="../src/app/style.css" />
+    <link rel="stylesheet" href="../src/demo.css" />
+    <script type="module" src="../src/demo.ts"></script>
   </head>
   <body>
-    <h1>anyframe / demo</h1>
-    <p>各枠の右下をドラッグして幅を変更できます。</p>
-    <script type="module" src="../src/demo.ts"></script>
+    <header>
+      <a href="../"
+        ><b><i></i>anyframe</b></a
+      >
+      <nav><a href="../">← コード生成に戻る</a></nav>
+    </header>
+    <main>
+      <small>DEVELOPER DEMO</small>
+      <h1>高さ調整デモ</h1>
+      <p>
+        サービスを選び、スライダーで表示幅を変えてください。SDK
+        と手動受信で、同じ埋め込みの高さがどう変わるか比較できます。
+      </p>
+      <div class="controls">
+        <label>サービス<select id="provider"></select></label>
+        <label
+          >表示幅 <output id="limit" for="width"></output>
+          <input id="width" type="range" min="240" max="566" value="566" step="1"
+        /></label>
+      </div>
+      <div class="comparison">
+        <section id="sdk">
+          <h2>SDK で自動調整</h2>
+          <p><code>attachResize</code> に通知の検証と高さの変更を任せます。</p>
+        </section>
+        <section id="manual">
+          <h2>手動で通知を受信</h2>
+          <p>親ページが <code>postMessage</code> の送信元と内容を検証し、高さを変更します。</p>
+        </section>
+      </div>
+      <template id="receiver">
+        <output>サイズ通知を待っています</output>
+        <div class="stage"><div class="host"></div></div>
+        <details>
+          <summary>受信した通知（最新10件）</summary>
+          <pre></pre>
+        </details>
+      </template>
+      <p class="note">
+        数値は実際の幅 ×
+        高さです。動画は縦横比に合わせて伸縮し、固定高のサービスでは幅だけが変わります。通知は新しい順に表示します。
+      </p>
+      <details>
+        <summary>無効な URL の例</summary>
+        <section id="invalid">
+          <h2>読み込めない場合</h2>
+          <p>
+            無効な URL を渡すと、<code>unsupported</code> の通知と代替メッセージが表示されます。
+          </p>
+        </section>
+      </details>
+      <footer>
+        サンプルの表示時に外部サービスと通信します。フォームは表示の確認だけなら送信不要です。
+      </footer>
+    </main>
   </body>
 </html>
