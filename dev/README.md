@@ -11,3 +11,5 @@ v1 は未リリース。対応形式は [README](../README.md)、確認範囲は
 | 公開を準備する     | [運用と撤収](operations/release.md)・[利用者向け手順](../docs/deployment.md)                                                                                                                                                    |
 
 仕様書は 2026-12-20 の実装案を基にする。変更時は判断を ADR に残し、現行設計・テスト・利用文書を同時に更新する。実装前の案と検証済み範囲を区別する。
+
+地図の実装では [Google マップの共有用 pb](design/google-maps-pb.md) と [通常 URL の変換方針](adr/0007-maps-pb.md) を参照する。
