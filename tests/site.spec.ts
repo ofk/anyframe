@@ -23,7 +23,13 @@ test("サブパス配信とコード生成", async ({ page, request }) => {
   await page.locator("[name=ratio]").fill("2");
   await page.locator("[name=ratio]").blur();
   await expect(page.locator("textarea")).toHaveValue(/anyframe\/v1\/.*ratio=2/);
+  await expect(page.locator("#preview iframe")).toHaveAttribute("src", /[&#]id=preview/);
+  await expect(page.locator("textarea")).not.toHaveValue(/id=preview/);
+  await page.locator("#kind").selectOption("html");
+  await expect(page.locator("textarea")).toHaveValue(/<iframe.*ratio=2/);
+  await expect(page.locator("textarea")).not.toHaveValue(/id=preview/);
   await page.locator("#kind").selectOption("auto");
+  await expect(page.locator("textarea")).not.toHaveValue(/id=preview/);
   await expect(page.locator("textarea")).toHaveValue(/attachResize/);
   await Promise.all(
     [

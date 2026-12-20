@@ -114,7 +114,7 @@ const detach = () => window.removeEventListener("message", receive);
 CodePen accepts default-tab (html, css, js, result or a code tab paired with result). Figma design links may include a file name and a numeric node-id such as 123-45. Try demo/?provider=codepen or demo/?provider=figma. Both default to a fixed height (400 and 520 px respectively). Provider policies may block requests in some browsers.
 
 - `url` is required (HTTPS, up to 8192 characters, no credentials or custom ports). First value wins. Invalid optional values are ignored.
-- `id` defaults to null. Use 1–64 ASCII letters, digits, underscores or hyphens. It identifies a frame and grants no privileges.
+- The generator omits `id` from URLs and both HTML formats. The preview uses `id=preview` internally. To distinguish multiple frames, append `&id=video-1` or `&id=video-2` to the generated URL fragment before registering each receiver. Use `&amp;id=video-1` in an HTML attribute. Without an ID, the message field `id` defaults to null. Use 1–64 ASCII letters, digits, underscores or hyphens. It identifies a frame and grants no privileges.
 - `theme` accepts light, dark or auto (default). `lang` accepts a language tag and defaults to the browser language. X receives both settings.
 - `height` overrides fixed embeds (integer 1–4000 px). `ratio` overrides width divided by height (0.25–4, default 16:9, TikTok 9:16). Content embeds use the measured wrapper.
 - YouTube accepts playlist links or a video with a list ID. TikTok uses the official player at up to 360 px wide. The player may display an app prompt. Instagram supports posts and reels.

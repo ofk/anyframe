@@ -35,6 +35,10 @@ it("入力を確定したときにだけプレビューし、コピー失敗時�
   form.dispatchEvent(new Event("change"));
   const frame = document.querySelector("iframe");
   expect.assert(frame);
+  expect(new URLSearchParams(new URL(frame.src).hash.slice(1)).get("id")).toBe("preview");
+  const generated = document.querySelector("textarea");
+  expect.assert(generated);
+  expect(new URLSearchParams(new URL(generated.value).hash.slice(1)).has("id")).toBe(false);
   const send = (data: object) =>
     window.dispatchEvent(
       new MessageEvent("message", {
@@ -62,6 +66,7 @@ it("入力を確定したときにだけプレビューし、コピー失敗時�
   for (const key of ["html", "auto"]) {
     kind.value = key;
     kind.dispatchEvent(new Event("change"));
+    expect(generated.value).not.toContain("id=preview");
   }
   expect(document.querySelector("textarea")?.value).toContain("attachResize");
 });

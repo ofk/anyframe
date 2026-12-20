@@ -9,6 +9,21 @@ v1 はセルフホスト用です。[対応 URL とサンプル](../README.md#ve
 
 高さは anyframe 内の表示領域を表します。外部動画の再生可否や内側のページ全体の高さは保証できません。第三者の通信や Cookie 利用が発生する場合があります。非公開コンテンツの制限は回避できません。
 
+## 複数の埋め込みを id で区別する
+
+生成した URL、iframe HTML、自動高さ調整付き HTML には `id` を含めません。イベントログに表示される `id=preview` はプレビュー専用です。省略した場合、通知の `id` は `null` です。
+
+複数の枠を区別するには、生成した URL の末尾（`#` 以降）に `&id=video-1`、`&id=video-2` のように枠ごとに異なる値を付けます。HTML の src 属性では `&amp;id=video-1` と書きます。使える文字は半角英数字、ハイフン、アンダースコアで、長さは1〜64文字です。
+
+```js
+const src = new URL("https://embed.example.com/v1/#url=https%3A%2F%2Fyoutu.be%2FjNQXAC9IVRw");
+const params = new URLSearchParams(src.hash.slice(1));
+params.set("id", "video-1");
+src.hash = params.toString();
+```
+
+SDK には設定後の `src.href` を渡し、同じ値を iframe に指定します。手動受信では `event.origin` と `event.source` を検証したうえで `event.data.id` を照合してください。[受信コード例](../README.md#embedding)も参照できます。
+
 ## 対応サービスを調べる
 
 ヘッダーの「対応サービス」から、サービス名・ドメイン・URL 形式で検索できます。通常の URL と埋め込み専用 URL は別々に掲載しています。各サービスの「サンプルを試す」を開いて例を選ぶと、同じタブでコード生成画面に戻り、URL の入力、プレビュー、コード生成まで自動で進みます。「高さ調整デモ」では SDK と手動受信を比較できます。プログラムで利用する場合は「JSON を開く」から `v1/providers.json` を参照してください。

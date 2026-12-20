@@ -33,7 +33,7 @@ function update() {
   stop?.();
   host.replaceChildren();
   log.replaceChildren();
-  const p = new URLSearchParams({ id: "preview" });
+  const p = new URLSearchParams();
   for (const control of form.querySelectorAll("input,select"))
     if (
       (control instanceof HTMLInputElement || control instanceof HTMLSelectElement) &&
@@ -59,7 +59,7 @@ function update() {
   status.textContent = plan.provider + " · 読み込み中";
   stop = mount(
     host,
-    src,
+    src + "&id=preview",
     (message) => {
       const item = document.createElement("li");
       item.textContent = JSON.stringify(message);
