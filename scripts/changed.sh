@@ -8,5 +8,5 @@ git diff --cached --check
 if git diff --cached --name-only --no-renames | grep -qv '\.md$' || ! git diff --cached --diff-filter=DR --quiet; then
   mise run check
 else
-  dprint check
+  dprint check && node_modules/.bin/vitest run tests/docs.test.ts
 fi

@@ -4,12 +4,12 @@ Many services. One iframe.
 
 A self-hostable static site for embedding public content and reporting its display size to the parent page.
 
-**Design stage.** There is no runnable build, hosted URL or verified provider yet. The first targets are X, GitHub Gist and YouTube. MIT is intended, pending confirmation.
+**Unreleased.** Bring your own HTTPS host. There is no official deployment yet. MIT is proposed, pending confirmation.
 
 - [Japanese guide](docs/README.md) · [Hosting requirements](docs/deployment.md)
 - [Development guide](dev/README.md) · [v1 specification in Japanese](dev/design/anyframe-spec.md)
 
-## Planned integration
+## Integration
 
 Host the embed on a separate HTTPS origin. Replace the example base URL with your deployment directory, including its trailing slash.
 
@@ -21,13 +21,13 @@ embed.hash = new URLSearchParams({
 }).toString();
 ```
 
-For automatic resizing, follow the [receiver example](dev/design/anyframe-spec.md#9-利用側の契約). Derive the expected origin and ID from the planned embed URL. Register the listener before assigning the URL and inserting the frame. Verify both origin and source, then validate the message and bound the height. The optional SDK will handle these checks. A resize describes the embed box. Playback and access to third-party content depend on the provider. Keep secrets out of URLs. Third parties may use storage or make network requests.
+For automatic resizing, follow the [receiver example](dev/design/anyframe-spec.md#9-利用側の契約). Derive the expected origin and ID from the planned embed URL. Register the listener before assigning the URL and inserting the frame. Verify both origin and source, then validate the message and bound the height. The optional SDK handles these checks. A resize describes the embed box. Playback and access to third-party content depend on the provider. Keep secrets out of URLs. Third parties may use storage or make network requests.
 
-See the draft for [parameters](dev/design/anyframe-spec.md#5-呼び出し仕様), [provider formats](dev/design/anyframe-spec.md#6-provider), [events and errors](dev/design/anyframe-spec.md#8-通知-api子から親) and [versioning](dev/design/anyframe-spec.md#33-バージョニング).
+See the specification for [parameters](dev/design/anyframe-spec.md#5-呼び出し仕様), [provider formats](dev/design/anyframe-spec.md#6-provider), [events and errors](dev/design/anyframe-spec.md#8-通知-api子から親) and [versioning](dev/design/anyframe-spec.md#33-バージョニング).
 
-## Planned development environment
+## Development environment
 
-Node.js 24.24.0 and npm 11.21.3 for development and builds only. The target stack is strict TypeScript, Vite, Vitest and Playwright. See the [setup plan](dev/development.md) and [provider checklist](dev/design/architecture.md). Package files and tasks are pending.
+Node.js 24.24.0 and npm 11.21.3 for development and builds only. The stack uses strict TypeScript, Vite, Vitest and Playwright. See the [setup plan](dev/development.md) and [provider checklist](dev/design/architecture.md). Run `npm ci`, then `npm run build`. Preview with `DEV_SLOT=0 npm run preview` on port 28401. For development set DEV_SLOT and run `npm run dev`, `npm run typecheck` and `npm test`. Use `mise run check` and `mise run test:e2e` after setup.
 
 ## Verified URL examples
 
@@ -55,3 +55,67 @@ Node.js 24.24.0 and npm 11.21.3 for development and builds only. The target stac
 - [Bluesky](https://bsky.app/profile/did:plc:z72i7hdynmk6r22z27h6tvur/post/3n4xmoj7k2c26) — https://bsky.app/profile/{did}/post/{rkey} (fixed)
 
 <!-- /providers -->
+
+## Embedding
+
+Open the generator, choose a sample or submit an HTTPS URL and copy the desired snippet. Input goes into the fragment exactly once. Recreate the frame when changing it. A minimal fixed-height example follows.
+
+```html
+<iframe title="Embedded content" src="https://embed.example.com/v1/#url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DjNQXAC9IVRw"
+  sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation"
+  allow="fullscreen; encrypted-media; picture-in-picture" referrerpolicy="no-referrer"
+  loading="lazy" style="display:block;width:100%;height:360px;border:0"></iframe>
+```
+
+For automatic height, use the URL created under Integration and run the following in a module. The host must allow cross-origin module requests.
+
+```js
+const frame = document.createElement("iframe");
+frame.title = "Embedded content";
+frame.sandbox.value = "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation";
+frame.allow = "fullscreen; encrypted-media; picture-in-picture";
+frame.referrerPolicy = "no-referrer";
+frame.style.cssText = "display:block;width:100%;height:360px;border:0";
+const { attachResize } = await import(new URL("resize.js", embed).href);
+const detach = attachResize(frame, { src: embed.href, maxHeight: 4000 });
+frame.src = embed.href;
+document.body.append(frame);
+```
+
+Call `detach()` before removal. To receive resize messages manually, replace the import and attach lines with the following.
+
+```js
+function receive(event) {
+  const m = event.data;
+  if (event.origin !== embed.origin || event.source !== frame.contentWindow) return;
+  if (!m || m.source !== "embed" || m.version !== 1 || m.id !== "video-1") return;
+  if (m.type === "resize" && Number.isSafeInteger(m.height) && m.height > 0 && m.height <= 4000)
+    frame.style.height = m.height + "px";
+}
+window.addEventListener("message", receive);
+const detach = () => window.removeEventListener("message", receive);
+```
+
+## v1 contract
+
+- `url` is required (HTTPS, up to 8192 characters, no credentials or custom ports). First value wins. Invalid optional values are ignored.
+- `id` defaults to null. Use 1–64 ASCII letters, digits, underscores or hyphens. It identifies a frame and grants no privileges.
+- `theme` accepts light, dark or auto (default). `lang` accepts a language tag and defaults to the browser language. X receives both settings.
+- `height` overrides fixed embeds (integer 1–4000 px). `ratio` overrides width divided by height (0.25–4, default 16:9). Content embeds use the measured wrapper.
+- YouTube accepts integer seconds in start or t. Gist accepts file. GitHub supports single-segment refs and line anchors such as #L10-L30. GitHub responses are capped at 1 MiB and file views at 200 lines. Direct media is restricted to the listed MDN directories.
+
+All messages carry source "embed", version 1, id and type. See the deployed `v1/schema.json` and `v1/types.d.ts` for the full contract.
+
+| Event       | Timing and fields                                                                                                           |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------- |
+| ready       | Once before initialization. Includes provider and sizing, plus ratio or recommendedHeight when applicable.                  |
+| rendered    | Initialization finished for provider.                                                                                       |
+| resize      | Positive integer width and height in CSS pixels, initially and on change, including fallback content. May precede rendered. |
+| unsupported | Missing, unsafe or unsupported target.                                                                                      |
+| error       | Detected initialization failure. Code is load_failed, not_found, timeout (10 seconds), rate_limited or config_required.     |
+
+Handle unsupported, error and excess height with a safe link or alternate UI. Host widgets on a dedicated origin separate from authenticated apps. Same-origin previews do not offer complete isolation. Provider outages and browser policies may affect results.
+
+## Self-hosting and compatibility
+
+Fork the repository and publish the contents of `dist/` including dotfiles to a Pages branch or any HTTPS static host with directory indexes. Preserve relative paths. Use `/demo/` to compare receivers and validate from a different origin. Set VITE_EMBED_URL to a trusted absolute HTTPS v1 directory with a trailing slash at build time to separate preview and embed origins. Keep v1 assets when introducing breaking changes under v2.

@@ -1,20 +1,20 @@
 # v1 の責務と拡張手順
 
-[仕様書](anyframe-spec.md)第4〜12章の実装方針。以下のファイルは予定。
+[仕様書](anyframe-spec.md)第4〜12章の実装方針。
 
 ## データの流れ
 
 1. `src/app/` は URL 入力を Enter、表示、サンプル選択で確定する。入力途中に通信しない。設定変更時は古い受信を解除して iframe を再生成する。日本語のラベル、キーボード操作、読み上げ可能な状態表示、件数制限付きログ、URL・HTML・自動調整コードのコピーを備える。[UI 文言の参考](https://smarthr.design/products/contents/ui-text/app-writing/)
 2. `src/v1/params.ts` は fragment を一度だけ解析し、重複は先頭を採用する。必須 URL の不備は unsupported、未知・不正な任意値は無視する。第5章の範囲を適用し、auto を解決してから渡す。URLSearchParams に渡す前に再エンコードしない。
-3. `src/v1/providers/index.ts` は型安全なアダプターで match、getSizing、render を接続する。選択後に共通層が ready を一度送り、10秒で初期化を打ち切る。AbortSignal と古い描画先の切り離しで遅延完了を無効にする。
-4. `events.ts` は rendered・unsupported・error のどれか一つで初期化を終える。`measure.ts` は初回と ResizeObserver 通知時に #embed の幅・高さを切り上げ、正の値で前回と異なる組だけを送る。幅だけの変更、縮小、代替表示も対象。resize は rendered に先行し得る。100vh や親の高さに依存させない。
-5. `src/v1/resize.ts` は親用 ES module。attachResize を src 設定前に登録し、解除関数を返す。origin、contentWindow、source、version、id、イベント別の型とサイズを検証する。既定上限4000px。遅延読み込み前から ready の期限を数えない。`src/demo/` で手動受信と SDK を比較する。
+3. `src/v1/providers/index.ts` はmatch で検証済みの入力からサイズ方式と render を持つ Plan を返す。選択後に共通層が ready を一度送り、10秒で初期化を打ち切る。AbortSignal と古い描画先の切り離しで遅延完了を無効にする。
+4. `engine.ts` は rendered・unsupported・error のどれか一つで初期化を終える。同じモジュールで初回と ResizeObserver 通知時に #embed の幅・高さを切り上げ、正の値で前回と異なる組だけを送る。幅だけの変更、縮小、代替表示も対象。resize は rendered に先行し得る。100vh や親の高さに依存させない。
+5. `src/v1/resize.ts` は親用 ES module。attachResize を src 設定前に登録し、解除関数を返す。origin、contentWindow、source、version、id、イベント別の型とサイズを検証する。既定上限4000px。遅延読み込み前から ready の期限を数えない。`src/demo.ts` で手動受信と SDK を比較する。
 
 ## Provider を追加する
 
 - 最初に公式資料と実際の通信を調べ、公開 URL 例、拒否例、ホスト、パス、ID、許可パラメータ、サイズ方式、テーマ・言語、制約、権限、必要な通信先を記録する。
 - 正常・境界・拒否テストを書き、共通検証済み URL を完全一致のホストと固有ルールで絞る。公式 URL は固定した送信先から組み立てる。取得テキストは textContent で表示する。Provider は親を操作しない。
-- X は公式 createTweet、Gist は公開 API とテキスト描画を第一候補、YouTube は nocookie の16対9を初期値とする。Gist の取得量、複数ファイル、切り詰め、レート制限と CORS は実測する。形式ごとの条件は第6章に従う。
+- X は公式 createTweet、Gist は公開 API とテキスト描画、YouTube は nocookie の16対9を初期値とする。Gist の取得量、複数ファイル、切り詰め、レート制限と CORS は実測する。形式ごとの条件は第6章に従う。
 - 埋め込み HTML 冒頭の CSP は default-src 'none' から必要な送信先だけを許可する。第11章の例は検証用。inline script、eval、top navigation を許可しない。外側の no-referrer と内側の strict-origin-when-cross-origin を区別する。安全な代替リンクだけを _blank、noopener noreferrer で開く。
 - [受け入れ試験](../testing.md)後、検証済み形式だけを登録メタデータからトップの例・README 対応表・providers.json に出力する。urlPatterns は説明用。照合ロジックを代替しない。
 - schema.json、types.d.ts、SDK、llms.txt、両言語の利用例を同じ変更で検証する。生成物は生成元から更新する。未検証の表示成功や内側文書の高さを保証しない。

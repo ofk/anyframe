@@ -71,8 +71,3 @@ it("JSON Schema と受信条件が一致する", async () => {
   for (const data of valid) expect(validate(data)).toBe(true);
   for (const data of invalid) expect(validate(data)).toBe(false);
 });
-it("公開対応一覧は登録内容と一致する", async () => {
-  const { listing } = await import("../scripts/metadata");
-  const { readFileSync } = await import("node:fs");
-  expect(readFileSync("README.md", "utf8")).toContain(listing);
-});
