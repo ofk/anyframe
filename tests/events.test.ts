@@ -64,3 +64,15 @@ it("親は正しい相手だけを受け入れ上限を守り解除できる", (
   expect(frame.style.height).toBe("40px");
   expect(onEvent).toHaveBeenCalledTimes(2);
 });
+it("JSON Schema と受信条件が一致する", async () => {
+  const { Ajv } = await import("ajv");
+  const { schema } = await import("../scripts/metadata");
+  const validate = new Ajv().compile(schema);
+  for (const data of valid) expect(validate(data)).toBe(true);
+  for (const data of invalid) expect(validate(data)).toBe(false);
+});
+it("公開対応一覧は登録内容と一致する", async () => {
+  const { listing } = await import("../scripts/metadata");
+  const { readFileSync } = await import("node:fs");
+  expect(readFileSync("README.md", "utf8")).toContain(listing);
+});

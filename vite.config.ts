@@ -1,3 +1,4 @@
+import { providers, schema, guide } from "./scripts/metadata.ts";
 import { defineConfig } from "vite";
 import { ports } from "./scripts/ports.ts";
 import { readFileSync } from "node:fs";
@@ -14,6 +15,15 @@ export default defineConfig({
   plugins: [
     {
       name: "version",
+      generateBundle() {
+        for (const [fileName, source] of Object.entries({
+          "v1/providers.json": JSON.stringify({ version: 1, providers }, null, 2),
+          "v1/schema.json": JSON.stringify(schema, null, 2),
+          "llms.txt": guide,
+        })) {
+          this.emitFile({ type: "asset", fileName, source });
+        }
+      },
       transformIndexHtml(html) {
         return html.replace(
           "</head>",

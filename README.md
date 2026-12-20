@@ -28,3 +28,13 @@ See the draft for [parameters](dev/design/anyframe-spec.md#5-呼び出し仕様)
 ## Planned development environment
 
 Node.js 24.24.0 and npm 11.21.3 for development and builds only. The target stack is strict TypeScript, Vite, Vitest and Playwright. See the [setup plan](dev/development.md) and [provider checklist](dev/design/architecture.md). Package files and tasks are pending.
+
+## Verified URL examples
+
+<!-- providers -->
+
+- [YouTube](https://www.youtube.com/watch?v=jNQXAC9IVRw) — https://www.youtube.com/watch?v={videoId} (ratio)
+- [GitHub Gist](https://gist.github.com/octocat/6cad326836d38bd3a7ae) — https://gist.github.com/{user}/{id} (content)
+- [X](https://x.com/jack/status/20) — https://x.com/{user}/status/{id} (content)
+
+<!-- /providers -->

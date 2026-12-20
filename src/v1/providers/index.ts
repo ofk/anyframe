@@ -2,6 +2,7 @@ import type { Options } from "../params.ts";
 import type { Plan } from "../engine.ts";
 import { Failure } from "../engine.ts";
 interface Provider {
+  urlPatterns: string[];
   id: string;
   name: string;
   hosts: string[];
@@ -29,6 +30,7 @@ function frame(provider: string, src: string, ratio: number): Plan {
 }
 const youtube: Provider = {
   id: "youtube",
+  urlPatterns: ["https://www.youtube.com/watch?v={videoId}"],
   name: "YouTube",
   hosts: ["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"],
   example: "https://www.youtube.com/watch?v=jNQXAC9IVRw",
@@ -65,6 +67,7 @@ declare global {
 }
 const x: Provider = {
   id: "x",
+  urlPatterns: ["https://x.com/{user}/status/{id}"],
   name: "X",
   hosts: ["twitter.com", "mobile.twitter.com", "x.com"],
   example: "https://x.com/jack/status/20",
@@ -123,6 +126,7 @@ export async function limited(response: Response) {
 }
 const gist: Provider = {
   id: "gist",
+  urlPatterns: ["https://gist.github.com/{user}/{id}"],
   name: "GitHub Gist",
   hosts: ["gist.github.com"],
   example: "https://gist.github.com/octocat/6cad326836d38bd3a7ae",

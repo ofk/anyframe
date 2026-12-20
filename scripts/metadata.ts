@@ -1,0 +1,78 @@
+import { catalog } from "../src/v1/providers/index.ts";
+const pixel = { type: "integer", minimum: 1, maximum: Number.MAX_SAFE_INTEGER };
+function variant(type: string, properties: Record<string, object>, provider = false) {
+  return {
+    type: "object",
+    required: [
+      "source",
+      "version",
+      "id",
+      "type",
+      ...Object.keys(properties),
+      ...(provider ? ["provider"] : []),
+    ],
+    properties: {
+      source: { const: "embed" },
+      version: { const: 1 },
+      id: { anyOf: [{ type: "null" }, { type: "string", pattern: "^[a-zA-Z0-9_-]{1,64}$" }] },
+      type: { const: type },
+      provider: { type: "string", minLength: 1 },
+      ...properties,
+    },
+  };
+}
+export const schema = {
+  oneOf: [
+    variant("ready", { sizing: { const: "content" } }, true),
+    variant(
+      "ready",
+      { sizing: { const: "ratio" }, ratio: { type: "number", minimum: 0.25, maximum: 4 } },
+      true,
+    ),
+    variant("ready", { sizing: { const: "fixed" }, recommendedHeight: pixel }, true),
+    variant("rendered", {}, true),
+    variant("resize", { width: pixel, height: pixel }),
+    variant("unsupported", {}),
+    variant("error", {
+      code: { enum: ["load_failed", "timeout", "not_found", "rate_limited", "config_required"] },
+    }),
+  ],
+};
+export const providers = catalog.map(
+  ({ id, name, example, hosts, sizing, parameters, documentation, urlPatterns }) => ({
+    id,
+    name,
+    hosts,
+    sizing,
+    parameters,
+    documentation,
+    urlPatterns,
+    examples: [example],
+    theme: id === "x",
+    language: id === "x",
+    requiresConfiguration: false,
+  }),
+);
+export const listing = providers
+  .map(
+    (p) =>
+      "- [" +
+      p.name +
+      "](" +
+      p.examples[0] +
+      ") — " +
+      p.urlPatterns.join(", ") +
+      " (" +
+      p.sizing +
+      ")",
+  )
+  .join("\n");
+export const guide = `# anyframe
+
+Embed public content on a separate HTTPS origin. Resolve ./v1/ relative to this directory.
+Set the fragment with URLSearchParams({ url, id, theme, lang }). Never include secrets.
+Only use formats listed in [providers](./v1/providers.json).
+Verify message origin, source, id and version. [Events](./v1/schema.json) include ready, rendered, resize, error and unsupported.
+Register [attachResize](./v1/resize.js) before assigning src. [Types](./v1/types.d.ts) · [Demo](./demo/)
+Rendered does not guarantee playback. Sizes refer to the embed box. Never promise access to the inner document or support for unknown services.
+`;

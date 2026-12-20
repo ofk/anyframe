@@ -45,3 +45,7 @@ run = "npm run preview"
 [tasks.build]
 description = "型検査と静的ビルド"
 run = "npm run build"
+
+[tasks.gen]
+description = "公開一覧とメタデータを再生成"
+run = "sh scripts/generate.sh && npm run build"
