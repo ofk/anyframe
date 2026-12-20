@@ -32,7 +32,7 @@ it("対応サービスと URL 形式を公開一覧と同期し、サービス�
   );
   expect(document.querySelector("#osm .examples a")?.getAttribute("title")).toContain("/#map=");
   const originals = document.querySelectorAll<HTMLAnchorElement>("article .original");
-  expect(originals).toHaveLength(2);
+  expect(originals).toHaveLength(1);
   for (const original of originals) {
     const row = original.closest("article");
     expect.assert(row);

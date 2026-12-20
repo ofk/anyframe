@@ -37,6 +37,8 @@ Use the public content URL where possible. For entries marked “embed URL only�
 
 Google Slides accepts published links ending in `/pub` and publicly shared presentations ending in `/edit`. SlideShare accepts slideshow links ending in a numeric ID. OpenStreetMap converts `#map=zoom/lat/lon` to bounds using the actual iframe dimensions at first display. Subsequent resizes preserve the map’s current pan and zoom. All three still accept their embed URLs.
 
+Google Maps uses the initial iframe height to convert a map center and zoom into a shared embed. A coordinate search adds a pin. The directory also includes satellite and facility examples. This conversion depends on an undocumented format. For shortened links, directions, or unsupported locations, use the iframe URL from Share → Embed a map.
+
 For Google Forms, use the published respondent link ending in `/viewform`. The generated iframe adds `allow-forms` only for this provider. Add that sandbox token to your own outer iframe when embedding forms. Pre-filled values are dropped. Short links such as forms.gle and TikTok share redirects must be opened first.
 
 For local Niconico playback, use localhost. The player may return HTTP 403 on 127.0.0.1.
@@ -51,6 +53,7 @@ For local Niconico playback, use localhost. The player may return HTTP 403 on 12
 - [Figma](https://www.figma.com/design/nrPSsILSYjesyc5UHjYYa4) — https://www.figma.com/design/{key} (fixed)
 - [GitHub Gist](https://gist.github.com/octocat/6cad326836d38bd3a7ae) — https://gist.github.com/{user}/{id} (content)
 - [Google Forms](https://docs.google.com/forms/d/e/1FAIpQLSd4Kedm-AlsaNGAR6IhKentMQmRD9PZuVarzYTD8797mvgzGQ/viewform) — https://docs.google.com/forms/d/e/{id}/viewform (fixed)
+- [Google Maps](https://www.google.com/maps/@35.65858,139.74543,15z) — https://www.google.com/maps/@{lat},{lng},{zoom}z, https://www.google.com/maps?q={lat},{lng}&z={zoom}, https://www.google.com/maps/search/?api=1&query={lat},{lng}, https://www.google.com/maps/@?api=1&map_action=map&center={lat},{lng}&zoom={zoom}, https://www.google.com/maps/place/{place}/@{lat},{lng},{zoom}z/data={data}, https://www.google.com/maps?cid={cid}, https://www.google.com/maps?ftid={ftid}, https://www.google.com/maps/embed?pb={pb} (fixed)
 - [Google Slides](https://docs.google.com/presentation/d/e/2PACX-1vTsSj-oftLksGEKTkzCoBSIpzooO61ZMGAUzoGBv7u20OzMQK8ctX3gCpWTMm4UowrrWumFrdQsY0Cd/pub) — https://docs.google.com/presentation/d/e/{id}/pub, https://docs.google.com/presentation/d/{id}/edit, https://docs.google.com/presentation/d/{id}/view, https://docs.google.com/presentation/d/{id}/preview, https://docs.google.com/presentation/d/{id}/present, https://docs.google.com/presentation/d/{id}/embed, https://docs.google.com/presentation/d/e/{id}/embed, https://docs.google.com/presentation/d/e/{id}/pubembed (ratio)
 - [Instagram](https://www.instagram.com/p/CUbHfhpswxt/) — https://www.instagram.com/p/{code}/, https://www.instagram.com/reel/{code}/ (content)
 - [JSFiddle](https://jsfiddle.net/hw9rcLL8/) — https://jsfiddle.net/{id}/ (fixed)
@@ -66,7 +69,6 @@ For local Niconico playback, use localhost. The player may return HTTP 403 on 12
 - [X](https://x.com/jack/status/20) — https://x.com/{user}/status/{id}, https://twitter.com/{user}/status/{id}, https://mobile.twitter.com/{user}/status/{id} (content)
 - [YouTube](https://www.youtube.com/watch?v=jNQXAC9IVRw) — https://www.youtube.com/watch?v={videoId}, https://youtu.be/{videoId}, https://www.youtube.com/shorts/{videoId}, https://www.youtube.com/live/{videoId}, https://www.youtube.com/embed/{videoId}, https://www.youtube.com/playlist?list={playlistId} (ratio)
 - [ニコニコ動画](https://www.nicovideo.jp/watch/sm9) — https://www.nicovideo.jp/watch/{id}, https://nico.ms/{id} (ratio)
-- [Google Maps](https://www.google.com/maps/embed?pb=!1m13!1m8!1m3!1d6483.4959899234445!2d139.74543!3d35.65858!3m2!1i1024!2i768!4f13.1!3m2!1m1!2s!5e0!3m2!1sen!2sjp!4v1797776266594!5m2!1sen!2sjp) — https://www.google.com/maps/embed?pb={pb} (fixed, embed URL only)
 - [Speaker Deck](https://speakerdeck.com/player/923574ea8b1b487a8625ae8012497051) — https://speakerdeck.com/player/{id} (ratio, embed URL only)
 
 <!-- /providers -->
@@ -117,7 +119,7 @@ CodePen accepts default-tab (html, css, js, result or a code tab paired with res
 
 - `url` is required (HTTPS, up to 8192 characters, no credentials or custom ports). First value wins. Invalid optional values are ignored.
 - The generator omits `id` from URLs and both HTML formats. The preview uses `id=preview` internally. To distinguish multiple frames, append `&id=video-1` or `&id=video-2` to the generated URL fragment before registering each receiver. Use `&amp;id=video-1` in an HTML attribute. Without an ID, the message field `id` defaults to null. Use 1–64 ASCII letters, digits, underscores or hyphens. It identifies a frame and grants no privileges.
-- `theme` accepts light, dark or auto (default). `lang` accepts a language tag and defaults to the browser language. X receives both settings.
+- `theme` accepts light, dark or auto (default). `lang` accepts a language tag and defaults to the browser language. X receives both settings. Google Maps uses the language and optional region when generating a new embed. A supplied pb keeps its own settings.
 - `height` overrides fixed embeds (integer 1–4000 px). `ratio` overrides width divided by height (0.25–4, default 16:9, TikTok 9:16, Docswell 4:3). Content embeds use the measured wrapper. Width-limited cards are centered. When the available card width changes, note reloads to report its new height. Fixed embeds such as Google Forms may still have internal whitespace or scrolling.
 - YouTube accepts playlist links or a video with a list ID. TikTok uses the official player at up to 360 px wide. The player may display an app prompt. Instagram supports posts and reels.
 - Apple Podcasts accepts shows and episodes (the i parameter selects the episode). Spotify accepts tracks, albums, playlists, shows and episodes. Use a stand.fm episode page for a single broadcast.

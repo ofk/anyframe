@@ -38,7 +38,7 @@ it("地図の必須項目と CodePen の許可項目を確認する", () => {
     url.hash = "";
     url.search = "?default-tab=js";
     const opts = parse("", false);
-    expect(Boolean(item.match(url, opts))).toBe(!["osm", "maps"].includes(item.id));
+    expect(Boolean(item.match(url, opts))).toBe(item.id !== "osm");
     expect(item.match(new URL("https://example.org"), opts)).toBeUndefined();
   }
 });
@@ -379,4 +379,76 @@ it("note は幅の変化が落ち着いた後だけ読み直して高さを再�
     vi.useRealTimers();
     reload.mockRestore();
   }
+});
+async function googlePb(path: string) {
+  const host = await render("https://www.google.com/maps" + path);
+  const frame = host.querySelector("iframe");
+  expect.assert(frame);
+  const url = new URL(frame.src);
+  expect(url.origin + url.pathname).toBe("https://www.google.com/maps/embed");
+  return url.searchParams.get("pb");
+}
+it("Google マップの中心だけの URL にピンは付けない", async () => {
+  const value = await googlePb("/@35.65858,139.74543,15z?entry=ttu");
+  expect(value).toMatch(/^!1m5!1m4!1m3!1d[\d.]+!2d139\.74543!3d35\.65858$/);
+  expect(Number(value?.split("!1d")[1]?.split("!")[0])).toBeCloseTo(
+    (6078.27749055323 * 380) / 360,
+    8,
+  );
+});
+it.each([
+  ["/search/?api=1&query=0%2C30", "!3m2!1m1!2s0.0000000 30.0000000"],
+  ["?q=-33.8688,151.2093&z=12", "!2d151.2093!3d-33.8688!3m2!1m1!2s-33.8688000 151.2093000"],
+  [
+    "/place/35.65858,139.74543/@35.65858,139.74043,15z",
+    "!2d139.74043!3d35.65858!3m2!1m1!2s35.6585800 139.7454300",
+  ],
+  ["/@?api=1&map_action=map&center=60.17,24.94&zoom=17&basemap=satellite", "!2d24.94!3d60.17!5e1"],
+  ["/@?api=1&map_action=map&center=0,0", "!2d0!3d0"],
+  ["/@0,0,12.5z/data=!3m1!1e3", "!2d0!3d0!5e1"],
+  ["?cid=5195627782660688349", "!1m3!3m2!1m1!1s0x0:0x481a93f0d2a409dd"],
+  ["?ftid=0x123%3A0xabc", "!1m3!3m2!1m1!1s0x123:0xabc"],
+  [
+    "/place/Tower/@35,139,16z/data=!4m5!3m4!1s0x123:0xabc!8m2!3d35!4d139",
+    "!2d139!3d35!3m2!1m1!1s0x123:0xabc",
+  ],
+  ["/place/Tower/@35,139,16z/data=!3d35.1!4d139.2", "!2s35.1000000 139.2000000"],
+] as const)("Google マップの選択位置と種別を反映する %s", async (path, expected) => {
+  expect(await googlePb(path)).toContain(expected);
+});
+it.each([
+  "/@86,0,15z",
+  "/@0,-181,15z",
+  "/@0,0,23z",
+  "/@0,0,15z/evil",
+  "/place/Tokyo",
+  "/place/Tower/@35,139,16z/data=!1s0xZZ:0x123",
+  "/place/Tower/@95,139,16z/data=!1s0x123:0xabc",
+  "/@?api=1&map_action=map",
+  "/place/Tokyo/@35,139,15z",
+  "/dir/A/B/@35,139,15z",
+  "?cid=0",
+  "?cid=18446744073709551616",
+  "?cid=abc",
+  "?ftid=0xabc:0x1!5e1",
+  "?q=Tokyo",
+  "?q=1,2&z=abc",
+  "/@?map_action=pano&center=30,20",
+  "/embed",
+  "/search/?api=1&query=91,0",
+])("変換できない Google マップを拒否する %s", (path) => {
+  const url = "https://www.google.com/maps" + path;
+  expect(select(parse(new URLSearchParams({ url }).toString(), false))).toBeUndefined();
+});
+it.each([
+  ["ja-JP", "!5m2!1sja!2sjp"],
+  ["en", "!5m1!1sen"],
+] as const)("Google マップの生成時に言語指定 %s を反映する", async (lang, suffix) => {
+  const url = "https://www.google.com/maps/@35,139,12z";
+  const plan = select(parse(new URLSearchParams({ url, lang }).toString(), false));
+  const host = document.createElement("div");
+  await plan?.render(host, new AbortController().signal);
+  const src = host.querySelector("iframe")?.src;
+  expect.assert(src);
+  expect(new URL(src).searchParams.get("pb")?.endsWith(suffix)).toBe(true);
 });

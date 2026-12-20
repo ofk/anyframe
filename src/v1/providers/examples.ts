@@ -2,6 +2,7 @@ import { catalog } from "./index.ts";
 const primaryLabels = new Map([
   ["applepodcasts", "番組"],
   ["instagram", "投稿"],
+  ["maps", "地図"],
   ["spotify", "曲"],
   ["youtube", "動画"],
 ]);
@@ -23,6 +24,24 @@ export const samples = [
     provider: "instagram",
     label: "リール",
     url: "https://www.instagram.com/reel/DeTUk4sDSp-/",
+  },
+  {
+    id: "maps-pin",
+    provider: "maps",
+    label: "ピン",
+    url: "https://www.google.com/maps/search/?api=1&query=35.65858,139.74543",
+  },
+  {
+    id: "maps-hybrid",
+    provider: "maps",
+    label: "航空写真",
+    url: "https://www.google.com/maps/@?api=1&map_action=map&center=35.65858,139.74543&zoom=15&basemap=satellite",
+  },
+  {
+    id: "maps-place",
+    provider: "maps",
+    label: "施設",
+    url: "https://www.google.com/maps?cid=5195627782660688349",
   },
   {
     id: "spotify-album",

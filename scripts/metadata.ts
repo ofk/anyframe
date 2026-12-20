@@ -62,7 +62,7 @@ export const providers = catalog.map(
     urlPatterns,
     examples: samples.filter((item) => item.provider === id).map((item) => item.url),
     theme: id === "x",
-    language: id === "x",
+    language: parameters.includes("lang"),
     requiresConfiguration: false,
   }),
 );

@@ -272,7 +272,7 @@ v1 の目標と拡張候補を以下に示す。表のサービスは実装済�
 | Gist     | gist.github.com/{user}/{id}。ユーザー名は英数字・- の1〜39文字、ID は16進20〜40文字。必要に応じて ?file=                       | 公式スクリプトを隔離して実行       |
 | CodePen  | codepen.io/{user}/pen/{id}                                                                                                     | 公式 embed URL。default-tab を許可 |
 | Bluesky  | bsky.app/profile/{actor}/post/{rkey}                                                                                           | 公式埋め込み                       |
-| Maps     | Google Maps の公式共有埋め込み URL、OpenStreetMap の地図 URL または公式埋め込み URL                                            | 公式 iframe                        |
+| Maps     | Google Maps の地図 URL または公式共有埋め込み URL、OpenStreetMap の地図 URL または公式埋め込み URL                             | 公式 iframe                        |
 
 #### X
 
@@ -306,7 +306,7 @@ v1 の目標と拡張候補を以下に示す。表のサービスは実装済�
 
 #### Google Maps と静的地図
 
-- まず共有メニューの公式 iframe の src を入力として受け付ける。通常の地図 URL や短縮共有 URL がすべて変換できるとは保証しない。
+- Google マップは [共有用 pb の解析](google-maps-pb.md) と [ADR 0007](../adr/0007-maps-pb.md) に従う。中心指定、座標検索、施設 ID を受け付ける。初回実測高から倍率を換算する。緯度は±85.05112878度、経度は±180度、倍率は0〜22。施設 ID だけの場合は Google 側の表示範囲に従う。共有用 iframe の src も受け付ける。短縮 URL は展開しない。
 - Maps Embed API を利用するモードはセルフホスト設定のオプションとし、キーと適切な制限設定を必要とする。
 - Maps Static API は画像を返すが API キーと課金設定が必要。署名用の秘密鍵をブラウザ向けファイルに置かない。必要なら外部で生成した正規の署名済み URL を使用する。
 - 地図の著作権表示、利用規約、公式 UI を維持する。
@@ -314,7 +314,7 @@ v1 の目標と拡張候補を以下に示す。表のサービスは実装済�
 
 #### スライド・デザイン
 
-ドクセルと SlideShare は通常ページの ID を使用できる。SlideShare は末尾の数値 ID を公式プレーヤーに渡す。Google スライドは公開リンクの /d/e/{id}/pub と共有リンクの /d/{id}/edit 等をそれぞれ同じ ID の /embed に変換する。既存の埋め込み URL も維持する。Speaker Deck と Google マップは embedOnly とし、同じ url に公式 iframe の src を指定する。サンプルを分け、通常ページの URL には取得方法を案内する。
+ドクセルと SlideShare は通常ページの ID を使用できる。SlideShare は末尾の数値 ID を公式プレーヤーに渡す。Google スライドは公開リンクの /d/e/{id}/pub と共有リンクの /d/{id}/edit 等をそれぞれ同じ ID の /embed に変換する。既存の埋め込み URL も維持する。Speaker Deck は embedOnly とし、同じ url に公式 iframe の src を指定する。サンプルを分け、通常ページの URL には取得方法を案内する。
 
 ## 7. 描画と高さ調整
 

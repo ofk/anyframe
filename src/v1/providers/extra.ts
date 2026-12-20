@@ -1,3 +1,4 @@
+import { googleMap } from "./google-maps.ts";
 import type { Provider } from "./index.ts";
 import { listen } from "./height.ts";
 import { Failure } from "../engine.ts";
@@ -78,10 +79,7 @@ function contentPath(id: string, path: string) {
     );
   return path;
 }
-const originals = new Map([
-  ["maps", "https://www.google.com/maps/@35.65858,139.74543,15z"],
-  ["speakerdeck", "https://speakerdeck.com/fmerian/shortcuts"],
-]);
+const originals = new Map([["speakerdeck", "https://speakerdeck.com/fmerian/shortcuts"]]);
 function embed(
   id: string,
   name: string,
@@ -147,7 +145,10 @@ function embed(
           return undefined;
         dest.searchParams.set("bbox", box);
       }
-      if (id === "maps") {
+      const generatedMap =
+        id === "maps" && pathname !== "/maps/embed" ? googleMap(url, opts.lang) : undefined;
+      if (id === "maps" && !generatedMap) {
+        if (pathname !== "/maps/embed") return undefined;
         const pb = url.searchParams.get("pb");
         if (!pb || !/^![\p{L}\p{N}!.%_:+,() -]+$/u.test(pb)) return undefined;
         dest.searchParams.set("pb", pb);
@@ -173,20 +174,21 @@ function embed(
           if (id === "bluesky" && actor && !did.test(actor)) {
             const resolved = await resolveHandle(actor, signal);
             frame.src = dest.href.replace("/embed/" + actor + "/", "/embed/" + resolved + "/");
-          } else if (!bounds) frame.src = dest.href;
+          } else if (!bounds && !generatedMap) frame.src = dest.href;
           if (dynamic) listen(frame, dest.origin, signal);
           frame.referrerPolicy = "strict-origin-when-cross-origin";
           frame.allow = "fullscreen; encrypted-media; picture-in-picture";
           if (size.sizing !== "ratio") frame.height = String(size.recommendedHeight ?? height);
           else frame.style.aspectRatio = String(size.ratio);
           root.append(frame);
-          if (bounds) {
+          if (bounds || generatedMap) {
             // 初回だけ実測する。以後は公式地図に任せ、移動や拡大の結果を保つ。
             const observer = new ResizeObserver(() => {
               const { clientWidth, clientHeight } = frame;
               if (!clientWidth || !clientHeight) return;
               observer.disconnect();
-              dest.searchParams.set("bbox", bounds(clientWidth, clientHeight));
+              if (bounds) dest.searchParams.set("bbox", bounds(clientWidth, clientHeight));
+              if (generatedMap) dest.searchParams.set("pb", generatedMap(clientHeight));
               frame.src = dest.href;
             });
             observer.observe(frame);
@@ -254,12 +256,22 @@ export const extras = [
   embed(
     "maps",
     "Google Maps",
-    "/maps/embed?pb={pb}",
-    "https://www.google.com/maps/embed?pb=!1m13!1m8!1m3!1d6483.4959899234445!2d139.74543!3d35.65858!3m2!1i1024!2i768!4f13.1!3m2!1m1!2s!5e0!3m2!1sen!2sjp!4v1797776266594!5m2!1sen!2sjp",
-    /^\/maps\/embed$/,
+    [
+      "/maps/@{lat},{lng},{zoom}z",
+      "/maps?q={lat},{lng}&z={zoom}",
+      "/maps/search/?api=1&query={lat},{lng}",
+      "/maps/@?api=1&map_action=map&center={lat},{lng}&zoom={zoom}",
+      "/maps/place/{place}/@{lat},{lng},{zoom}z/data={data}",
+      "/maps?cid={cid}",
+      "/maps?ftid={ftid}",
+      "/maps/embed?pb={pb}",
+    ],
+    "https://www.google.com/maps/@35.65858,139.74543,15z",
+    /^\/maps(?:\/.*)?$/,
     "https://www.google.com/maps/embed",
     380,
     "https://support.google.com/maps/answer/7101463",
+    ["lang"],
   ),
   embed(
     "speakerdeck",

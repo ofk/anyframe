@@ -193,11 +193,11 @@ test("トップから対応形式を検索し、JSON とデモを開ける", asy
   await page.setViewportSize({ width: 375, height: 800 });
   await page.getByRole("searchbox").fill("maps");
   await expect(page.locator("article:visible")).toHaveCount(1);
-  await expect(page.locator("#maps .original")).toHaveAttribute(
-    "href",
+  await expect(page.locator("#standard #maps a[href='../?sample=maps']")).toHaveAttribute(
+    "title",
     "https://www.google.com/maps/@35.65858,139.74543,15z",
   );
-  await expect(page.locator("#maps .examples a")).toHaveAttribute("href", "../?sample=maps");
+  await expect(page.locator("#maps .examples a")).toHaveCount(4);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
   await page.locator("#maps").getByRole("link", { name: /デモ/ }).click();
   await expect(page.getByRole("combobox")).toHaveValue("maps");
@@ -286,4 +286,18 @@ test("OpenStreetMap は実際の幅と指定した高さで初期表示範囲を
   await expect(frame).toHaveCSS("width", "740px");
   await expect(frame.contentFrame().locator("p")).toHaveText("操作後");
   await check(960, 460);
+});
+test("Google マップの指定倍率を実際の表示高から計算する", async ({ page }) => {
+  await page.goto("./?sample=maps");
+  const map = page.frameLocator("#preview iframe").locator("iframe");
+  async function check(height: number, expected: number) {
+    await page.locator("[name=height]").fill(String(height));
+    await page.locator("[name=height]").blur();
+    await expect(map).toHaveCSS("height", height + "px");
+    await expect(map).toHaveAttribute("src", /pb=/);
+    const pb = new URL((await map.getAttribute("src")) ?? "").searchParams.get("pb");
+    expect(Number(pb?.split("!1d")[1]?.split("!")[0])).toBeCloseTo(expected, 8);
+  }
+  await check(360, 6078.27749055323);
+  await check(768, 12966.991979846889);
 });
