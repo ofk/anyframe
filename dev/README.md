@@ -15,3 +15,5 @@ v1 は未リリース。対応形式は [README](../README.md)、確認範囲は
 地図の実装では [Google マップの共有用 pb](design/google-maps-pb.md) と [通常 URL の変換方針](adr/0007-maps-pb.md) を参照する。
 
 生成画面、対応サービス、高さの自動調整の変更時は [画面設計](design/interface.md) を参照する。
+
+対応サービスを追加するときは [初回公開に向けた選定](adr/0009-provider-scope.md) を参照する。
