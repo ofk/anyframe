@@ -41,3 +41,13 @@ it("任意値の境界と既定値を扱う", () => {
   expect(parse("height=0&ratio=NaN", false).height).toBeUndefined();
   expect(parse("url=https%3A%2F%2Fa%2F%3Fa%3D1%26b%3D2", false).url?.search).toBe("?a=1&b=2");
 });
+it("ブラウザの既定言語を使い、十進表記だけを受け付ける", () => {
+  expect(parse("height=0xff&ratio=0x2", false)).toMatchObject({
+    height: undefined,
+    ratio: undefined,
+  });
+  expect(parse("", true, "ja").lang).toBe("ja");
+});
+it("小数の比率は正規の数値として扱う", () => {
+  expect(parse("ratio=.5", false).ratio).toBe(0.5);
+});
