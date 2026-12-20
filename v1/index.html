@@ -3,6 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' https://platform.twitter.com; frame-src https://platform.twitter.com https://syndication.twitter.com https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; img-src 'self' https://pbs.twimg.com; connect-src 'self' https://api.github.com https://cdn.syndication.twimg.com; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <base target="_blank" />
+    <link rel="stylesheet" href="../src/v1/style.css" />
+    <script type="module" src="../src/v1/main.ts"></script>
     <title>anyframe</title>
   </head>
   <body>
