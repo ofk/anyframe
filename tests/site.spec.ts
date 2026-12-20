@@ -6,8 +6,11 @@ test.beforeEach(async ({ page }) => {
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
     if (url.hostname === "127.0.0.1") await route.continue();
-    else if (url.hostname === "api.github.com")
-      await route.fulfill({ json: { files: { test: { content: "sample" } } } });
+    else if (url.hostname === "gist.github.com")
+      await route.fulfill({
+        contentType: "text/javascript",
+        body: `document.write("<div class=gist><pre>sample</pre></div>")`,
+      });
     else await route.fulfill({ body: "<p>fixture</p>", contentType: "text/html" });
   });
 });
@@ -66,7 +69,9 @@ test("デモは複数の通知を分離する", async ({ page }) => {
   await page.goto("./demo/");
   await expect(page.locator("iframe")).toHaveCount(3);
   await expect(page.frameLocator("iframe").nth(2).locator("main")).toContainText("URL");
-  await expect(page.frameLocator("iframe").nth(1).locator("pre")).toHaveText("sample");
+  await expect(page.frameLocator("iframe").nth(1).frameLocator("iframe").locator("pre")).toHaveText(
+    "sample",
+  );
 });
 test("無効な入力と外部リンクを分離する", async ({ page }) => {
   await page.goto("./v1/#url=javascript%3Aalert(1)");
@@ -98,6 +103,9 @@ test("生成した自動調整コードを別ページで実行できる", async
   await expect(page.locator("iframe")).toHaveCSS("height", "270px");
 });
 for (const [id, origin, height] of [
+  ["nicovideo", "https://embed.nicovideo.jp/watch/sm9", "319px"],
+  ["docswell", "https://www.docswell.com/slide/5PR21G/embed", "319px"],
+  ["note", "https://note.com/embed/notes/n523d7ec4d403", "211px"],
   ["codepen", "https://codepen.io/", "400px"],
   ["figma", "https://embed.figma.com/", "520px"],
 ] as const) {

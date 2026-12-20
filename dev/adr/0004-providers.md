@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted（対象形式と Gist は [0005](0005-embeds.md) で更新）
 
 ## Context
 

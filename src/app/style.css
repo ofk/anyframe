@@ -24,10 +24,13 @@ b,
 h2,
 .line,
 .settings,
-#samples {
+.samples {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+h2 {
+  flex-wrap: wrap;
 }
 header,
 h2 {
@@ -58,7 +61,7 @@ a:hover {
 }
 nav,
 footer,
-#samples,
+.samples,
 output,
 details {
   font-size: 14px;
@@ -147,11 +150,18 @@ button:disabled {
   width: 100%;
   margin-top: 5px;
 }
-#samples {
+.samples {
   flex-wrap: wrap;
   gap: 8px;
 }
-#samples button {
+.samples + .samples {
+  margin-top: 16px;
+}
+.samples span {
+  flex-basis: 100%;
+  font-weight: 600;
+}
+.samples button {
   color: var(--accent);
   background: transparent;
   padding: 4px 12px;

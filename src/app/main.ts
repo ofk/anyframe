@@ -1,3 +1,4 @@
+import { unsupportedHint } from "../v1/hint";
 import { mount, markup, automatic } from "./parent";
 import { parse } from "../v1/params";
 import { catalog, select } from "../v1/providers";
@@ -31,12 +32,14 @@ function update() {
       control.value
     )
       p.set(control.name, control.value);
-  const plan = select(parse(p.toString(), false));
+  const options = parse(p.toString(), false);
+  const plan = select(options);
   copy.disabled = !plan;
   required(document.querySelector<HTMLElement>("#ratio")).hidden = plan?.sizing !== "ratio";
   required(document.querySelector<HTMLElement>("#height")).hidden = plan?.sizing !== "fixed";
   if (!plan) {
-    status.textContent = "非対応の URL です";
+    result.textContent = "";
+    status.textContent = unsupportedHint(options.url) || "非対応の URL です";
     code.value = "";
     src = "";
     return;
@@ -96,8 +99,10 @@ for (const item of catalog) {
     input.value = item.example;
     update();
   };
-  required(document.querySelector<HTMLElement>("#samples")).append(button);
+  required(
+    document.querySelector<HTMLElement>(item.embedOnly ? "#embed-samples" : "#samples"),
+  ).append(button);
 }
 required(document.querySelector<HTMLElement>("#list")).textContent = catalog
-  .map((p) => p.name)
+  .map((p) => p.name + (p.embedOnly ? "（専用 URL）" : ""))
   .join(" / ");

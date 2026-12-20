@@ -14,7 +14,8 @@
 
 - 最初に公式資料と実際の通信を調べ、公開 URL 例、拒否例、ホスト、パス、ID、許可パラメータ、サイズ方式、テーマ・言語、制約、権限、必要な通信先を記録する。
 - 正常・境界・拒否テストを書き、共通検証済み URL を完全一致のホストと固有ルールで絞る。公式 URL は固定した送信先から組み立てる。取得テキストは textContent で表示する。Provider は親を操作しない。
-- X は公式 createTweet、Gist は公開 API とテキスト描画、YouTube は nocookie の16対9を初期値とする。Gist の取得量、複数ファイル、切り詰め、レート制限と CORS は実測する。形式ごとの条件は第6章に従う。
+- X は公式 createTweet、Gist は同一 origin 権限を持たない sandbox 内の公式スクリプト、YouTube は nocookie の16対9を初期値とする。Gist、Instagram、Bluesky、note は iframe の contentWindow と origin を照合し、妥当な高さだけを反映する。Gist の origin は null の文字列となる。
+- [ADR 0005](../adr/0005-embeds.md) に従い、通常 URL を優先する。専用 URL が必要な場合は embedOnly を設定し、通常ページの URL に対する案内を追加する。
 - 埋め込み HTML 冒頭の CSP は default-src 'none' から必要な送信先だけを許可する。第11章の例は検証用。inline script、eval、top navigation を許可しない。外側の no-referrer と内側の strict-origin-when-cross-origin を区別する。安全な代替リンクだけを _blank、noopener noreferrer で開く。
 - [受け入れ試験](../testing.md)後、検証済み形式だけを登録メタデータからトップの例・README 対応表・providers.json に出力する。urlPatterns は説明用。照合ロジックを代替しない。
 - schema.json、types.d.ts、SDK、llms.txt、両言語の利用例を同じ変更で検証する。生成物は生成元から更新する。未検証の表示成功や内側文書の高さを保証しない。

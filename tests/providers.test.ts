@@ -39,27 +39,24 @@ it("動画の開始秒と縦横比を正規化する", async () => {
   expect(plan("https://youtube.com/watch?v=x")).toBeUndefined();
   expect(plan("https://youtu.be/" + video + "?start=x")).toBeDefined();
 });
-// 外部 API の失敗を決定的に再現する
-it("Gist の内容を HTML として扱わず対象ファイルを絞る", async () => {
-  vi.stubGlobal("fetch", async () =>
-    Response.json({ files: { a: { content: "<b>" }, b: { content: "abc" } } }),
+it.each(["", "?file=a%26b"])("Gist は隔離した公式スクリプトで表示する %s", async (query) => {
+  const host = document.createElement("div");
+  document.body.append(host);
+  const done = plan(gist + query)?.render(host, signal);
+  const frame = host.querySelector("iframe");
+  expect.assert(frame);
+  expect(frame.srcdoc).toContain(gist + ".js" + query);
+  expect(frame.getAttribute("sandbox")).not.toContain("allow-same-origin");
+  window.dispatchEvent(
+    new MessageEvent("message", {
+      source: frame.contentWindow,
+      origin: "null",
+      data: { height: 123 },
+    }),
   );
-  root.replaceChildren();
-  await plan(gist + "?file=a")?.render(root, signal);
-  expect(root.querySelector("pre")?.textContent).toBe("<b>");
-  expect(root.querySelectorAll("pre")).toHaveLength(1);
-  await expect(
-    plan(gist + "?file=none")?.render(document.createElement("div"), signal),
-  ).rejects.toMatchObject({ code: "not_found" });
-});
-it.each([
-  [404, "not_found"],
-  [429, "rate_limited"],
-  [403, "rate_limited"],
-  [500, "load_failed"],
-])("API エラー %i を変換する", async (status, code) => {
-  vi.stubGlobal("fetch", async () => new Response("", { status }));
-  await expect(plan(gist)?.render(root, signal)).rejects.toMatchObject({ code });
+  await done;
+  expect(frame.height).toBe("123");
+  host.remove();
 });
 it("X のウィジェット成功・失敗を扱う", async () => {
   const x = plan("https://twitter.com/user/status/20");
@@ -85,22 +82,4 @@ it("X のウィジェット成功・失敗を扱う", async () => {
   const ok = render();
   script().dispatchEvent(new Event("load"));
   await expect(ok).resolves.toBeUndefined();
-});
-it.each([
-  null,
-  {},
-  { files: { a: null } },
-  { files: { a: { truncated: true } } },
-  { files: { a: {} } },
-])("不完全なデータを拒否する %j", async (data) => {
-  vi.stubGlobal("fetch", async () => Response.json(data));
-  await expect(plan(gist)?.render(document.createElement("div"), signal)).rejects.toThrow(
-    "load_failed",
-  );
-});
-it.each([null, "x".repeat(1048577)])("空または過大な応答は拒否する", async (body) => {
-  vi.stubGlobal("fetch", async () => new Response(body));
-  await expect(plan(gist)?.render(document.createElement("div"), signal)).rejects.toThrow(
-    "load_failed",
-  );
 });

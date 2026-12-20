@@ -28,9 +28,10 @@
 
 ## v1 動作確認記録
 
-2026-12-20、macOS arm64、localhost で確認。対象形式と例は [README](../README.md#verified-url-examples) の生成一覧に対応する。
+2026-12-20、macOS arm64、localhost で確認。初回検証は c33c020 までの記録。現行の対象形式と例は [README](../README.md#verified-url-examples) の生成一覧に対応する。
 
 - X、Gist、YouTube の埋め込みを Playwright Chromium 161、Firefox 162、WebKit 27.2 で開き、投稿本文・コード・プレーヤーを確認した。Chrome for Testing 161 のトップページから親 sandbox 付きで YouTube の再生位置の進行と全画面への移行を確認した。
 - 追加17形式は Chromium でタイトル、表示内容、地図の帰属表示、画像の自然幅またはメディア領域を確認した。全操作や再生の保証はしない。CodePen と Figma は Chrome for Testing で 403 になった。Firefox 162 と WebKit 27.2 ではトップページから両方の公式サンプルの内容と高さ通知（400px、520px）を確認した。
+- [ADR 0005](adr/0005-embeds.md) の変更後、WebKit 27.2 のトップページでニコニコ動画、ドクセル、SoundCloud のタイトルや資料、Gist のコードを確認。Bluesky、Instagram、note の高さ通知がそれぞれ830、970、207pxで反映された。Chromium では Google マップのカメラ操作メニューから拡大し、地図リンクの z が15から16に変わった。Chrome 159 のニコニコ動画（sm9）は localhost のプレビューで再生位置が2.7秒から6.7秒に進んだ。127.0.0.1 では公式 iframe 単体でも再生要求が403になった。
 - `tests/site.spec.ts` はネットワーク障害を分離するため外部応答を固定し、3エンジンでサブパス、別ポート間の SDK と生成コード、幅の縮小、複数枠、CSP の拒否、代替表示を確認する。画面外ではブラウザが更新を遅らせる場合があるため、対象を表示領域へ移動して測定する。
 - Safari 製品版、公開 HTTPS ホスト、第三者サイトの地域・Cookie 設定差、全形式の全操作は未確認。リリース前に対象環境で再確認する。

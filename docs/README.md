@@ -9,6 +9,14 @@ v1 はセルフホスト用です。[対応 URL とサンプル](../README.md#ve
 
 高さは anyframe 内の表示領域を表します。外部動画の再生可否や内側のページ全体の高さは保証できません。第三者の通信や Cookie 利用が発生する場合があります。非公開コンテンツの制限は回避できません。
 
+## URL の選び方
+
+- ニコニコ動画は視聴ページか nico.ms の動画リンク、note は記事、ドクセルは資料ページの URL を使えます。ドクセルは従来の埋め込み URL にも対応します。
+- Google マップ、OpenStreetMap、Google スライド、SlideShare、Speaker Deck は埋め込み専用 URL が必要です。共有画面の埋め込みコードから iframe の src の値だけをコピーし、通常と同じ入力欄または `url` に指定します。HTML 全体は入力できません。
+- Bluesky のハンドルは公式 API で解決します。Bluesky、Instagram、note は提供元からの通知で高さを調整します。Gist は公式スクリプトで表示します。GitHub のファイルページと画像・動画ファイルの直リンクは対象外です。
+
+ニコニコ動画のローカル確認には localhost を使ってください。127.0.0.1 ではプレーヤーが表示されても再生時に 403 が返る場合があります。
+
 ## CodePen と Figma
 
 - [CodePen の公式例](https://codepen.io/chriscoyier/pen/gfdDu) は高さ400pxが既定です。元 URL の `default-tab` で html、css、js、result を選べます。コードのタブには `,result` も付けられます。

@@ -30,7 +30,17 @@
             maxlength="8192"
           /><button>表示する →</button>
         </div>
-        <div id="samples">サンプル</div>
+        <div class="samples" id="samples" role="group" aria-label="通常 URL のサンプル">
+          <span>サンプル · 通常の URL</span>
+        </div>
+        <div
+          class="samples"
+          id="embed-samples"
+          role="group"
+          aria-label="埋め込み専用 URL のサンプル"
+        >
+          <span>サンプル · 埋め込み専用 URL（iframe の src）</span>
+        </div>
         <div class="settings">
           <label
             >テーマ<select name="theme">

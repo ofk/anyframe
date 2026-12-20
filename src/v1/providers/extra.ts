@@ -1,4 +1,24 @@
 import type { Provider } from "./index.ts";
+import { listen } from "./height.ts";
+import { Failure } from "../engine.ts";
+const did = /^did:plc:[a-z2-7]{24}$/;
+async function resolveHandle(handle: string, signal: AbortSignal) {
+  const response = await fetch(
+    "https://public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle?handle=" + handle,
+    { credentials: "omit", redirect: "error", signal },
+  );
+  if (!response.ok) throw new Failure("not_found");
+  const value: unknown = await response.json();
+  if (
+    !value ||
+    typeof value !== "object" ||
+    !("did" in value) ||
+    typeof value.did !== "string" ||
+    !did.test(value.did)
+  )
+    throw new Failure("load_failed");
+  return value.did;
+}
 function embed(
   id: string,
   name: string,
@@ -11,19 +31,31 @@ function embed(
   options: string[] = [],
 ): Provider {
   const origin = new URL(sample).origin;
-  const sizing = height ? "fixed" : "ratio";
+  const dynamic = ["note", "instagram", "bluesky"].includes(id);
+  const sizing = dynamic ? "content" : height ? "fixed" : "ratio";
+  const urlPatterns = [origin + pattern];
+  if (id === "docswell") urlPatterns.push(origin + "/slide/{id}/embed");
+  if (id === "nicovideo") urlPatterns.push("https://nico.ms/{id}");
+  if (id === "slides") urlPatterns.push(origin + "/presentation/d/e/{id}/pubembed");
   return {
     id,
     name,
-    hosts: [new URL(sample).hostname],
+    hosts: id === "nicovideo" ? ["www.nicovideo.jp", "nico.ms"] : [new URL(sample).hostname],
+    embedOnly: ["maps", "osm", "slides", "slideshare", "speakerdeck"].includes(id),
     example: sample,
-    parameters: [height ? "height" : "ratio", ...options],
+    parameters: dynamic ? [] : [height ? "height" : "ratio", ...options],
     documentation,
     sizing,
-    urlPatterns: [origin + pattern],
+    urlPatterns,
     match(url, opts) {
-      if (url.origin !== origin || !path.test(url.pathname)) return undefined;
-      const dest = new URL(url.pathname.replace(path, target));
+      const short = id === "nicovideo" && url.origin === "https://nico.ms";
+      const pathname = short ? "/watch" + url.pathname : url.pathname;
+      const matcher =
+        id === "docswell" && pathname.startsWith("/slide/")
+          ? /^\/slide\/([A-Z0-9]{6})\/embed$/
+          : path;
+      if ((!short && url.origin !== origin) || !matcher.test(pathname)) return undefined;
+      const dest = new URL(pathname.replace(matcher, target));
       if (id === "codepen") {
         const tab = url.searchParams.get("default-tab");
         if (tab && /^(?:html|css|js|result)(?:,result)?$/.test(tab))
@@ -35,28 +67,35 @@ function embed(
       }
       if (id === "osm") {
         const box = url.searchParams.get("bbox");
-        if (!box || !/^(-?\d{1,3}(?:\.\d{1,8})?,){3}-?\d{1,3}(?:\.\d{1,8})?$/.test(box))
+        if (!box || !/^(-?\d{1,3}(?:\.\d{1,17})?,){3}-?\d{1,3}(?:\.\d{1,17})?$/.test(box))
           return undefined;
         dest.searchParams.set("bbox", box);
       }
       if (id === "maps") {
         const pb = url.searchParams.get("pb");
-        if (!pb || !/^![a-zA-Z0-9!.%_:+ -]+$/.test(pb)) return undefined;
+        if (!pb || !/^![\p{L}\p{N}!.%_:+,() -]+$/u.test(pb)) return undefined;
         dest.searchParams.set("pb", pb);
       }
-      const size = height
-        ? { sizing: "fixed" as const, recommendedHeight: opts.height ?? height }
-        : { sizing: "ratio" as const, ratio: opts.ratio ?? 16 / 9 };
+      const size = dynamic
+        ? { sizing: "content" as const }
+        : height
+          ? { sizing: "fixed" as const, recommendedHeight: opts.height ?? height }
+          : { sizing: "ratio" as const, ratio: opts.ratio ?? 16 / 9 };
       return {
         provider: id,
         ...size,
-        async render(root) {
+        async render(root, signal) {
           const frame = document.createElement("iframe");
           frame.title = name;
-          frame.src = dest.href;
+          const actor = pathname.split("/")[2];
+          if (id === "bluesky" && actor && !did.test(actor)) {
+            const resolved = await resolveHandle(actor, signal);
+            frame.src = dest.href.replace("/embed/" + actor + "/", "/embed/" + resolved + "/");
+          } else frame.src = dest.href;
+          if (dynamic) listen(frame, dest.origin, signal);
           frame.referrerPolicy = "strict-origin-when-cross-origin";
           frame.allow = "fullscreen; encrypted-media; picture-in-picture";
-          if (size.sizing === "fixed") frame.height = String(size.recommendedHeight);
+          if (size.sizing !== "ratio") frame.height = String(size.recommendedHeight ?? height);
           else frame.style.aspectRatio = String(size.ratio);
           root.append(frame);
         },
@@ -65,6 +104,57 @@ function embed(
   };
 }
 export const extras = [
+  embed(
+    "osm",
+    "OpenStreetMap",
+    "/export/embed.html?bbox={west,south,east,north}",
+    "https://www.openstreetmap.org/export/embed.html?bbox=139.74,35.65,139.76,35.67",
+    /^\/export\/embed\.html$/,
+    "https://www.openstreetmap.org/export/embed.html",
+    380,
+    "https://wiki.openstreetmap.org/wiki/Export",
+  ),
+  embed(
+    "maps",
+    "Google Maps",
+    "/maps/embed?pb={pb}",
+    "https://www.google.com/maps/embed?pb=!1m13!1m8!1m3!1d6483.4959899234445!2d139.74543!3d35.65858!3m2!1i1024!2i768!4f13.1!3m2!1m1!2s!5e0!3m2!1sen!2sjp!4v1797776266594!5m2!1sen!2sjp",
+    /^\/maps\/embed$/,
+    "https://www.google.com/maps/embed",
+    380,
+    "https://support.google.com/maps/answer/7101463",
+  ),
+  embed(
+    "speakerdeck",
+    "Speaker Deck",
+    "/player/{id}",
+    "https://speakerdeck.com/player/923574ea8b1b487a8625ae8012497051",
+    /^\/player\/([a-f0-9]{32})$/,
+    "https://speakerdeck.com/player/$1",
+    0,
+    "https://help.speakerdeck.com/",
+  ),
+  embed(
+    "slideshare",
+    "SlideShare",
+    "/slideshow/embed_code/key/{key}",
+    "https://www.slideshare.net/slideshow/embed_code/key/6PCWPGFw9SwsAY",
+    /^\/slideshow\/embed_code\/key\/(\w+)$/,
+    "https://www.slideshare.net/slideshow/embed_code/key/$1",
+    0,
+    "https://support.scribd.com/",
+  ),
+  embed(
+    "slides",
+    "Google Slides",
+    "/presentation/d/e/{id}/embed",
+    "https://docs.google.com/presentation/d/e/2PACX-1vTsSj-oftLksGEKTkzCoBSIpzooO61ZMGAUzoGBv7u20OzMQK8ctX3gCpWTMm4UowrrWumFrdQsY0Cd/embed",
+    /^\/presentation\/d\/e\/([\w-]+)\/(pubembed|embed)$/,
+    "https://docs.google.com/presentation/d/e/$1/$2",
+    0,
+    "https://support.google.com/docs/answer/183965",
+  ),
+
   embed(
     "vimeo",
     "Vimeo",
@@ -88,10 +178,10 @@ export const extras = [
   embed(
     "soundcloud",
     "SoundCloud",
-    "/tracks/{id}",
-    "https://api.soundcloud.com/tracks/293",
-    /^\/tracks\/(\d+)$/,
-    "https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F$1",
+    "/{user}/{track}",
+    "https://soundcloud.com/forss/flickermood",
+    /^\/([\w-]+)\/([\w-]+)\/?$/,
+    "https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2F$1%2F$2",
     166,
     "https://developers.soundcloud.com/docs/api/html5-widget",
   ),
@@ -137,64 +227,34 @@ export const extras = [
     "https://developer.stackblitz.com/guides/integration/embedding",
   ),
   embed(
-    "osm",
-    "OpenStreetMap",
-    "/export/embed.html?bbox={west,south,east,north}",
-    "https://www.openstreetmap.org/export/embed.html?bbox=139.74,35.65,139.76,35.67",
-    /^\/export\/embed\.html$/,
-    "https://www.openstreetmap.org/export/embed.html",
-    380,
-    "https://wiki.openstreetmap.org/wiki/Export",
-  ),
-  embed(
-    "maps",
-    "Google Maps",
-    "/maps/embed?pb={pb}",
-    "https://www.google.com/maps/embed?pb=!1m3!2m2!1d139.75!2d35.66",
-    /^\/maps\/embed$/,
-    "https://www.google.com/maps/embed",
-    380,
-    "https://support.google.com/maps/answer/7101463",
-  ),
-  embed(
-    "speakerdeck",
-    "Speaker Deck",
-    "/player/{id}",
-    "https://speakerdeck.com/player/923574ea8b1b487a8625ae8012497051",
-    /^\/player\/([a-f0-9]{32})$/,
-    "https://speakerdeck.com/player/$1",
+    "nicovideo",
+    "ニコニコ動画",
+    "/watch/{id}",
+    "https://www.nicovideo.jp/watch/sm9",
+    /^\/watch\/((?:sm|so|nm)?[1-9]\d{0,11})\/?$/,
+    "https://embed.nicovideo.jp/watch/$1",
     0,
-    "https://help.speakerdeck.com/",
+    "https://embed.nicovideo.jp/watch/sm9",
+  ),
+  embed(
+    "note",
+    "note",
+    "/{user}/n/{key}",
+    "https://note.com/ruindig/n/n523d7ec4d403",
+    /^\/[\w-]+\/n\/(n[a-f0-9]{12})\/?$/,
+    "https://note.com/embed/notes/$1",
+    211,
+    "https://www.help-note.com/hc/ja/articles/4402395202841",
   ),
   embed(
     "docswell",
     "Docswell",
-    "/slide/{id}/embed",
-    "https://www.docswell.com/slide/5PR21G/embed",
-    /^\/slide\/([A-Z0-9]{6})\/embed$/,
+    "/s/{user}/{id}-{slug}",
+    "https://www.docswell.com/s/keima_napo/5PR21G-2026-04-15-222046",
+    /^\/s\/[\w-]+\/([A-Z0-9]{6})(?:-[^/]+)?\/?$/,
     "https://www.docswell.com/slide/$1/embed",
     0,
     "https://www.docswell.com/",
-  ),
-  embed(
-    "slideshare",
-    "SlideShare",
-    "/slideshow/embed_code/key/{key}",
-    "https://www.slideshare.net/slideshow/embed_code/key/6PCWPGFw9SwsAY",
-    /^\/slideshow\/embed_code\/key\/(\w+)$/,
-    "https://www.slideshare.net/slideshow/embed_code/key/$1",
-    0,
-    "https://support.scribd.com/",
-  ),
-  embed(
-    "slides",
-    "Google Slides",
-    "/presentation/d/e/{id}/embed",
-    "https://docs.google.com/presentation/d/e/2PACX-1vTsSj-oftLksGEKTkzCoBSIpzooO61ZMGAUzoGBv7u20OzMQK8ctX3gCpWTMm4UowrrWumFrdQsY0Cd/embed",
-    /^\/presentation\/d\/e\/([\w-]+)\/embed$/,
-    "https://docs.google.com/presentation/d/e/$1/embed",
-    0,
-    "https://support.google.com/docs/answer/183965",
   ),
   embed(
     "figma",
@@ -220,9 +280,9 @@ export const extras = [
   embed(
     "bluesky",
     "Bluesky",
-    "/profile/{did}/post/{rkey}",
-    "https://bsky.app/profile/did:plc:z72i7hdynmk6r22z27h6tvur/post/3n4xmoj7k2c26",
-    /^\/profile\/(did:plc:[a-z2-7]{24})\/post\/([a-z2-7]{13})$/,
+    "/profile/{handle-or-did}/post/{rkey}",
+    "https://bsky.app/profile/bsky.app/post/3n4xmoj7k2c26",
+    /^\/profile\/(did:plc:[a-z2-7]{24}|(?:[a-z0-9-]{1,63}\.)+[a-z]{2,63})\/post\/([a-z2-7]{13})$/,
     "https://embed.bsky.app/embed/$1/app.bsky.feed.post/$2",
     400,
     "https://docs.bsky.app/docs/advanced-guides/oembed",

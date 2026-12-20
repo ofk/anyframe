@@ -9,12 +9,14 @@ it.each(extras)("$name の公式埋め込み形式を限定する", async (item)
   const plan = item.match(url, opts);
   expect.assert(plan);
   const host = document.createElement("div");
+  vi.stubGlobal("fetch", async () => Response.json({ did: "did:plc:z72i7hdynmk6r22z27h6tvur" }));
   await plan.render(host, new AbortController().signal);
+  vi.unstubAllGlobals();
   expect(host.querySelector("iframe")?.src).toMatch(/^https:\/\//);
   expect(item.match(new URL("/invalid", url), opts)).toBeUndefined();
   expect(item.match(url, parse("height=233&ratio=1", false))).toBeDefined();
 });
-it("地図の必須値と CodePen の許可項目を確認する", () => {
+it("地図の必須項目と CodePen の許可項目を確認する", () => {
   for (const item of extras) {
     const url = new URL(item.example);
     url.search = "?default-tab=js";
@@ -28,56 +30,37 @@ function render(url: string) {
   expect.assert(plan);
   const host = document.createElement("div");
   const done = plan.render(host, new AbortController().signal);
-  host.querySelector("video")?.dispatchEvent(new Event("loadedmetadata"));
-  host.querySelector("img")?.dispatchEvent(new Event("load"));
   return done.then(() => host);
 }
 it.each([
-  ["flower.mp4", "videos"],
-  ["painted-hand.jpg", "images"],
-])("直接メディア %s の HTML 解釈を避ける", async (name, folder) => {
-  const host = await render(
-    "https://interactive-examples.mdn.mozilla.net/media/cc0-" + folder + "/" + name,
-  );
-  expect(host.childElementCount).toBe(1);
-});
-it("GitHub の表示行を限定する", async () => {
-  vi.stubGlobal("fetch", async () => new Response("a\nb\nc"));
-  const host = await render("https://github.com/github/gitignore/blob/main/Node.gitignore#L2-L3");
-  expect(host.querySelector("pre")?.textContent).toBe("b\nc");
-  vi.stubGlobal("fetch", async () => new Response("a\n".repeat(202)));
-  expect(
-    (await render("https://github.com/github/gitignore/blob/main/Node.gitignore")).querySelector(
-      "a",
-    ),
-  ).toBeTruthy();
-  expect(
-    (await render("https://github.com/github/gitignore/blob/main/Node.gitignore#L2")).querySelector(
-      "pre",
-    )?.textContent,
-  ).toBe("a");
-});
-it("無効な行範囲と未対応のメディアを拒否する", async () => {
-  const blob = "https://github.com/a/b/blob/main/file";
-  for (const url of [
-    blob + "#L2-L1",
-    blob + "#bad",
-    "https://github.com/a",
-    "https://interactive-examples.mdn.mozilla.net/media/cc0-images/test.html",
-  ])
-    expect(select(parse(new URLSearchParams({ url }).toString(), false))).toBeUndefined();
-  vi.stubGlobal("fetch", async () => new Response("a"));
-  await expect(render(blob + "#L10")).rejects.toThrow("load_failed");
-  const plan = select(
-    parse("url=https://interactive-examples.mdn.mozilla.net/media/cc0-images/test.jpg", false),
-  );
-  const host = document.createElement("div");
-  const done = plan?.render(host, new AbortController().signal);
-  host.querySelector("img")?.dispatchEvent(new Event("error"));
-  await expect(done).rejects.toThrow("load_failed");
-});
-
-it.each([
+  [
+    "https://docs.google.com/presentation/d/e/2PACX-123/pubembed?start=false",
+    "https://docs.google.com/presentation/d/e/2PACX-123/pubembed",
+  ],
+  [
+    "https://www.openstreetmap.org/export/embed.html?bbox=139.7465373916626%2C35.65%2C139.76%2C35.67",
+    "https://www.openstreetmap.org/export/embed.html?bbox=139.7465373916626%2C35.65%2C139.76%2C35.67",
+  ],
+  [
+    "https://www.google.com/maps/embed?pb=!1m3!2s東京",
+    "https://www.google.com/maps/embed?pb=%211m3%212s%E6%9D%B1%E4%BA%AC",
+  ],
+  ["https://www.nicovideo.jp/watch/sm9?ref=abc", "https://embed.nicovideo.jp/watch/sm9"],
+  ["https://www.docswell.com/slide/5PR21G/embed", "https://www.docswell.com/slide/5PR21G/embed"],
+  [
+    "https://www.slideshare.net/slideshow/embed_code/key/6PCWPGFw9SwsAY",
+    "https://www.slideshare.net/slideshow/embed_code/key/6PCWPGFw9SwsAY",
+  ],
+  ["https://nico.ms/so12345", "https://embed.nicovideo.jp/watch/so12345"],
+  ["https://note.com/ruindig/n/n523d7ec4d403?x=y", "https://note.com/embed/notes/n523d7ec4d403"],
+  [
+    "https://www.docswell.com/s/keima_napo/5PR21G-2026-04-15-222046",
+    "https://www.docswell.com/slide/5PR21G/embed",
+  ],
+  [
+    "https://soundcloud.com/forss/flickermood",
+    "https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fforss%2Fflickermood",
+  ],
   [
     "https://codepen.io/chriscoyier/pen/gfdDu?default-tab=js,result&ignored=1",
     "https://codepen.io/chriscoyier/embed/gfdDu?default-tab=js%2Cresult",
@@ -103,6 +86,13 @@ it.each([
   expect(host.querySelector("iframe")?.src).toBe(expected);
 });
 it.each([
+  "https://www.nicovideo.jp/watch/sm9/evil",
+  "https://nico.ms/watch/sm9",
+  "https://note.com/a/n/nxyz",
+  "https://www.docswell.com/s/a/ABC",
+  "https://github.com/github/gitignore/blob/main/Node.gitignore",
+  "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+  "https://www.google.com/maps/embed?pb=bad",
   "https://codepen.io.fake/user/pen/Abc",
   "https://codepen.io/user/pen/Abc/extra",
   "https://codepen.io/user/pen/a%2Fb",
@@ -111,4 +101,67 @@ it.each([
   "https://www.figma.com.evil/design/key/name",
 ])("偽装や不正なパスを拒否する %s", (url) => {
   expect(select(parse(new URLSearchParams({ url }).toString(), false))).toBeUndefined();
+});
+it.each([
+  [
+    "https://www.instagram.com/p/abc/",
+    "https://www.instagram.com",
+    JSON.stringify({ type: "MEASURE", details: { height: 222 } }),
+  ],
+  [
+    "https://note.com/ruindig/n/n523d7ec4d403",
+    "https://note.com",
+    "height::https://note.com/embed/notes/n523d7ec4d403::222",
+  ],
+  [
+    "https://bsky.app/profile/did:plc:z72i7hdynmk6r22z27h6tvur/post/3n4xmoj7k2c26",
+    "https://embed.bsky.app",
+    { height: 222 },
+  ],
+] as const)("%s の本人による高さ通知だけを採用する", async (url, origin, data) => {
+  const host = document.createElement("div");
+  document.body.append(host);
+  const plan = select(parse("url=" + url, false));
+  expect(plan?.sizing).toBe("content");
+  await plan?.render(host, new AbortController().signal);
+  const frame = host.querySelector("iframe");
+  expect.assert(frame);
+  const source = frame.contentWindow;
+  for (const bad of [
+    null,
+    {},
+    { height: 0 },
+    { height: 99999 },
+    "bad",
+    "null",
+    '{"type":"MEASURE"}',
+    '{"type":"LOADING"}',
+    "height::fake::222",
+  ]) {
+    window.dispatchEvent(new MessageEvent("message", { source, origin, data: bad }));
+  }
+  window.dispatchEvent(new MessageEvent("message", { origin, data }));
+  window.dispatchEvent(
+    new MessageEvent("message", { source, origin: "https://example.org", data }),
+  );
+  expect(frame.height).not.toBe("222");
+  window.dispatchEvent(new MessageEvent("message", { source, origin, data }));
+  expect(frame.height).toBe("222");
+  host.remove();
+});
+it("Bluesky のハンドルを DID に解決し、不正な結果を拒否する", async () => {
+  const url = "https://bsky.app/profile/bsky.app/post/3n4xmoj7k2c26";
+  const did = "did:plc:z72i7hdynmk6r22z27h6tvur";
+  const request = vi
+    .fn<() => Promise<Response>>()
+    .mockResolvedValueOnce(Response.json({ did }))
+    .mockResolvedValueOnce(Response.json({ did: "bad" }))
+    .mockResolvedValueOnce(new Response(null, { status: 404 }));
+  vi.stubGlobal("fetch", request);
+  expect((await render(url)).querySelector("iframe")?.src).toBe(
+    "https://embed.bsky.app/embed/" + did + "/app.bsky.feed.post/3n4xmoj7k2c26",
+  );
+  await expect(render(url)).rejects.toThrow("load_failed");
+  await expect(render(url)).rejects.toThrow("not_found");
+  vi.unstubAllGlobals();
 });

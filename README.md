@@ -31,30 +31,33 @@ Node.js 24.24.0 and npm 11.21.3 for development and builds only. The stack uses 
 
 ## Verified URL examples
 
+Use the public content URL where possible. For entries marked “embed URL only”, copy the iframe src from the provider’s embed code into the same `url` parameter. Paste only the URL.
+
+For local Niconico playback, use localhost. The player may return HTTP 403 on 127.0.0.1.
+
 <!-- providers -->
 
-- [YouTube](https://www.youtube.com/watch?v=jNQXAC9IVRw) — https://www.youtube.com/watch?v={videoId} (ratio)
-- [GitHub Gist](https://gist.github.com/octocat/6cad326836d38bd3a7ae) — https://gist.github.com/{user}/{id} (content)
-- [X](https://x.com/jack/status/20) — https://x.com/{user}/status/{id} (content)
-- [GitHub](https://github.com/github/gitignore/blob/main/Node.gitignore) — https://github.com/{owner}/{repo}/blob/{ref}/{path} (content)
-- [Image](https://interactive-examples.mdn.mozilla.net/media/cc0-images/grapefruit-slice-332-332.jpg) — https://interactive-examples.mdn.mozilla.net/media/cc0-images/{file}.jpg (content)
-- [Video](https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4) — https://interactive-examples.mdn.mozilla.net/media/cc0-videos/{file}.mp4 (content)
-- [Vimeo](https://vimeo.com/76979871) — https://vimeo.com/{id} (ratio)
-- [Spotify](https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT) — https://open.spotify.com/track/{id} (fixed)
-- [SoundCloud](https://api.soundcloud.com/tracks/293) — https://api.soundcloud.com/tracks/{id} (fixed)
+- [Bluesky](https://bsky.app/profile/bsky.app/post/3n4xmoj7k2c26) — https://bsky.app/profile/{handle-or-did}/post/{rkey} (content)
 - [CodePen](https://codepen.io/chriscoyier/pen/gfdDu) — https://codepen.io/{user}/pen/{id} (fixed)
-- [JSFiddle](https://jsfiddle.net/hw9rcLL8/) — https://jsfiddle.net/{id}/ (fixed)
 - [CodeSandbox](https://codesandbox.io/s/new) — https://codesandbox.io/s/{id} (fixed)
-- [StackBlitz](https://stackblitz.com/edit/angular) — https://stackblitz.com/edit/{id} (fixed)
-- [OpenStreetMap](https://www.openstreetmap.org/export/embed.html?bbox=139.74,35.65,139.76,35.67) — https://www.openstreetmap.org/export/embed.html?bbox={west,south,east,north} (fixed)
-- [Google Maps](https://www.google.com/maps/embed?pb=!1m3!2m2!1d139.75!2d35.66) — https://www.google.com/maps/embed?pb={pb} (fixed)
-- [Speaker Deck](https://speakerdeck.com/player/923574ea8b1b487a8625ae8012497051) — https://speakerdeck.com/player/{id} (ratio)
-- [Docswell](https://www.docswell.com/slide/5PR21G/embed) — https://www.docswell.com/slide/{id}/embed (ratio)
-- [SlideShare](https://www.slideshare.net/slideshow/embed_code/key/6PCWPGFw9SwsAY) — https://www.slideshare.net/slideshow/embed_code/key/{key} (ratio)
-- [Google Slides](https://docs.google.com/presentation/d/e/2PACX-1vTsSj-oftLksGEKTkzCoBSIpzooO61ZMGAUzoGBv7u20OzMQK8ctX3gCpWTMm4UowrrWumFrdQsY0Cd/embed) — https://docs.google.com/presentation/d/e/{id}/embed (ratio)
+- [Docswell](https://www.docswell.com/s/keima_napo/5PR21G-2026-04-15-222046) — https://www.docswell.com/s/{user}/{id}-{slug}, https://www.docswell.com/slide/{id}/embed (ratio)
 - [Figma](https://www.figma.com/design/nrPSsILSYjesyc5UHjYYa4) — https://www.figma.com/design/{key} (fixed)
-- [Instagram](https://www.instagram.com/p/CUbHfhpswxt/) — https://www.instagram.com/p/{code}/ (fixed)
-- [Bluesky](https://bsky.app/profile/did:plc:z72i7hdynmk6r22z27h6tvur/post/3n4xmoj7k2c26) — https://bsky.app/profile/{did}/post/{rkey} (fixed)
+- [GitHub Gist](https://gist.github.com/octocat/6cad326836d38bd3a7ae) — https://gist.github.com/{user}/{id} (content)
+- [Instagram](https://www.instagram.com/p/CUbHfhpswxt/) — https://www.instagram.com/p/{code}/ (content)
+- [JSFiddle](https://jsfiddle.net/hw9rcLL8/) — https://jsfiddle.net/{id}/ (fixed)
+- [note](https://note.com/ruindig/n/n523d7ec4d403) — https://note.com/{user}/n/{key} (content)
+- [SoundCloud](https://soundcloud.com/forss/flickermood) — https://soundcloud.com/{user}/{track} (fixed)
+- [Spotify](https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT) — https://open.spotify.com/track/{id} (fixed)
+- [StackBlitz](https://stackblitz.com/edit/angular) — https://stackblitz.com/edit/{id} (fixed)
+- [Vimeo](https://vimeo.com/76979871) — https://vimeo.com/{id} (ratio)
+- [X](https://x.com/jack/status/20) — https://x.com/{user}/status/{id} (content)
+- [YouTube](https://www.youtube.com/watch?v=jNQXAC9IVRw) — https://www.youtube.com/watch?v={videoId} (ratio)
+- [ニコニコ動画](https://www.nicovideo.jp/watch/sm9) — https://www.nicovideo.jp/watch/{id}, https://nico.ms/{id} (ratio)
+- [Google Maps](https://www.google.com/maps/embed?pb=!1m13!1m8!1m3!1d6483.4959899234445!2d139.74543!3d35.65858!3m2!1i1024!2i768!4f13.1!3m2!1m1!2s!5e0!3m2!1sen!2sjp!4v1797776266594!5m2!1sen!2sjp) — https://www.google.com/maps/embed?pb={pb} (fixed, embed URL only)
+- [Google Slides](https://docs.google.com/presentation/d/e/2PACX-1vTsSj-oftLksGEKTkzCoBSIpzooO61ZMGAUzoGBv7u20OzMQK8ctX3gCpWTMm4UowrrWumFrdQsY0Cd/embed) — https://docs.google.com/presentation/d/e/{id}/embed, https://docs.google.com/presentation/d/e/{id}/pubembed (ratio, embed URL only)
+- [OpenStreetMap](https://www.openstreetmap.org/export/embed.html?bbox=139.74,35.65,139.76,35.67) — https://www.openstreetmap.org/export/embed.html?bbox={west,south,east,north} (fixed, embed URL only)
+- [SlideShare](https://www.slideshare.net/slideshow/embed_code/key/6PCWPGFw9SwsAY) — https://www.slideshare.net/slideshow/embed_code/key/{key} (ratio, embed URL only)
+- [Speaker Deck](https://speakerdeck.com/player/923574ea8b1b487a8625ae8012497051) — https://speakerdeck.com/player/{id} (ratio, embed URL only)
 
 <!-- /providers -->
 
@@ -106,7 +109,7 @@ CodePen accepts default-tab (html, css, js, result or a code tab paired with res
 - `id` defaults to null. Use 1–64 ASCII letters, digits, underscores or hyphens. It identifies a frame and grants no privileges.
 - `theme` accepts light, dark or auto (default). `lang` accepts a language tag and defaults to the browser language. X receives both settings.
 - `height` overrides fixed embeds (integer 1–4000 px). `ratio` overrides width divided by height (0.25–4, default 16:9). Content embeds use the measured wrapper.
-- YouTube accepts integer seconds in start or t. Gist accepts file. GitHub supports single-segment refs and line anchors such as #L10-L30. GitHub responses are capped at 1 MiB and file views at 200 lines. Direct media is restricted to the listed MDN directories.
+- YouTube accepts integer seconds in start or t. Gist accepts file and runs the official script in a sandbox. Bluesky handles are resolved through the public Bluesky API. Bluesky, Instagram and note resize when their frames report a height.
 
 All messages carry source "embed", version 1, id and type. See the deployed `v1/schema.json` and `v1/types.d.ts` for the full contract.
 

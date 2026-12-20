@@ -251,30 +251,27 @@ Provider のメタデータには、対応 URL パターン、サンプル、設
 
 v1 の目標と拡張候補を以下に示す。表のサービスは実装済みを意味しない。公開時には実ブラウザで検証できた URL 形式のみを対応済みとしてマニフェストと README に掲載する。
 
-| 分類           | v1 優先対象                                                              | 拡張候補                                    |
-| -------------- | ------------------------------------------------------------------------ | ------------------------------------------- |
-| SNS            | X、Bluesky、Instagram                                                    | Threads、Mastodon、TikTok、Reddit           |
-| 動画・音楽     | YouTube、Vimeo、Spotify、SoundCloud                                      | Twitch、ニコニコ動画、Apple Music、Bandcamp |
-| 開発           | GitHub Gist、GitHub ファイル、CodePen、JSFiddle、CodeSandbox、StackBlitz | Observable、Replit                          |
-| スライド       | Speaker Deck、Docswell、SlideShare、Google Slides                        | Canva                                       |
-| デザイン・文書 | Figma                                                                    | Miro、Google Docs、Google Sheets、公開 PDF  |
-| 地図           | Google Maps、OpenStreetMap                                               | Google Static Maps                          |
-| メディア       | 直接指定された画像、動画ファイル                                         | その他の公式メディア埋め込み                |
+| 分類           | v1 優先対象                                             | 拡張候補                                   |
+| -------------- | ------------------------------------------------------- | ------------------------------------------ |
+| SNS            | X、Bluesky、Instagram                                   | Threads、Mastodon、TikTok、Reddit          |
+| 動画・音楽     | YouTube、Vimeo、Spotify、SoundCloud、ニコニコ動画       | Twitch、Apple Music、Bandcamp              |
+| 開発           | GitHub Gist、CodePen、JSFiddle、CodeSandbox、StackBlitz | Observable、Replit                         |
+| スライド       | Speaker Deck、Docswell、SlideShare、Google Slides       | Canva                                      |
+| デザイン・文書 | Figma、note                                             | Miro、Google Docs、Google Sheets、公開 PDF |
+| 地図           | Google Maps、OpenStreetMap                              | Google Static Maps                         |
 
 初回公開では X、Gist、YouTube の動的・比率型の基礎を確立し、地図、コード、スライド等への拡張を進める。一般 Web サイトの生 iframe は既定で有効化しない。将来、管理者が明示的に許可したホストを対象とするオプションを検討する。
 
 ### 6.4 主要 Provider の詳細
 
-| Provider        | 受け付ける URL の初期仕様                                                                                                      | 描画                                                              |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
-| X               | x.com、twitter.com、mobile.twitter.com の /{user}/status/{id}。ID は数字1〜20桁                                                | 公式 widgets.js の createTweet                                    |
-| YouTube         | youtube.com、www.youtube.com、m.youtube.com の /watch?v=、/shorts/、/embed/、/live/。youtu.be/{id}。ID は英数字・_・- の11文字 | youtube-nocookie.com/embed/{id}                                   |
-| Gist            | gist.github.com/{user}/{id}。ユーザー名は英数字・- の1〜39文字、ID は16進20〜40文字。必要に応じて ?file=                       | GitHub API 等を用いた安全なコード表示、または検証済み公式埋め込み |
-| GitHub ファイル | github.com/{owner}/{repo}/blob/{ref}/{path}。#L10-L30 等の行指定に対応                                                         | 公開テキスト取得後、コード表示。取得サイズ・表示行数を制限        |
-| CodePen         | codepen.io/{user}/pen/{id}                                                                                                     | 公式 embed URL。default-tab を許可                                |
-| Bluesky         | bsky.app/profile/{actor}/post/{rkey}                                                                                           | 公式埋め込み                                                      |
-| Maps            | Google Maps の公式共有埋め込み URL、OpenStreetMap の検証済み公式埋め込み URL                                                   | 公式 iframe                                                       |
-| 直接メディア    | 許可された HTTPS 画像・動画 URL                                                                                                | img または video。HTML やプラグインとして解釈しない               |
+| Provider | 受け付ける URL の初期仕様                                                                                                      | 描画                               |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------- |
+| X        | x.com、twitter.com、mobile.twitter.com の /{user}/status/{id}。ID は数字1〜20桁                                                | 公式 widgets.js の createTweet     |
+| YouTube  | youtube.com、www.youtube.com、m.youtube.com の /watch?v=、/shorts/、/embed/、/live/。youtu.be/{id}。ID は英数字・_・- の11文字 | youtube-nocookie.com/embed/{id}    |
+| Gist     | gist.github.com/{user}/{id}。ユーザー名は英数字・- の1〜39文字、ID は16進20〜40文字。必要に応じて ?file=                       | 公式スクリプトを隔離して実行       |
+| CodePen  | codepen.io/{user}/pen/{id}                                                                                                     | 公式 embed URL。default-tab を許可 |
+| Bluesky  | bsky.app/profile/{actor}/post/{rkey}                                                                                           | 公式埋め込み                       |
+| Maps     | Google Maps の公式共有埋め込み URL、OpenStreetMap の検証済み公式埋め込み URL                                                   | 公式 iframe                        |
 
 #### X
 
@@ -284,14 +281,10 @@ v1 の目標と拡張候補を以下に示す。表のサービスは実装済�
 - サイズ方式は content。ウィジェットのレイアウト変更を計測する。
 - 元 URL の conversation=none 等は公式仕様を検証したうえで許可する。
 
-#### Gist と GitHub ファイル
+#### Gist
 
-- 信頼できる公開 GitHub API やファイル取得経路を検証し、取得したコードを textContent で表示する方式を既定の候補とする。
-- 公開 Gist の公式表示に近い見た目を目指す。API レート制限、取得サイズ、CORS、切り詰められたファイル、複数ファイルを考慮する。
-- .json?callback= の JSONP 方式は公式提供の継続性と HTML の安全な処理を検証してから採用する。未検証の HTML を直接挿入しない。
-- .js の document.write 依存を利用する場合は別の隔離策と動作検証を必要とする。
-- GitHub ファイルの初期表示は最大200行とし、超過分は元サイトへのリンクで案内する。取得データにも上限を設ける。
-- branch 名やタグにスラッシュが含まれる場合など、曖昧な URL は正しく解決できる場合だけ対応する。
+- 検証済みの Gist URL に .js を付け、任意の file だけを引き継ぐ。公式スクリプトの document.write は allow-same-origin を付与しない子 iframe に隔離する。
+- [ADR 0005](../adr/0005-embeds.md) に従い、GitHub ファイルの独自描画や画像・動画ファイルの直接表示は対象外とする。
 
 #### YouTube
 
@@ -310,7 +303,7 @@ v1 の目標と拡張候補を以下に示す。表のサービスは実装済�
 
 #### スライド・デザイン
 
-Speaker Deck や SlideShare などは共有ページのスラッグと公式 iframe の識別子が一致しない場合がある。静的に変換できる形式と公式 embed URL を明示し、サーバー側の解決を必要とする URL は unsupported とする。
+ドクセルは通常ページの ID を使用できる。Speaker Deck、SlideShare、Google スライドと地図は embedOnly とし、同じ url に公式 iframe の src を指定する。サンプルを分け、通常ページの URL には取得方法を案内する。
 
 ## 7. 描画と高さ調整
 
@@ -567,19 +560,7 @@ v1 では親から子への独自 message API を設けない。
 
 埋め込みページの HTML 先頭付近に meta http-equiv="Content-Security-Policy" を設置し、外部サービスの読み込み先を必要な範囲に限定する。
 
-以下は X、YouTube、GitHub API 方式の Gist を検証する際の初期案。実際の公式リソースの通信先を開発時に確認し、Provider の追加に合わせて最小限を更新する。
-
-```text
-default-src 'none';
-script-src 'self' https://platform.twitter.com;
-frame-src https://platform.twitter.com https://www.youtube-nocookie.com;
-style-src 'self' 'unsafe-inline';
-img-src 'self' https: data:;
-connect-src https://api.github.com;
-base-uri 'none';
-form-action 'none';
-object-src 'none';
-```
+実際の許可先は v1/index.html を参照する。Provider の追加時に実通信を確認し、最小限を更新する。Gist のスクリプトとスタイル、Bluesky のハンドル解決 API、各公式 iframe の許可先を分ける。
 
 - inline script、eval は許可しない。
 - CSS の inline 許可は公式ウィジェットとの互換性に必要な場合のみ維持する。
@@ -692,7 +673,7 @@ Chrome、Safari、Firefox のモダンバージョンで、少なくとも主要
 1. Vite + TypeScript の最小構成、バージョン付きエントリ、共通の URL 検証とイベント。
 2. X、Gist、YouTube を実装し、動的・比率型の高さ調整と CSP を実ブラウザで確認。
 3. トップページ、コード生成、サンプルボタン、SDK、公開マニフェスト、README。
-4. 優先対象の中から公式 iframe 変換、地図、GitHub ファイル、コード、スライド、SNS を順次追加。
+4. 優先対象の中から公式 iframe 変換、地図、コード、スライド、SNS を順次追加。
 5. サブパス・別 origin の検証、CI、公開成果物の作成、Fork とデプロイ手順の確定。
 6. v1 公開後は互換性を保って Provider とサンプルを追加。
 

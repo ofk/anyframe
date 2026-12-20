@@ -39,10 +39,21 @@ export const schema = {
   ],
 };
 export const providers = catalog.map(
-  ({ id, name, example, hosts, sizing, parameters, documentation, urlPatterns }) => ({
+  ({
+    id,
+    embedOnly = false,
+    name,
+    example,
+    hosts,
+    sizing,
+    parameters,
+    documentation,
+    urlPatterns,
+  }) => ({
     id,
     name,
     hosts,
+    embedOnly,
     sizing,
     parameters,
     documentation,
@@ -64,6 +75,7 @@ export const listing = providers
       p.urlPatterns.join(", ") +
       " (" +
       p.sizing +
+      (p.embedOnly ? ", embed URL only" : "") +
       ")",
   )
   .join("\n");
@@ -71,7 +83,7 @@ export const guide = `# anyframe
 
 Embed public content on a separate HTTPS origin. Resolve ./v1/ relative to this directory.
 Set the fragment with URLSearchParams({ url, id, theme, lang }). Never include secrets.
-Only use formats listed in [providers](./v1/providers.json).
+For embedOnly entries use the official iframe src as url. Only use formats listed in [providers](./v1/providers.json).
 Verify message origin, source, id and version. [Events](./v1/schema.json) include ready, rendered, resize, error and unsupported.
 Register [attachResize](./v1/resize.js) before assigning src. [Types](./v1/types.d.ts) · [Demo](./demo/)
 Rendered does not guarantee playback. Sizes refer to the embed box. Never promise access to the inner document or support for unknown services.

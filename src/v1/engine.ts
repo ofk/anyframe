@@ -1,3 +1,4 @@
+import { unsupportedHint } from "./hint.ts";
 import type { Options } from "./params";
 import type { Code, EmbedMessage, Payload, Sizing } from "./resize";
 export type Plan = Sizing & {
@@ -36,7 +37,7 @@ export async function run(
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       link.textContent = "元のページを開く ↗";
-      root.replaceChildren(link);
+      root.replaceChildren(plan ? "" : unsupportedHint(url), link);
     } else root.textContent = "URL を確認してください。";
   }
   new ResizeObserver(measure).observe(root, { box: "border-box" });

@@ -1,8 +1,10 @@
+import { listen } from "./height.ts";
 import { extras } from "./extra.ts";
 import type { Options } from "../params.ts";
 import type { Plan } from "../engine.ts";
 import { Failure } from "../engine.ts";
 export interface Provider {
+  embedOnly?: boolean;
   urlPatterns: string[];
   id: string;
   name: string;
@@ -13,7 +15,7 @@ export interface Provider {
   sizing: Plan["sizing"];
   match: (url: URL, options: Options) => Plan | undefined;
 }
-function frame(provider: string, src: string, ratio: number): Plan {
+function videoFrame(provider: string, src: string, ratio: number): Plan {
   return {
     provider,
     sizing: "ratio",
@@ -48,7 +50,7 @@ const youtube: Provider = {
           : /^\/(?:embed|shorts|live)\/([\w-]+)$/.exec(url.pathname)?.[1];
     if (!id || !/^[-\w]{11}$/.test(id)) return undefined;
     const start = p.get("start") ?? p.get("t") ?? "";
-    return frame(
+    return videoFrame(
       "youtube",
       "https://www.youtube-nocookie.com/embed/" +
         id +
@@ -102,36 +104,14 @@ const x: Provider = {
     };
   },
 };
-function object(value: unknown): value is Record<string, unknown> {
-  return !!value && typeof value === "object";
-}
-export async function limited(response: Response) {
-  if (!response.ok)
-    throw new Failure(
-      response.status === 404
-        ? "not_found"
-        : [403, 429].includes(response.status)
-          ? "rate_limited"
-          : "load_failed",
-    );
-  let length = 0;
-  const limiter = new TransformStream<Uint8Array, Uint8Array>({
-    transform(chunk, controller) {
-      length += chunk.byteLength;
-      if (length > 1048576) throw new Failure("load_failed");
-      controller.enqueue(chunk);
-    },
-  });
-  if (!response.body) throw new Failure("load_failed");
-  return new Response(response.body.pipeThrough(limiter)).text();
-}
 const gist: Provider = {
   id: "gist",
   urlPatterns: ["https://gist.github.com/{user}/{id}"],
   name: "GitHub Gist",
   hosts: ["gist.github.com"],
   example: "https://gist.github.com/octocat/6cad326836d38bd3a7ae",
-  documentation: "https://docs.github.com/en/rest/gists/gists",
+  documentation:
+    "https://docs.github.com/en/get-started/writing-on-github/editing-and-sharing-content-with-gists/creating-gists",
   parameters: ["file"],
   sizing: "content",
   match(url) {
@@ -141,122 +121,29 @@ const gist: Provider = {
     return {
       provider: "gist",
       sizing: "content",
-      async render(root, signal) {
-        const data: unknown = JSON.parse(
-          await limited(
-            await fetch("https://api.github.com/gists/" + id, {
-              signal,
-              credentials: "omit",
-              redirect: "error",
-            }),
-          ),
-        );
-        if (!object(data) || !object(data["files"])) throw new Failure("load_failed");
-        for (const [name, item] of Object.entries(data["files"])) {
-          if (file && name !== file) continue;
-          if (!object(item) || item["truncated"] || typeof item["content"] !== "string")
-            throw new Failure("load_failed");
-          const title = document.createElement("strong"),
-            code = document.createElement("pre");
-          title.textContent = name;
-          code.textContent = item["content"];
-          root.append(title, code);
-        }
-        if (!root.childElementCount) throw new Failure("not_found");
+      render(root, signal) {
+        const script = document.createElement("script");
+        const src = new URL(url.origin + url.pathname + ".js");
+        if (file) src.searchParams.set("file", file);
+        script.src = src.href;
+        const frame = document.createElement("iframe");
+        frame.title = "GitHub Gist";
+        frame.setAttribute("sandbox", "allow-scripts allow-popups allow-popups-to-escape-sandbox");
+        frame.srcdoc =
+          '<!doctype html><base target="_blank"><body style="margin:0;display:flow-root">' +
+          script.outerHTML +
+          '<script src="./gist.js"></script>';
+        return new Promise<void>((resolve) => {
+          listen(frame, "null", signal, resolve);
+          root.append(frame);
+        });
       },
     };
   },
 };
-const github: Provider = {
-  id: "github",
-  name: "GitHub",
-  hosts: ["github.com"],
-  sizing: "content",
-  example: "https://github.com/github/gitignore/blob/main/Node.gitignore",
-  urlPatterns: ["https://github.com/{owner}/{repo}/blob/{ref}/{path}"],
-  parameters: ["#L10-L30"],
-  documentation: "https://docs.github.com/en/rest/repos/contents",
-  match(url) {
-    const parts = /^\/([\w-]+\/[\w.-]+)\/blob\/([\w.-]+)\/([\w./-]+)$/.exec(url.pathname);
-    const lines = /^#L([1-9]\d{0,6})(?:-L([1-9]\d{0,6}))?$/.exec(url.hash);
-    if (!parts || (url.hash && !lines)) return undefined;
-    const start = Number(lines?.[1] ?? 1);
-    const last = Number(lines?.[2] ?? lines?.[1] ?? Infinity);
-    if (last < start) return undefined;
-    const endpoint =
-      "https://api.github.com/repos/" + parts[1] + "/contents/" + parts[3] + "?ref=" + parts[2];
-    return {
-      provider: "github",
-      sizing: "content",
-      async render(root, signal) {
-        const content = await limited(
-          await fetch(endpoint, {
-            headers: { Accept: "application/vnd.github.raw+json" },
-            signal,
-            credentials: "omit",
-            redirect: "error",
-          }),
-        );
-        const rows = content.split("\n");
-        if (content.includes("\0") || start > rows.length) throw new Failure("load_failed");
-        const code = document.createElement("pre");
-        code.textContent = rows.slice(start - 1, Math.min(last, start + 199)).join("\n");
-        root.append(code);
-        if (Math.min(last, rows.length) > start + 199) {
-          const link = document.createElement("a");
-          link.href = url.href;
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-          link.textContent = "続きを読む ↗";
-          root.append(link);
-        }
-      },
-    };
-  },
-};
-function media(video: boolean): Provider {
-  const id = video ? "video" : "image";
-  const host = "interactive-examples.mdn.mozilla.net";
-  const prefix = "https://" + host + "/media/cc0-" + id + "s/";
-  return {
-    id,
-    name: video ? "Video" : "Image",
-    hosts: [host],
-    example: prefix + (video ? "flower.mp4" : "grapefruit-slice-332-332.jpg"),
-    sizing: "content",
-    documentation: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/video",
-    parameters: [],
-    urlPatterns: [prefix + (video ? "{file}.mp4" : "{file}.jpg")],
-    match(url) {
-      if (
-        !url.href.startsWith(prefix) ||
-        !(video ? /^[\w-]+\.mp4$/ : /^[\w-]+\.jpg$/).test(url.href.slice(prefix.length))
-      )
-        return undefined;
-      return {
-        provider: id,
-        sizing: "content",
-        render(root) {
-          const node = video ? document.createElement("video") : document.createElement("img");
-          return new Promise<void>((resolve, reject) => {
-            if (node instanceof HTMLVideoElement) {
-              node.controls = true;
-              node.onloadedmetadata = () => resolve();
-            } else {
-              node.alt = "埋め込み画像";
-              node.onload = () => resolve();
-            }
-            node.onerror = () => reject(new Failure("load_failed"));
-            node.src = url.href;
-            root.append(node);
-          });
-        },
-      };
-    },
-  };
-}
-
-export const catalog: Provider[] = [youtube, gist, x, github, media(false), media(true), ...extras];
+export const catalog: Provider[] = [youtube, gist, x, ...extras].sort(
+  (a, b) => Number(!!a.embedOnly) - Number(!!b.embedOnly) || a.name.localeCompare(b.name, "en"),
+);
 export function select(opts: Options) {
   const url = opts.url;
   if (!url) return undefined;

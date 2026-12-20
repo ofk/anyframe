@@ -3,8 +3,8 @@ import { catalog } from "./v1/providers";
 const requested = new URLSearchParams(location.search).get("provider");
 const sample = catalog.find((item) => item.id === requested)?.example;
 for (const [id, url, sdk] of [
-  ["SDK", sample ?? catalog[0]?.example, true],
-  ["手動受信", sample ?? catalog[1]?.example, false],
+  ["SDK", sample ?? catalog.find((item) => item.id === "youtube")?.example, true],
+  ["手動受信", sample ?? catalog.find((item) => item.id === "gist")?.example, false],
   ["無効 URL", "invalid", true],
 ] as const) {
   const src = new URL(import.meta.env.VITE_EMBED_URL || "../v1/", location.href);
