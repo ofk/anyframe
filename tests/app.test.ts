@@ -14,10 +14,8 @@ it("入力を確定したときにだけプレビューし、コピー失敗時�
   expect.assert(copy);
   form.dispatchEvent(new Event("change"));
   document.querySelector("#kind")?.dispatchEvent(new Event("change"));
-  const episode = document.querySelector<HTMLButtonElement>("#more-samples button");
-  expect.assert(episode);
-  episode.click();
-  expect(document.querySelector("input")?.value).toContain("podcasts.apple.com");
+  expect(document.querySelectorAll("#samples button")).toHaveLength(6);
+  expect(document.querySelector(".samples a")?.getAttribute("href")).toBe("./providers/");
   input.value = "invalid";
   form.dispatchEvent(new Event("submit"));
   expect(document.querySelector("#status")?.textContent).toContain("非対応");
@@ -29,14 +27,9 @@ it("入力を確定したときにだけプレビューし、コピー失敗時�
   expect(document.querySelector("#status")?.textContent).toContain("埋め込みコード");
   expect(copy.disabled).toBe(true);
   expect(document.querySelector("#status")?.textContent).toContain("src");
-  const special = document.querySelector<HTMLButtonElement>("#embed-samples button");
-  expect.assert(special);
-  expect(special.textContent).toBe("Google Maps");
-  special.click();
-  expect(input.value).toContain("/maps/embed?pb=");
-  expect(copy.disabled).toBe(false);
-  expect(document.querySelector("#samples")?.textContent).not.toContain("SlideShare");
+  expect(document.querySelector("#samples")?.textContent).not.toContain("Google Maps");
   button.click();
+  expect(copy.disabled).toBe(false);
   form.dispatchEvent(new Event("change"));
   input.dispatchEvent(new Event("change", { bubbles: true }));
   form.dispatchEvent(new Event("change"));
@@ -76,4 +69,33 @@ it("テンプレートに必須の要素が無い場合は停止する", async (
   vi.resetModules();
   document.body.replaceChildren();
   await expect(import("../src/app/main")).rejects.toThrow("Missing UI element");
+});
+
+it("一覧で選んだ追加例をそのまま表示し、手入力で切り替えたら古い指定を外す", async () => {
+  vi.resetModules();
+  history.replaceState(null, "", "/?sample=applepodcasts-episode");
+  document.documentElement.innerHTML = readFileSync("index.html", "utf8");
+  const scroll = vi.fn<() => void>();
+  const generator = document.querySelector("form");
+  expect.assert(generator);
+  generator.scrollIntoView = scroll;
+  await import("../src/app/main");
+  expect(scroll).toHaveBeenCalledOnce();
+  const field = document.querySelector("input");
+  expect.assert(field);
+  expect(field.value).toContain("?i=1000557221961");
+  expect(document.querySelector("iframe")?.src).toContain("podcasts.apple.com");
+  expect(document.querySelector("textarea")?.value).toContain("1000557221961");
+  field.value = "https://example.org/";
+  document.querySelector("form")?.dispatchEvent(new Event("submit"));
+  expect(location.search).toBe("");
+});
+it("任意の URL をサンプル指定しても自動で読み込まない", async () => {
+  vi.resetModules();
+  history.replaceState(null, "", "/?sample=https://youtu.be/jNQXAC9IVRw");
+  document.documentElement.innerHTML = readFileSync("index.html", "utf8");
+  await import("../src/app/main");
+  expect(document.querySelector("iframe")).toBeNull();
+  expect(document.querySelector("input")?.value).toBe("");
+  history.replaceState(null, "", "/");
 });

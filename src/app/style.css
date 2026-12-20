@@ -154,11 +154,17 @@ button:disabled {
   flex-wrap: wrap;
   gap: 8px;
 }
-.samples + .samples {
-  margin-top: 16px;
+#samples {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.samples a {
+  color: var(--accent);
+  font-weight: 600;
+  margin-left: auto;
 }
 .samples span {
-  flex-basis: 100%;
   font-weight: 600;
 }
 .samples button {
@@ -218,10 +224,7 @@ footer {
     flex-wrap: wrap;
   }
 }
-form details {
-  margin-top: 16px;
-  padding-bottom: 0;
-}
-#more-samples {
-  margin-top: 12px;
+
+form {
+  scroll-margin-top: 16px;
 }

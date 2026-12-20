@@ -12,10 +12,14 @@ it("対応サービスと URL 形式を公開一覧と同期し、サービス�
     expect(row.textContent).toContain(item.name);
     for (const pattern of item.urlPatterns) expect(row.textContent).toContain(pattern);
     expect(row.closest("section")?.id === "embed").toBe(item.embedOnly);
-    expect(Array.from(row.querySelectorAll("details a"), (a) => a.getAttribute("href"))).toEqual(
-      item.examples,
-    );
+    expect(
+      Array.from(row.querySelectorAll("details a"), (a) => a.querySelector("code")?.textContent),
+    ).toEqual(item.examples);
   }
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>("details a"));
+  expect(links.every((link) => link.getAttribute("href")?.startsWith("../?sample="))).toBe(true);
+  expect(links.every((link) => !link.target)).toBe(true);
+  expect(new Set(links.map((link) => link.href)).size).toBe(links.length);
   const search = document.querySelector("input");
   expect.assert(search);
   const filter = (text: string) => {

@@ -31,7 +31,7 @@ Node.js 24.24.0 and npm 11.21.3 for development and builds only. The stack uses 
 
 ## Verified URL examples
 
-Search `/providers/` by service name, domain or URL pattern. The directory links to sample URLs, the resizing demo and the machine-readable `/v1/providers.json`.
+Search `/providers/` by service name, domain or URL pattern. Select a sample to open the generator with its URL, preview and code in the same tab. Only registered sample IDs such as `?sample=spotify-playlist` trigger automatic previews. The directory also links to the resizing demo and the machine-readable `/v1/providers.json`.
 
 Use the public content URL where possible. For entries marked “embed URL only”, copy the iframe src from the provider’s embed code into the same `url` parameter. Paste only the URL.
 

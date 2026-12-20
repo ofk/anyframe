@@ -1,4 +1,4 @@
-import { examples } from "../v1/providers/examples";
+import { samples } from "../v1/providers/examples";
 import { unsupportedHint } from "../v1/hint";
 import { mount, markup, automatic } from "./parent";
 import { parse } from "../v1/params";
@@ -16,6 +16,8 @@ const form = required(document.querySelector<HTMLFormElement>("form")),
   code = required(document.querySelector<HTMLTextAreaElement>("textarea")),
   kind = required(document.querySelector<HTMLSelectElement>("#kind")),
   result = required(document.querySelector<HTMLElement>("#result"));
+const requested = new URLSearchParams(location.search).get("sample");
+const selected = samples.find((item) => item.id === requested);
 let stop: (() => void) | undefined;
 let src = "";
 function output() {
@@ -23,6 +25,11 @@ function output() {
   result.textContent = "";
 }
 function update() {
+  const page = new URL(location.href);
+  if (page.searchParams.has("sample") && selected?.url !== input.value) {
+    page.searchParams.delete("sample");
+    history.replaceState(null, "", page);
+  }
   stop?.();
   host.replaceChildren();
   log.replaceChildren();
@@ -92,16 +99,20 @@ copy.onclick = () => {
     () => (result.textContent = "選択したコードを手動でコピーしてください"),
   );
 };
-function sample(group: string, name: string, url: string) {
+function preview(url: string) {
+  input.value = url;
+  update();
+}
+const featured = ["youtube", "x", "instagram", "spotify", "codepen", "note"];
+const group = required(document.querySelector("#samples"));
+for (const item of catalog.filter((provider) => featured.includes(provider.id))) {
   const button = document.createElement("button");
   button.type = "button";
-  button.textContent = name;
-  button.onclick = () => {
-    input.value = url;
-    update();
-  };
-  required(document.querySelector<HTMLElement>(group)).append(button);
+  button.textContent = item.name;
+  button.onclick = () => preview(item.example);
+  group.append(button);
 }
-for (const item of catalog)
-  sample(item.embedOnly ? "#embed-samples" : "#samples", item.name, item.example);
-for (const item of examples) sample("#more-samples", item.name, item.url);
+if (selected) {
+  preview(selected.url);
+  form.scrollIntoView();
+}

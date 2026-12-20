@@ -151,7 +151,9 @@ test("模擬フォームの回答を外部通信なしで送信できる", async
     });
   });
   await page.goto("./");
-  await page.getByRole("button", { name: "Google Forms" }).click();
+  await page.getByRole("link", { name: "すべてのサンプル" }).click();
+  await page.locator("#googleforms summary").click();
+  await page.locator("#googleforms details a").click();
   await page.setViewportSize({ width: 375, height: 780 });
   await expect(page.locator("#preview iframe")).toHaveCSS("height", "1560px");
   const inner = page.frameLocator("#preview iframe").frameLocator("iframe");
@@ -163,7 +165,9 @@ test("模擬フォームの回答を外部通信なしで送信できる", async
 test("狭い画面の stand.fm は操作部分の高さを確保し、手動指定を優先する", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 780 });
   await page.goto("./");
-  await page.getByRole("button", { name: "stand.fm" }).click();
+  await page.getByRole("link", { name: "すべてのサンプル" }).click();
+  await page.locator("#standfm summary").click();
+  await page.locator("#standfm details a").click();
   const frame = page.locator("#preview iframe");
   await frame.scrollIntoViewIfNeeded();
   await expect(frame).toHaveCSS("height", "230px");
@@ -183,8 +187,32 @@ test("トップから対応形式を検索し、JSON とデモを開ける", asy
   await page.getByRole("searchbox").fill("maps");
   await expect(page.locator("article:visible")).toHaveCount(1);
   await page.locator("#maps summary").click();
-  await expect(page.locator("#maps details a")).toHaveAttribute("href", /maps\/embed/);
+  await expect(page.locator("#maps details a")).toHaveAttribute("href", "../?sample=maps");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
   await page.locator("#maps").getByRole("link", { name: /デモ/ }).click();
   await expect(page.getByRole("combobox")).toHaveValue("maps");
 });
+
+for (const [id, key, expected] of [
+  ["spotify", "spotify-playlist", "/embed/playlist/"],
+  ["maps", "maps", "/maps/embed?pb="],
+] as const) {
+  test("一覧から選んだサンプルを同じタブでプレビューする " + key, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto("./providers/");
+    await page.locator("#" + id + " summary").click();
+    const link = page.locator("#" + id + ' a[href="../?sample=' + key + '"]');
+    const url = await link.locator("code").innerText();
+    await link.click();
+    await expect(page.locator("#url")).toHaveValue(url);
+    await expect(page.locator("#url")).toBeInViewport();
+    await expect(page.locator("#preview iframe")).toBeInViewport();
+    await expect(page.locator("#copy")).toBeEnabled();
+    await expect(page.frameLocator("#preview iframe").locator("iframe")).toHaveAttribute(
+      "src",
+      new RegExp(expected.replace("?", "[?]")),
+    );
+    const code = await page.locator("textarea").inputValue();
+    expect(new URLSearchParams(new URL(code).hash.slice(1)).get("url")).toBe(url);
+  });
+}

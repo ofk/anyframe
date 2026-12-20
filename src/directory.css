@@ -98,3 +98,11 @@ details a {
     font-size: 14px;
   }
 }
+
+details a span {
+  display: block;
+  margin-bottom: 4px;
+}
+details a code {
+  color: var(--ink);
+}

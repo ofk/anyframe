@@ -1,4 +1,5 @@
-import { providers } from "../scripts/metadata";
+import { samples } from "./v1/providers/examples";
+import { catalog } from "./v1/providers";
 function required<T>(node: T | null): T {
   if (node === null) throw Error("Missing directory element");
   return node;
@@ -8,7 +9,7 @@ const result = required(document.querySelector("output"));
 const template = required(document.querySelector("template"));
 const standard = required(document.querySelector("#standard"));
 const embed = required(document.querySelector("#embed"));
-const rows = providers.map((item) => {
+const rows = catalog.map((item) => {
   const fragment = document.importNode(template.content, true);
   const row = required(fragment.querySelector("article"));
   row.id = item.id;
@@ -22,12 +23,14 @@ const rows = providers.map((item) => {
     url.textContent = pattern;
     examples.before(url);
   }
-  for (const example of item.examples) {
+  for (const sample of samples.filter((entry) => entry.provider === item.id)) {
     const link = document.createElement("a");
-    link.href = example;
-    link.textContent = example;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
+    link.href = "../?sample=" + sample.id;
+    const label = document.createElement("span");
+    label.textContent = sample.name + " をプレビュー →";
+    const url = document.createElement("code");
+    url.textContent = sample.url;
+    link.append(label, url);
     examples.append(link);
   }
   (item.embedOnly ? embed : standard).append(row);

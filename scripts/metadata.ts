@@ -1,4 +1,4 @@
-import { examples } from "../src/v1/providers/examples.ts";
+import { samples } from "../src/v1/providers/examples.ts";
 import { catalog } from "../src/v1/providers/index.ts";
 const pixel = { type: "integer", minimum: 1, maximum: Number.MAX_SAFE_INTEGER };
 function variant(type: string, properties: Record<string, object>, provider = false) {
@@ -40,17 +40,7 @@ export const schema = {
   ],
 };
 export const providers = catalog.map(
-  ({
-    id,
-    embedOnly = false,
-    name,
-    example,
-    hosts,
-    sizing,
-    parameters,
-    documentation,
-    urlPatterns,
-  }) => ({
+  ({ id, embedOnly = false, name, hosts, sizing, parameters, documentation, urlPatterns }) => ({
     id,
     name,
     hosts,
@@ -59,7 +49,7 @@ export const providers = catalog.map(
     parameters,
     documentation,
     urlPatterns,
-    examples: [example, ...examples.filter((item) => item.provider === id).map((item) => item.url)],
+    examples: samples.filter((item) => item.provider === id).map((item) => item.url),
     theme: id === "x",
     language: id === "x",
     requiresConfiguration: false,
