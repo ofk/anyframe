@@ -125,7 +125,7 @@ const gist: Provider = {
   id: "gist",
   name: "GitHub Gist",
   hosts: ["gist.github.com"],
-  example: "https://gist.github.com/octocat/aa5a315d61ae9438b18d",
+  example: "https://gist.github.com/octocat/6cad326836d38bd3a7ae",
   documentation: "https://docs.github.com/en/rest/gists/gists",
   parameters: ["file"],
   sizing: "content",

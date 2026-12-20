@@ -4,8 +4,30 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>anyframe</title>
+    <style>
+      body {
+        font: 16px system-ui;
+        margin: 4vw;
+      }
+      section {
+        width: 600px;
+        max-width: 100%;
+        resize: horizontal;
+        overflow: auto;
+        border: 1px solid silver;
+        margin-bottom: 16px;
+        padding: 1em;
+        box-sizing: border-box;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+    </style>
   </head>
   <body>
-    <main id="embed"></main>
+    <h1>anyframe / demo</h1>
+    <p>各枠の右下をドラッグして幅を変更できます。</p>
+    <script type="module" src="../src/demo.ts"></script>
   </body>
 </html>
