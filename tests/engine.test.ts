@@ -1,0 +1,87 @@
+// @vitest-environment jsdom
+import { it, expect, vi } from "vitest";
+import { run, Failure } from "../src/v1/engine";
+import type { Plan } from "../src/v1/engine";
+import type { EmbedMessage } from "../src/v1/resize";
+import { parse } from "../src/v1/params";
+function start(plan?: Plan, url = "https://example.org") {
+  const events: EmbedMessage[] = [];
+  const root = document.createElement("main");
+  // jsdom はレイアウトを計算しないので観測値を制御する
+  let update: () => void = () => {
+    throw Error("missing");
+  };
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(callback: typeof update) {
+        update = callback;
+      }
+      observe() {}
+    },
+  );
+  const box = new DOMRect(0, 0, 0, 0);
+  root.getBoundingClientRect = () => box;
+  const done = run(root, parse("url=" + url, false), plan, (m) => events.push(m));
+  return { root, events, done, box, update };
+}
+const base = { provider: "test", sizing: "content" } as const;
+it("有効な初回、縮小、幅変更だけを通知する", async () => {
+  const { done, events, box, update } = start({
+    ...base,
+    render: async () => {
+      await Promise.resolve();
+    },
+  });
+  box.width = 100;
+  box.height = 12.2;
+  await done;
+  update();
+  box.width = 90;
+  update();
+  box.height = 1;
+  update();
+  expect(events.map((m) => m.type)).toEqual(["ready", "rendered", "resize", "resize", "resize"]);
+  expect(events[2]).toMatchObject({ height: 13, width: 100 });
+});
+it("非対応は安全なリンクかテキストにする", () => {
+  expect(start().root.querySelector("a")?.rel).toContain("noopener");
+  expect(start(undefined, "bad").root.querySelector("a")).toBeNull();
+  expect(start().events[0]?.type).toBe("unsupported");
+});
+it.each([
+  [new Failure("not_found"), "not_found"],
+  [Error(), "load_failed"],
+])("失敗を区別する %s", async (err, code) => {
+  const job = start({
+    ...base,
+    render: async () => {
+      throw err;
+    },
+  });
+  await job.done;
+  expect(job.events[1]).toMatchObject({ type: "error", code });
+});
+it("期限超過後に完了しても表示は変わらない", async () => {
+  vi.useFakeTimers();
+  const job = start({
+    ...base,
+    render: async (target) => {
+      await new Promise((resolve) => setTimeout(resolve, 11000));
+      target.textContent = "late";
+    },
+  });
+  await vi.advanceTimersByTimeAsync(11001);
+  await job.done;
+  expect(job.events[1]).toMatchObject({ code: "timeout" });
+  expect(job.root.textContent).not.toBe("late");
+  vi.useRealTimers();
+});
+it("代替表示も幅と高さが正のときに測定する", () => {
+  const job = start();
+  job.box.width = 1;
+  job.update();
+  job.box.height = 1;
+  job.update();
+  expect(job.events[1]).toMatchObject({ type: "resize" });
+});
