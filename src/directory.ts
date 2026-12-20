@@ -17,7 +17,7 @@ const rows = catalog.map((item) => {
   const demo = required(row.querySelector<HTMLAnchorElement>(".demo"));
   demo.href = "../demo/?provider=" + item.id;
   demo.setAttribute("aria-label", item.name + " の高さ調整デモ");
-  const examples = required(row.querySelector("details"));
+  const examples = required(row.querySelector(".examples"));
   for (const pattern of item.urlPatterns) {
     const url = document.createElement("code");
     url.textContent = pattern;
@@ -26,12 +26,21 @@ const rows = catalog.map((item) => {
   for (const sample of samples.filter((entry) => entry.provider === item.id)) {
     const link = document.createElement("a");
     link.href = "../?sample=" + sample.id;
-    const label = document.createElement("span");
-    label.textContent = sample.name + " をプレビュー →";
-    const url = document.createElement("code");
-    url.textContent = sample.url;
-    link.append(label, url);
+    link.title = sample.url;
+    link.textContent = sample.label + "を試す";
+    link.setAttribute("aria-label", item.name + " の" + link.textContent);
     examples.append(link);
+  }
+  if (item.originalUrl) {
+    const source = document.createElement("a");
+    source.className = "original";
+    source.href = item.originalUrl;
+    source.target = "_blank";
+    source.rel = "noopener noreferrer";
+    const address = document.createElement("code");
+    address.textContent = item.originalUrl;
+    source.append("サンプルの元ページ（入力不可） ↗", address);
+    examples.after(source);
   }
   (item.embedOnly ? embed : standard).append(row);
   const keywords = [item.name, item.id, ...item.hosts, ...item.urlPatterns].join(" ").toLowerCase();

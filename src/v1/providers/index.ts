@@ -5,6 +5,7 @@ import type { Plan } from "../engine.ts";
 import { Failure } from "../engine.ts";
 export interface Provider {
   embedOnly?: boolean;
+  originalUrl?: string;
   urlPatterns: string[];
   id: string;
   name: string;

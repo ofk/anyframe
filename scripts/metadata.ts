@@ -40,11 +40,22 @@ export const schema = {
   ],
 };
 export const providers = catalog.map(
-  ({ id, embedOnly = false, name, hosts, sizing, parameters, documentation, urlPatterns }) => ({
+  ({
+    id,
+    embedOnly = false,
+    originalUrl,
+    name,
+    hosts,
+    sizing,
+    parameters,
+    documentation,
+    urlPatterns,
+  }) => ({
     id,
     name,
     hosts,
     embedOnly,
+    originalUrl,
     sizing,
     parameters,
     documentation,

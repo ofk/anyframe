@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { readFileSync } from "node:fs";
 import { it, expect, vi } from "vitest";
+import { select } from "../src/v1/providers";
+import { parse } from "../src/v1/params";
 import { providers } from "../scripts/metadata";
 it("対応サービスと URL 形式を公開一覧と同期し、サービス名・ホスト・形式で絞り込める", async () => {
   document.documentElement.innerHTML = readFileSync("providers/index.html", "utf8");
@@ -10,16 +12,33 @@ it("対応サービスと URL 形式を公開一覧と同期し、サービス�
     const row = document.getElementById(item.id);
     expect.assert(row);
     expect(row.textContent).toContain(item.name);
+    expect(row.querySelector<HTMLAnchorElement>(".original")?.href).toBe(item.originalUrl);
     for (const pattern of item.urlPatterns) expect(row.textContent).toContain(pattern);
     expect(row.closest("section")?.id === "embed").toBe(item.embedOnly);
     expect(
-      Array.from(row.querySelectorAll("details a"), (a) => a.querySelector("code")?.textContent),
+      Array.from(row.querySelectorAll<HTMLAnchorElement>(".examples a"), (a) => a.title),
     ).toEqual(item.examples);
   }
-  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>("details a"));
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>(".examples a"));
   expect(links.every((link) => link.getAttribute("href")?.startsWith("../?sample="))).toBe(true);
   expect(links.every((link) => !link.target)).toBe(true);
   expect(new Set(links.map((link) => link.href)).size).toBe(links.length);
+  expect(document.querySelector("article details")).toBeNull();
+  expect(document.querySelector("#spotify .examples")?.textContent).toContain("曲を試す");
+  expect(document.querySelector("#spotify .examples")?.textContent).toContain("プレイリストを試す");
+  const originals = document.querySelectorAll<HTMLAnchorElement>("article .original");
+  expect(originals).toHaveLength(5);
+  for (const original of originals) {
+    const row = original.closest("article");
+    expect.assert(row);
+    expect(row.closest("section")?.id).toBe("embed");
+    expect(original.textContent).toContain(original.href);
+    expect(original.textContent).toContain("入力不可");
+    expect(original.rel).toContain("noopener");
+    expect(
+      select(parse(new URLSearchParams({ url: original.href }).toString(), false)),
+    ).toBeUndefined();
+  }
   const search = document.querySelector("input");
   expect.assert(search);
   const filter = (text: string) => {

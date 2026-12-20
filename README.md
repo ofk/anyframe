@@ -33,7 +33,7 @@ Node.js 24.24.0 and npm 11.21.3 for development and builds only. The stack uses 
 
 Search `/providers/` by service name, domain or URL pattern. Select a sample to open the generator with its URL, preview and code in the same tab. Only registered sample IDs such as `?sample=spotify-playlist` trigger automatic previews. The directory also links to the resizing demo and the machine-readable `/v1/providers.json`.
 
-Use the public content URL where possible. For entries marked “embed URL only”, copy the iframe src from the provider’s embed code into the same `url` parameter. Paste only the URL.
+Use the public content URL where possible. For entries marked “embed URL only”, the directory shows the original page for reference (`originalUrl` in the JSON). To embed the content, copy the iframe src from the provider’s embed code into the same `url` parameter. Paste only the URL.
 
 For Google Forms, use the published respondent link ending in `/viewform`. The generated iframe adds `allow-forms` only for this provider. Add that sandbox token to your own outer iframe when embedding forms. Pre-filled values are dropped. Short links such as forms.gle and TikTok share redirects must be opened first.
 

@@ -31,8 +31,7 @@ article:not([hidden]) {
   align-items: center;
   margin: 24px 0 12px;
 }
-a:not(header a),
-summary {
+main a {
   color: var(--accent);
   font-size: 14px;
   font-weight: 600;
@@ -56,8 +55,7 @@ h3 {
   font-size: 17px;
   margin: 0 0 4px;
 }
-.formats code,
-details a {
+.formats code {
   display: block;
   overflow-wrap: anywhere;
   font:
@@ -67,16 +65,36 @@ details a {
 .formats code + code {
   margin-top: 4px;
 }
-details {
-  border: 0;
-  padding: 0;
-  margin-top: 8px;
+.examples {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
 }
-details a {
-  margin-top: 8px;
-  padding: 8px 12px;
+.examples a {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 12px;
+}
+.examples a:first-child {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--paper);
+}
+.examples a:hover {
+  text-decoration: none;
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.original {
+  display: block;
+  margin-top: 14px;
+  padding: 10px 14px;
   background: var(--paper);
   border-radius: 8px;
+}
+.original code {
+  margin-top: 3px;
+  color: var(--ink);
 }
 @media (max-width: 680px) {
   .tools,
@@ -97,12 +115,4 @@ details a {
   input {
     font-size: 14px;
   }
-}
-
-details a span {
-  display: block;
-  margin-bottom: 4px;
-}
-details a code {
-  color: var(--ink);
 }

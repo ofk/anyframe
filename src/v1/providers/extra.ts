@@ -19,6 +19,16 @@ async function resolveHandle(handle: string, signal: AbortSignal) {
     throw new Failure("load_failed");
   return value.did;
 }
+const originals = new Map([
+  ["maps", "https://www.google.com/maps/@35.65858,139.74543,15z"],
+  ["osm", "https://www.openstreetmap.org/#map=15/35.66000/139.75000"],
+  [
+    "slides",
+    "https://docs.google.com/presentation/d/e/2PACX-1vTsSj-oftLksGEKTkzCoBSIpzooO61ZMGAUzoGBv7u20OzMQK8ctX3gCpWTMm4UowrrWumFrdQsY0Cd/pub",
+  ],
+  ["slideshare", "https://www.slideshare.net/slideshow/business-quotes-for-2011/6435157"],
+  ["speakerdeck", "https://speakerdeck.com/fmerian/shortcuts"],
+]);
 function embed(
   id: string,
   name: string,
@@ -31,6 +41,7 @@ function embed(
   options: string[] = [],
 ): Provider {
   const origin = new URL(sample).origin;
+  const originalUrl = originals.get(id);
   const dynamic = ["note", "instagram", "bluesky"].includes(id);
   const sizing = dynamic ? "content" : height ? "fixed" : "ratio";
   const urlPatterns = [pattern].flat().map((part) => origin + part);
@@ -41,7 +52,7 @@ function embed(
     id,
     name,
     hosts: id === "nicovideo" ? ["www.nicovideo.jp", "nico.ms"] : [new URL(sample).hostname],
-    embedOnly: ["maps", "osm", "slides", "slideshare", "speakerdeck"].includes(id),
+    ...(originalUrl ? { embedOnly: true, originalUrl } : {}),
     example: sample,
     parameters: dynamic ? [] : [height ? "height" : "ratio", ...options],
     documentation,
