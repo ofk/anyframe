@@ -301,3 +301,36 @@ test("Google マップの指定倍率を実際の表示高から計算する", a
   await check(360, 6078.27749055323);
   await check(768, 12966.991979846889);
 });
+test("広い画面ではプレビューとコードを並べ、狭い画面では操作順に表示する", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("./");
+  const preview = page.locator("#preview");
+  const code = page.getByLabel("生成コード");
+  await expect(page.locator("#copy")).toBeInViewport();
+  const wide = await preview.boundingBox();
+  expect((await code.boundingBox())?.x).toBeGreaterThanOrEqual((wide?.x ?? 0) + (wide?.width ?? 0));
+  await page.setViewportSize({ width: 320, height: 690 });
+  await page.getByRole("button", { name: "YouTube", exact: true }).click();
+  await expect(page.locator("#status")).toContainText("px");
+  const narrow = await preview.boundingBox();
+  expect((await code.boundingBox())?.y).toBeGreaterThanOrEqual(
+    (narrow?.y ?? 0) + (narrow?.height ?? 0),
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+test("選んだサービスに適用できる設定だけを表示し、切り替え前の値を持ち込まない", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await expect(page.locator(".settings")).toBeHidden();
+  await page.getByRole("button", { name: "X", exact: true }).click();
+  await expect(page.locator("[name=theme]")).toBeVisible();
+  await page.locator("[name=lang]").fill("ja");
+  await page.locator("[name=lang]").blur();
+  await expect(page.locator("textarea")).toHaveValue(/lang=ja/);
+  await page.getByRole("button", { name: "YouTube" }).click();
+  await expect(page.locator("[name=ratio]")).toBeVisible();
+  await expect(page.locator("[name=lang]")).toBeHidden();
+  await expect(page.locator("textarea")).not.toHaveValue(/lang=|theme=/);
+  await expect(page.locator("#status")).toContainText("YouTube");
+});

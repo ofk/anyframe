@@ -9,43 +9,63 @@
   </head>
   <body>
     <header>
-      <b><i></i>anyframe</b>
-      <nav><a href="./providers/">対応サービス</a><a href="./demo/">高さ調整デモ</a></nav>
+      <a class="brand" href="./"><i aria-hidden="true"></i>anyframe</a>
+      <nav aria-label="メイン">
+        <a href="./" aria-current="page">コード生成</a><a href="./providers/">対応サービス</a
+        ><a href="./demo/">高さ調整デモ</a>
+      </nav>
     </header>
-    <main>
+    <main class="generator">
       <div class="intro">
-        <small>EMBED GENERATOR / V1</small>
-        <h1>Many services.<br />One <em>iframe.</em></h1>
-        <p>公開 URL を貼り付けて、埋め込みコードを生成します。</p>
+        <h1>埋め込みコードを作成</h1>
+        <p>動画や投稿の URL から、サイトに貼れる HTML や埋め込み用の URL を生成します。</p>
       </div>
       <form>
-        <label for="url">コンテンツの URL</label>
+        <div class="entry">
+          <label for="url">公開 URL</label
+          ><span id="privacy">外部サービスに接続します。非公開の URL は入力しないでください。</span>
+        </div>
         <div class="line">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
+            <path d="M9 15l6-6m-4-2 2-2a5 5 0 0 1 7 7l-2 2m-5 3-2 2a5 5 0 0 1-7-7l2-2" />
+          </svg>
           <input
             name="url"
             type="url"
             id="url"
+            aria-describedby="privacy"
             placeholder="https://…"
             required
             maxlength="8192"
-          /><button>表示する →</button>
+          /><button>
+            プレビュー<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
+              <path d="M4 12h16m-7-7 7 7-7 7" />
+            </svg>
+          </button>
         </div>
         <div class="samples">
-          <span>サンプル</span>
+          <span>サンプルで試す</span>
           <div id="samples" role="group" aria-label="サンプル"></div>
           <a href="./providers/">すべてのサンプル →</a>
         </div>
         <div class="settings">
-          <label
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
+            <path
+              d="M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0"
+            />
+          </svg>
+          <label hidden id="theme"
             >テーマ<select name="theme">
               <option value="auto">自動</option>
               <option value="light">ライト</option>
               <option value="dark">ダーク</option>
             </select></label
           >
-          <label>言語<input name="lang" placeholder="ja" /></label>
+          <label hidden id="lang"
+            >言語<input name="lang" placeholder="自動" title="例：ja、en-US"
+          /></label>
           <label hidden id="ratio"
-            >幅 ÷ 高さ<input
+            >縦横比（幅 ÷ 高さ）<input
               name="ratio"
               type="number"
               min=".25"
@@ -58,28 +78,65 @@
           /></label>
         </div>
       </form>
-      <section>
-        <h2>プレビュー <output aria-live="polite" id="status">待機中</output></h2>
-        <div id="preview"><p>サンプルを選ぶか、URL を入力してください。</p></div>
-      </section>
-      <section>
-        <h2>
-          <select id="kind" aria-label="コードの形式">
-            <option value="url">埋め込み URL</option>
-            <option value="html">iframe HTML</option>
-            <option value="auto">自動高さ調整付き HTML</option></select
-          ><button id="copy" disabled>コピー</button>
-        </h2>
-        <textarea readonly rows="5" aria-label="生成コード"></textarea
-        ><output id="result" aria-live="polite"></output>
-      </section>
+      <div class="workspace">
+        <section class="viewer">
+          <h2>
+            <span
+              ><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
+                <path d="M2 12Q12-3 22 12 12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0" /></svg
+              >プレビュー</span
+            >
+            <output aria-live="polite" id="status"></output
+            ><a class="jump" href="#code">コードへ ↓</a>
+          </h2>
+          <div id="preview">
+            <p>
+              <svg aria-hidden="true" width="78" height="60" viewBox="0 0 78 60">
+                <rect x="6" y="5" width="62" height="43" rx="6" />
+                <path d="M6 17h62M14 11h1m5 0h1m5 0h1" />
+                <path class="pointer" d="M40 26 47 53 53 44 63 55 68 50 57 39 67 34Z" /></svg
+              >URL を入力するか、サンプルを選んでください。
+            </p>
+          </div>
+        </section>
+        <section class="code" id="code" tabindex="-1">
+          <h2>
+            <span
+              ><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
+                <path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18" /></svg
+              >埋め込みコード</span
+            ><button id="copy" disabled>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
+                <path d="M9 8h11v13H9zM5 16H3V3h11v2" /></svg
+              >コピー
+            </button>
+          </h2>
+          <div class="source">
+            <select id="kind" aria-label="コードの形式" aria-describedby="format-help">
+              <option value="url">埋め込み URL</option>
+              <option value="html">HTML（iframe）</option>
+              <option value="auto">HTML（高さを自動調整）</option>
+            </select>
+            <p class="format-help" id="format-help">
+              <span class="url-help">iframe の src 属性に指定する URL です。</span>
+              <span class="html-help">高さを固定した iframe タグをコピーできます。</span>
+              <span class="auto-help">JavaScript で高さを内容に合わせます。</span>
+            </p>
+            <textarea
+              placeholder="プレビュー後にコードが表示されます。"
+              readonly
+              rows="5"
+              aria-label="生成コード"
+            ></textarea
+            ><output id="result" aria-live="polite"></output>
+          </div>
+        </section>
+      </div>
       <details>
         <summary>イベントログ</summary>
         <ol id="log"></ol>
       </details>
-      <footer>
-        公開情報のみを入力してください。プレビュー時には外部サービスと通信します。本番では親ページと別のオリジンに配置してください。
-      </footer>
+      <footer>本番サイトでは、埋め込みページを親ページと別のオリジンに配置してください。</footer>
     </main>
   </body>
 </html>

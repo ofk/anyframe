@@ -9,30 +9,34 @@
   </head>
   <body>
     <header>
-      <a href="../"
-        ><b><i></i>anyframe</b></a
-      >
-      <nav><a href="../">← コード生成に戻る</a></nav>
+      <a class="brand" href="../"><i aria-hidden="true"></i>anyframe</a>
+      <nav aria-label="メイン">
+        <a href="../">コード生成</a><a href="../providers/" aria-current="page">対応サービス</a
+        ><a href="../demo/">高さ調整デモ</a>
+      </nav>
     </header>
     <main>
-      <small>PROVIDERS / V1</small>
       <h1>対応サービス</h1>
       <p>
-        サービスごとに入力できる URL の形式をまとめました。<code>{ }</code>
-        はコンテンツごとに変わる部分です。
+        使いたいサービスを検索し、入力できる URL を確認してください。<code>{ }</code> は投稿 ID
+        など、コンテンツごとに変わる部分です。
       </p>
       <div class="tools">
-        <input
-          type="search"
-          aria-label="サービス名・ドメイン・URL 形式で検索"
-          placeholder="サービス名・ドメイン・URL 形式で検索"
-        />
-        <a href="../v1/providers.json">JSON を開く ↗</a>
+        <div class="search">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
+            <path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6" /></svg
+          ><input
+            type="search"
+            aria-label="サービス名・ドメイン・URL 形式で検索"
+            placeholder="サービス名・ドメイン・URL 形式で検索"
+          />
+        </div>
+        <a href="../v1/providers.json">JSON を開く →</a>
       </div>
       <output aria-live="polite"></output>
       <section id="standard">
         <h2>通常の URL</h2>
-        <p>ブラウザでコンテンツを開き、アドレスバーの URL を使います。</p>
+        <p>コンテンツを開き、アドレスバーの URL をコピーしてください。</p>
       </section>
       <section id="embed">
         <h2>埋め込み専用 URL</h2>
@@ -52,9 +56,7 @@
           </div>
         </article>
       </template>
-      <footer>
-        サンプルを選ぶとコード生成画面が開き、外部サービスのコンテンツをプレビューします。
-      </footer>
+      <footer>サンプルを選ぶと、コード生成画面で外部サービスに接続します。</footer>
     </main>
   </body>
 </html>

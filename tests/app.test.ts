@@ -16,6 +16,7 @@ it("入力を確定したときにだけプレビューし、コピー失敗時�
   document.querySelector("#kind")?.dispatchEvent(new Event("change"));
   expect(document.querySelectorAll("#samples button")).toHaveLength(6);
   expect(document.querySelector(".samples a")?.getAttribute("href")).toBe("./providers/");
+  expect(document.querySelector("h1")?.textContent).toBe("埋め込みコードを作成");
   input.value = "invalid";
   form.dispatchEvent(new Event("submit"));
   expect(document.querySelector("#status")?.textContent).toContain("非対応");
@@ -50,6 +51,9 @@ it("入力を確定したときにだけプレビューし、コピー失敗時�
   send({ type: "rendered", provider: "youtube" });
   for (let i = 1; i <= 55; i++) send({ type: "resize", width: 100, height: i });
   send({ type: "error", code: "timeout" });
+  expect(document.querySelector("#status")?.textContent).toContain("時間");
+  send({ type: "resize", width: 100, height: 100 });
+  expect(document.querySelector("#status")?.textContent).toContain("時間");
   expect(document.querySelector("#log")?.childElementCount).toBe(50);
   const writeText = vi
     .fn<(s: string) => Promise<void>>()
@@ -103,4 +107,33 @@ it("任意の URL をサンプル指定しても自動で読み込まない", as
   expect(document.querySelector("iframe")).toBeNull();
   expect(document.querySelector("input")?.value).toBe("");
   history.replaceState(null, "", "/");
+});
+it("元の言語を保持する Google マップの埋め込み URL では言語を変更させない", async () => {
+  vi.resetModules();
+  document.documentElement.innerHTML = readFileSync("index.html", "utf8");
+  await import("../src/app/main");
+  const input = document.querySelector<HTMLInputElement>("#url");
+  expect.assert(input);
+  input.value = "https://www.google.com/maps/embed?pb=!1m3!2sTokyo";
+  document.querySelector("form")?.dispatchEvent(new Event("submit"));
+  expect(document.querySelector<HTMLInputElement>("[name=lang]")?.disabled).toBe(true);
+  expect(document.querySelector<HTMLInputElement>("[name=height]")?.disabled).toBe(false);
+});
+it("動画の縦横比は入力した場合だけ生成 URL に含める", async () => {
+  vi.resetModules();
+  document.documentElement.innerHTML = readFileSync("index.html", "utf8");
+  await import("../src/app/main");
+  const input = document.querySelector<HTMLInputElement>("#url");
+  const ratio = document.querySelector<HTMLInputElement>("[name=ratio]");
+  const form = document.querySelector("form");
+  expect.assert(input);
+  expect.assert(ratio);
+  expect.assert(form);
+  input.value = "https://youtu.be/jNQXAC9IVRw";
+  form.dispatchEvent(new Event("submit"));
+  expect(ratio.disabled).toBe(false);
+  expect(document.querySelector("textarea")?.value).not.toContain("ratio=");
+  ratio.value = "2";
+  ratio.dispatchEvent(new Event("change", { bubbles: true }));
+  expect(document.querySelector("textarea")?.value).toContain("ratio=2");
 });

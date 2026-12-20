@@ -1,16 +1,7 @@
-@import "./app/style.css";
+@import "./shared.css";
 
 body {
   width: min(96%, 1224px);
-}
-main {
-  width: 100%;
-  padding: 36px 0;
-}
-h1 {
-  font-size: clamp(32px, 5vw, 52px);
-  line-height: 1.2;
-  margin: 8px 0;
 }
 .controls,
 .comparison {
@@ -24,7 +15,7 @@ h1 {
   background: var(--panel);
   border: 1px solid var(--line);
   padding: 16px 20px;
-  border-radius: 16px;
+  border-radius: 14px;
 }
 select,
 input {
@@ -68,7 +59,7 @@ output {
   float: right;
 }
 .stage {
-  background: radial-gradient(var(--line) 1px, transparent 1px) 0 0/14px 14px;
+  background: radial-gradient(var(--dot) 1px, transparent 1px) 0 0/14px 14px;
   margin: 12px 0;
 }
 .host {

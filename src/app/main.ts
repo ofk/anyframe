@@ -24,6 +24,13 @@ function output() {
   code.value = kind.value === "url" ? src : kind.value === "html" ? markup(src) : automatic(src);
   result.textContent = "";
 }
+const errors = {
+  timeout: "読み込みに時間がかかっています。もう一度お試しください。",
+  not_found: "コンテンツが見つかりません。公開設定と URL を確認してください。",
+  load_failed: "読み込めませんでした。元のページを確認してください。",
+  config_required: "埋め込みに必要な設定がありません。",
+  rate_limited: "アクセスが集中しています。時間をおいてお試しください。",
+};
 function update() {
   const page = new URL(location.href);
   if (page.searchParams.has("sample") && selected?.url !== input.value) {
@@ -33,21 +40,29 @@ function update() {
   stop?.();
   host.replaceChildren();
   log.replaceChildren();
-  const p = new URLSearchParams();
-  for (const control of form.querySelectorAll("input,select"))
-    if (
-      (control instanceof HTMLInputElement || control instanceof HTMLSelectElement) &&
-      control.value
-    )
-      p.set(control.name, control.value);
+  const p = new URLSearchParams({ url: input.value });
   const options = parse(p.toString(), false);
   const plan = select(options);
+  const provider = catalog.find((item) => item.id === plan?.provider);
   copy.disabled = !plan;
-  required(document.querySelector<HTMLElement>("#ratio")).hidden = plan?.sizing !== "ratio";
-  required(document.querySelector<HTMLElement>("#height")).hidden = plan?.sizing !== "fixed";
-  if (!plan) {
+  status.classList.toggle("error", !plan);
+  const settings = new Set(provider?.parameters);
+  if (plan?.sizing === "ratio") settings.add("ratio");
+  if (provider?.id === "maps" && options.url?.pathname === "/maps/embed") settings.delete("lang");
+  for (const field of form.querySelectorAll<HTMLLabelElement>(".settings label")) {
+    const key = field.id;
+    field.hidden = !settings.has(key);
+    const control = required(
+      field.querySelector<HTMLInputElement | HTMLSelectElement>("input,select"),
+    );
+    control.disabled = field.hidden;
+    if (!field.hidden && control.value) p.set(key, control.value);
+  }
+  if (!provider) {
     result.textContent = "";
-    status.textContent = unsupportedHint(options.url) || "非対応の URL です";
+    status.textContent =
+      unsupportedHint(options.url) ||
+      "非対応の URL です。対応サービスで URL の形式を確認してください。";
     code.value = "";
     src = "";
     return;
@@ -56,7 +71,7 @@ function update() {
   url.hash = p.toString();
   src = url.href;
   output();
-  status.textContent = plan.provider + " · 読み込み中";
+  status.textContent = provider.name + " · 読み込み中";
   stop = mount(
     host,
     src + "&id=preview",
@@ -65,14 +80,12 @@ function update() {
       item.textContent = JSON.stringify(message);
       log.prepend(item);
       if (log.childElementCount > 50) log.lastElementChild?.remove();
-      status.textContent =
-        plan.provider +
-        " · " +
-        (message.type === "resize"
-          ? message.height + " px"
-          : message.type === "error"
-            ? message.code
-            : message.type);
+      if (message.type === "error") {
+        status.classList.add("error");
+        status.textContent = provider.name + " · " + errors[message.code];
+      }
+      if (message.type === "resize" && !status.classList.contains("error"))
+        status.textContent = provider.name + " · " + message.width + " × " + message.height + " px";
     },
     true,
   );
