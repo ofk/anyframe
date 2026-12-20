@@ -1,8 +1,10 @@
 import { mount } from "./app/parent";
 import { catalog } from "./v1/providers";
+const requested = new URLSearchParams(location.search).get("provider");
+const sample = catalog.find((item) => item.id === requested)?.example;
 for (const [id, url, sdk] of [
-  ["SDK", catalog[0]?.example, true],
-  ["手動受信", catalog[1]?.example, false],
+  ["SDK", sample ?? catalog[0]?.example, true],
+  ["手動受信", sample ?? catalog[1]?.example, false],
   ["無効 URL", "invalid", true],
 ] as const) {
   const src = new URL(import.meta.env.VITE_EMBED_URL || "../v1/", location.href);

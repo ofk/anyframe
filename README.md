@@ -42,6 +42,7 @@ Node.js 24.24.0 and npm 11.21.3 for development and builds only. The stack uses 
 - [Vimeo](https://vimeo.com/76979871) — https://vimeo.com/{id} (ratio)
 - [Spotify](https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT) — https://open.spotify.com/track/{id} (fixed)
 - [SoundCloud](https://api.soundcloud.com/tracks/293) — https://api.soundcloud.com/tracks/{id} (fixed)
+- [CodePen](https://codepen.io/chriscoyier/pen/gfdDu) — https://codepen.io/{user}/pen/{id} (fixed)
 - [JSFiddle](https://jsfiddle.net/hw9rcLL8/) — https://jsfiddle.net/{id}/ (fixed)
 - [CodeSandbox](https://codesandbox.io/s/new) — https://codesandbox.io/s/{id} (fixed)
 - [StackBlitz](https://stackblitz.com/edit/angular) — https://stackblitz.com/edit/{id} (fixed)
@@ -51,6 +52,7 @@ Node.js 24.24.0 and npm 11.21.3 for development and builds only. The stack uses 
 - [Docswell](https://www.docswell.com/slide/5PR21G/embed) — https://www.docswell.com/slide/{id}/embed (ratio)
 - [SlideShare](https://www.slideshare.net/slideshow/embed_code/key/6PCWPGFw9SwsAY) — https://www.slideshare.net/slideshow/embed_code/key/{key} (ratio)
 - [Google Slides](https://docs.google.com/presentation/d/e/2PACX-1vTsSj-oftLksGEKTkzCoBSIpzooO61ZMGAUzoGBv7u20OzMQK8ctX3gCpWTMm4UowrrWumFrdQsY0Cd/embed) — https://docs.google.com/presentation/d/e/{id}/embed (ratio)
+- [Figma](https://www.figma.com/design/nrPSsILSYjesyc5UHjYYa4) — https://www.figma.com/design/{key} (fixed)
 - [Instagram](https://www.instagram.com/p/CUbHfhpswxt/) — https://www.instagram.com/p/{code}/ (fixed)
 - [Bluesky](https://bsky.app/profile/did:plc:z72i7hdynmk6r22z27h6tvur/post/3n4xmoj7k2c26) — https://bsky.app/profile/{did}/post/{rkey} (fixed)
 
@@ -97,6 +99,8 @@ const detach = () => window.removeEventListener("message", receive);
 ```
 
 ## v1 contract
+
+CodePen accepts default-tab (html, css, js, result or a code tab paired with result). Figma design links may include a file name and a numeric node-id such as 123-45. Try demo/?provider=codepen or demo/?provider=figma. Both default to a fixed height (400 and 520 px respectively). Provider policies may block requests in some browsers.
 
 - `url` is required (HTTPS, up to 8192 characters, no credentials or custom ports). First value wins. Invalid optional values are ignored.
 - `id` defaults to null. Use 1–64 ASCII letters, digits, underscores or hyphens. It identifies a frame and grants no privileges.

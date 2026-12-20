@@ -97,3 +97,21 @@ test("生成した自動調整コードを別ページで実行できる", async
   await page.setContent('<body style="width:480px">' + snippet + "</body>");
   await expect(page.locator("iframe")).toHaveCSS("height", "270px");
 });
+for (const [id, origin, height] of [
+  ["codepen", "https://codepen.io/", "400px"],
+  ["figma", "https://embed.figma.com/", "520px"],
+] as const) {
+  test(id + " のデモは両方の受信方法で公式 iframe を表示する", async ({ page }) => {
+    await page.goto("./demo/?provider=" + id);
+    await Promise.all(
+      [0, 1].map(async (index) => {
+        const outer = page.locator("iframe").nth(index);
+        await outer.scrollIntoViewIfNeeded();
+        await expect(outer).toHaveCSS("height", height);
+        const embed = outer.contentFrame().locator("iframe");
+        await expect(embed).toHaveAttribute("src", new RegExp("^" + origin.replaceAll(".", "\\.")));
+        await expect(embed.contentFrame().locator("p")).toHaveText("fixture");
+      }),
+    );
+  });
+}

@@ -31,6 +31,6 @@
 2026-12-20、macOS arm64、localhost で確認。対象形式と例は [README](../README.md#verified-url-examples) の生成一覧に対応する。
 
 - X、Gist、YouTube の埋め込みを Playwright Chromium 161、Firefox 162、WebKit 27.2 で開き、投稿本文・コード・プレーヤーを確認した。Chrome for Testing 161 のトップページから親 sandbox 付きで YouTube の再生位置の進行と全画面への移行を確認した。
-- 追加17形式は Chromium でタイトル、表示内容、地図の帰属表示、画像の自然幅またはメディア領域を確認した。全操作や再生の保証はしない。CodePen と Figma は 403 のため公開登録と CSP の許可先から除外した。
+- 追加17形式は Chromium でタイトル、表示内容、地図の帰属表示、画像の自然幅またはメディア領域を確認した。全操作や再生の保証はしない。CodePen と Figma は Chrome for Testing で 403 になった。Firefox 162 と WebKit 27.2 ではトップページから両方の公式サンプルの内容と高さ通知（400px、520px）を確認した。
 - `tests/site.spec.ts` はネットワーク障害を分離するため外部応答を固定し、3エンジンでサブパス、別ポート間の SDK と生成コード、幅の縮小、複数枠、CSP の拒否、代替表示を確認する。画面外ではブラウザが更新を遅らせる場合があるため、対象を表示領域へ移動して測定する。
 - Safari 製品版、公開 HTTPS ホスト、第三者サイトの地域・Cookie 設定差、全形式の全操作は未確認。リリース前に対象環境で再確認する。

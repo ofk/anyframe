@@ -256,15 +256,7 @@ function media(video: boolean): Provider {
   };
 }
 
-export const catalog: Provider[] = [
-  youtube,
-  gist,
-  x,
-  github,
-  media(false),
-  media(true),
-  ...extras.filter((item) => !["figma", "codepen"].includes(item.id)),
-];
+export const catalog: Provider[] = [youtube, gist, x, github, media(false), media(true), ...extras];
 export function select(opts: Options) {
   const url = opts.url;
   if (!url) return undefined;

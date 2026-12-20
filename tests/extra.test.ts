@@ -76,3 +76,39 @@ it("無効な行範囲と未対応のメディアを拒否する", async () => {
   host.querySelector("img")?.dispatchEvent(new Event("error"));
   await expect(done).rejects.toThrow("load_failed");
 });
+
+it.each([
+  [
+    "https://codepen.io/chriscoyier/pen/gfdDu?default-tab=js,result&ignored=1",
+    "https://codepen.io/chriscoyier/embed/gfdDu?default-tab=js%2Cresult",
+  ],
+  [
+    "https://codepen.io/user/pen/Abc123/?default-tab=html,js",
+    "https://codepen.io/user/embed/Abc123",
+  ],
+  [
+    "https://www.figma.com/design/nrPSsILSYjesyc5UHjYYa4",
+    "https://embed.figma.com/design/nrPSsILSYjesyc5UHjYYa4?embed-host=anyframe",
+  ],
+  [
+    "https://www.figma.com/design/nrPSsILSYjesyc5UHjYYa4/Test%20File?node-id=123-45&t=abc&embed-host=test",
+    "https://embed.figma.com/design/nrPSsILSYjesyc5UHjYYa4?embed-host=anyframe&node-id=123-45",
+  ],
+  [
+    "https://www.figma.com/design/nrPSsILSYjesyc5UHjYYa4/Test?node-id=abc",
+    "https://embed.figma.com/design/nrPSsILSYjesyc5UHjYYa4?embed-host=anyframe",
+  ],
+])("公式 URL と許可パラメータだけを使用する %s", async (url, expected) => {
+  const host = await render(url);
+  expect(host.querySelector("iframe")?.src).toBe(expected);
+});
+it.each([
+  "https://codepen.io.fake/user/pen/Abc",
+  "https://codepen.io/user/pen/Abc/extra",
+  "https://codepen.io/user/pen/a%2Fb",
+  "https://www.figma.com/design/a%2Fb/test",
+  "https://www.figma.com/design/key/file/extra",
+  "https://www.figma.com.evil/design/key/name",
+])("偽装や不正なパスを拒否する %s", (url) => {
+  expect(select(parse(new URLSearchParams({ url }).toString(), false))).toBeUndefined();
+});

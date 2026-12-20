@@ -8,6 +8,7 @@ function embed(
   target: string,
   height: number,
   documentation: string,
+  options: string[] = [],
 ): Provider {
   const origin = new URL(sample).origin;
   const sizing = height ? "fixed" : "ratio";
@@ -16,7 +17,7 @@ function embed(
     name,
     hosts: [new URL(sample).hostname],
     example: sample,
-    parameters: height ? ["height"] : ["ratio"],
+    parameters: [height ? "height" : "ratio", ...options],
     documentation,
     sizing,
     urlPatterns: [origin + pattern],
@@ -27,6 +28,10 @@ function embed(
         const tab = url.searchParams.get("default-tab");
         if (tab && /^(?:html|css|js|result)(?:,result)?$/.test(tab))
           dest.searchParams.set("default-tab", tab);
+      }
+      if (id === "figma") {
+        const node = url.searchParams.get("node-id");
+        if (node && /^\d+-\d+$/.test(node)) dest.searchParams.set("node-id", node);
       }
       if (id === "osm") {
         const box = url.searchParams.get("bbox");
@@ -94,11 +99,12 @@ export const extras = [
     "codepen",
     "CodePen",
     "/{user}/pen/{id}",
-    "https://codepen.io/chriscoyier/pen/gbEXdB",
-    /^\/([\w-]+)\/pen\/(\w+)$/,
+    "https://codepen.io/chriscoyier/pen/gfdDu",
+    /^\/([\w-]+)\/pen\/([a-zA-Z0-9]+)\/?$/,
     "https://codepen.io/$1/embed/$2",
     400,
-    "https://blog.codepen.io/documentation/embedded-pens/",
+    "https://blog.codepen.io/docs/embeds/",
+    ["default-tab"],
   ),
   embed(
     "jsfiddle",
@@ -193,12 +199,13 @@ export const extras = [
   embed(
     "figma",
     "Figma",
-    "/design/{key}/{name}",
-    "https://www.figma.com/design/pC4Uxv6mkjR0sFI1qABNaI/Blue-s-News",
-    /^\/design\/(\w+)\/([\w-]+)$/,
-    "https://embed.figma.com/design/$1/$2?embed-host=anyframe",
+    "/design/{key}",
+    "https://www.figma.com/design/nrPSsILSYjesyc5UHjYYa4",
+    /^\/design\/([a-zA-Z0-9]{1,128})(?:\/[^/]+)?\/?$/,
+    "https://embed.figma.com/design/$1?embed-host=anyframe",
     520,
-    "https://developers.figma.com/docs/embeds/",
+    "https://developers.figma.com/docs/embeds/embed-figma-file/",
+    ["node-id"],
   ),
   embed(
     "instagram",
