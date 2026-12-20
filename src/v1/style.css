@@ -14,19 +14,31 @@ iframe {
   display: block;
   width: 100%;
   border: 0;
+  margin-inline: auto;
 }
 a {
   color: inherit;
 }
 .portrait {
   max-width: 360px;
-  margin-inline: auto;
+}
+.bluesky {
+  max-width: 600px;
+}
+.note {
+  max-width: 700px;
+}
+.twitter-tweet {
+  /* 公式ウィジェットがインラインで付ける上下の余白を除く。 */
+  margin-block: 0 !important;
 }
 @media (max-width: 480px) {
   .googleforms {
     height: 1560px;
   }
+}
+@media (width < 480px) {
   .standfm {
-    height: 230px;
+    height: 219px;
   }
 }

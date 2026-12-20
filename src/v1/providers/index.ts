@@ -146,7 +146,7 @@ const gist: Provider = {
         frame.title = "GitHub Gist";
         frame.setAttribute("sandbox", "allow-scripts allow-popups allow-popups-to-escape-sandbox");
         frame.srcdoc =
-          '<!doctype html><base target="_blank"><body style="margin:0;display:flow-root">' +
+          '<!doctype html><base target="_blank"><style>.gist .gist-file:last-child{margin-bottom:0}</style><body style="margin:0;display:flow-root">' +
           script.outerHTML +
           '<script src="./gist.js"></script>';
         return new Promise<void>((resolve) => {

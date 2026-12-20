@@ -111,7 +111,7 @@ it.each([
   [
     "https://note.com/ruindig/n/n523d7ec4d403",
     "https://note.com",
-    "height::https://note.com/embed/notes/n523d7ec4d403::222",
+    "height::https://note.com/embed/notes/n523d7ec4d403::232",
   ],
   [
     "https://bsky.app/profile/did:plc:z72i7hdynmk6r22z27h6tvur/post/3n4xmoj7k2c26",
@@ -127,6 +127,7 @@ it.each([
   const frame = host.querySelector("iframe");
   expect.assert(frame);
   const source = frame.contentWindow;
+  const initialHeight = frame.height;
   for (const bad of [
     null,
     {},
@@ -137,6 +138,7 @@ it.each([
     '{"type":"MEASURE"}',
     '{"type":"LOADING"}',
     "height::fake::222",
+    "height::https://note.com/embed/notes/n523d7ec4d403::10",
   ]) {
     window.dispatchEvent(new MessageEvent("message", { source, origin, data: bad }));
   }
@@ -144,7 +146,7 @@ it.each([
   window.dispatchEvent(
     new MessageEvent("message", { source, origin: "https://example.org", data }),
   );
-  expect(frame.height).not.toBe("222");
+  expect(frame.height).toBe(initialHeight);
   window.dispatchEvent(new MessageEvent("message", { source, origin, data }));
   expect(frame.height).toBe("222");
   host.remove();
@@ -263,4 +265,30 @@ it("公開フォームは共有リンクでも高さを上書きできる", () =
   expect(
     select(parse(new URLSearchParams({ url, height: "650" }).toString(), false)),
   ).toMatchObject({ recommendedHeight: 650 });
+});
+
+it("note は幅の変化が落ち着いた後だけ読み直して高さを再取得する", async () => {
+  const host = document.createElement("div");
+  const control = new AbortController();
+  const plan = select(parse("url=https://note.com/a/n/n523d7ec4d403", false));
+  await plan?.render(host, control.signal);
+  const frame = host.querySelector("iframe");
+  expect.assert(frame);
+  const reload = vi.spyOn(frame, "src", "set");
+  vi.useFakeTimers();
+  try {
+    window.dispatchEvent(new Event("resize"));
+    vi.runAllTimers();
+    expect(reload).not.toHaveBeenCalled();
+    Object.defineProperty(frame, "clientWidth", { value: 320 });
+    window.dispatchEvent(new Event("resize"));
+    window.dispatchEvent(new Event("resize"));
+    expect(reload).not.toHaveBeenCalled();
+    vi.runAllTimers();
+    expect(reload).toHaveBeenCalledOnce();
+  } finally {
+    control.abort();
+    vi.useRealTimers();
+    reload.mockRestore();
+  }
 });

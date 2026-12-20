@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
     else if (url.hostname === "gist.github.com")
       await route.fulfill({
         contentType: "text/javascript",
-        body: `document.write("<div class=gist><pre>sample</pre></div>")`,
+        body: `document.write("<style>.gist .gist-file{margin-bottom:16px}</style><div class=gist><div class=gist-file><pre>sample</pre></div></div>")`,
       });
     else await route.fulfill({ body: "<p>fixture</p>", contentType: "text/html" });
   });
@@ -88,6 +88,9 @@ test("デモは複数の通知を分離する", async ({ page }) => {
   await page.getByText("無効な URL の例").click();
   await expect(page.locator("iframe")).toHaveCount(3);
   await expect(page.frameLocator("iframe").nth(2).locator("main")).toContainText("URL");
+  await expect(
+    page.frameLocator("iframe").nth(1).frameLocator("iframe").locator(".gist-file"),
+  ).toHaveCSS("margin-bottom", "0px");
   await expect(page.frameLocator("iframe").nth(1).frameLocator("iframe").locator("pre")).toHaveText(
     "sample",
   );
@@ -123,11 +126,11 @@ test("生成した自動調整コードを別ページで実行できる", async
 });
 for (const [id, origin, height] of [
   ["applepodcasts", "https://embed.podcasts.apple.com/jp/podcast/id1550243290", "450px"],
-  ["standfm", "https://stand.fm/embed/episodes/640802374fb050173b3c6e97", "190px"],
+  ["standfm", "https://stand.fm/embed/episodes/640802374fb050173b3c6e97", "182px"],
   ["googleforms", "https://docs.google.com/forms/d/e/", "1200px"],
   ["tiktok", "https://www.tiktok.com/player/v1/6718335390845095173", "640px"],
   ["nicovideo", "https://embed.nicovideo.jp/watch/sm9", "319px"],
-  ["docswell", "https://www.docswell.com/slide/5PR21G/embed", "319px"],
+  ["docswell", "https://www.docswell.com/slide/5PR21G/embed", "425px"],
   ["note", "https://note.com/embed/notes/n523d7ec4d403", "211px"],
   ["codepen", "https://codepen.io/", "400px"],
   ["figma", "https://embed.figma.com/", "520px"],
@@ -174,7 +177,7 @@ test("狭い画面の stand.fm は操作部分の高さを確保し、手動指�
   await page.locator("#standfm .examples a").click();
   const frame = page.locator("#preview iframe");
   await frame.scrollIntoViewIfNeeded();
-  await expect(frame).toHaveCSS("height", "230px");
+  await expect(frame).toHaveCSS("height", "219px");
   await page.locator("[name=height]").fill("250");
   await page.locator("[name=height]").blur();
   await expect(frame).toHaveCSS("height", "250px");
@@ -221,5 +224,38 @@ for (const [id, key, expected] of [
     );
     const code = await page.locator("textarea").inputValue();
     expect(new URLSearchParams(new URL(code).hash.slice(1)).get("url")).toBe(url);
+  });
+}
+test("X の上下の余白を高さに含めない", async ({ page }) => {
+  await page.route("https://platform.twitter.com/widgets.js", async (route) =>
+    route.fulfill({
+      contentType: "text/javascript",
+      body: `window.twttr={ widgets:{ createTweet:async(id,root)=>{
+      const tweet=document.createElement("div");
+      tweet.className="twitter-tweet";
+      tweet.style.cssText="width:300px;height:200px;margin:10px auto";
+      root.append(tweet);
+      return tweet;
+    }}}`,
+    }),
+  );
+  await page.goto("./?sample=x");
+  await expect(page.locator("#preview iframe")).toHaveCSS("height", "200px");
+});
+for (const [url, width] of [
+  ["https://note.com/a/n/n523d7ec4d403", 700],
+  ["https://bsky.app/profile/did:plc:z72i7hdynmk6r22z27h6tvur/post/3n4xmoj7k2c26", 600],
+] as const) {
+  test(url + " のカードを中央に置き狭い画面では全幅にする", async ({ page }) => {
+    await page.goto("./v1/#url=" + encodeURIComponent(url));
+    const frame = page.locator("iframe");
+    async function checkWidth(viewport: number) {
+      await page.setViewportSize({ width: viewport, height: 600 });
+      const size = Math.min(width, viewport);
+      await expect(frame).toHaveCSS("width", size + "px");
+      expect((await frame.boundingBox())?.x).toBe((viewport - size) / 2);
+    }
+    await checkWidth(900);
+    await checkWidth(320);
   });
 }

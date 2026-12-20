@@ -19,6 +19,25 @@ async function resolveHandle(handle: string, signal: AbortSignal) {
     throw new Failure("load_failed");
   return value.did;
 }
+// note は読み込み時にしか高さを通知しない。高さだけの変更では再読込しない。
+function refreshNote(frame: HTMLIFrameElement, signal: AbortSignal) {
+  let width = frame.clientWidth;
+  let timer: number | undefined;
+  const src = frame.src;
+  window.addEventListener(
+    "resize",
+    () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (width === frame.clientWidth) return;
+        width = frame.clientWidth;
+        frame.src = src;
+      }, 200);
+    },
+    { signal },
+  );
+  signal.addEventListener("abort", () => window.clearTimeout(timer));
+}
 const originals = new Map([
   ["maps", "https://www.google.com/maps/@35.65858,139.74543,15z"],
   ["osm", "https://www.openstreetmap.org/#map=15/35.66000/139.75000"],
@@ -102,7 +121,10 @@ function embed(
         ? { sizing: "content" as const }
         : height
           ? { sizing: "fixed" as const, recommendedHeight: opts.height ?? defaultHeight }
-          : { sizing: "ratio" as const, ratio: opts.ratio ?? (id === "tiktok" ? 9 / 16 : 16 / 9) };
+          : {
+              sizing: "ratio" as const,
+              ratio: opts.ratio ?? (id === "tiktok" ? 9 / 16 : id === "docswell" ? 4 / 3 : 16 / 9),
+            };
       return {
         provider: id,
         ...size,
@@ -110,6 +132,7 @@ function embed(
           const frame = document.createElement("iframe");
           frame.title = name;
           if (id === "tiktok") frame.className = "portrait";
+          if (id === "note" || id === "bluesky") frame.className = id;
           if (!opts.height && (id === "standfm" || id === "googleforms")) frame.className = id;
           const actor = pathname.split("/")[2];
           if (id === "bluesky" && actor && !did.test(actor)) {
@@ -122,6 +145,7 @@ function embed(
           if (size.sizing !== "ratio") frame.height = String(size.recommendedHeight ?? height);
           else frame.style.aspectRatio = String(size.ratio);
           root.append(frame);
+          if (id === "note") refreshNote(frame, signal);
         },
       };
     },
@@ -145,7 +169,7 @@ export const extras = [
     "https://stand.fm/episodes/640802374fb050173b3c6e97",
     /^\/episodes\/([a-f0-9]{24})\/?$/,
     "https://stand.fm/embed/episodes/$1",
-    190,
+    182,
     "https://help.stand.fm/03-2",
   ),
   embed(

@@ -26,13 +26,15 @@ export function listen(
   signal: AbortSignal,
   ready?: () => void,
 ) {
+  // note は本文の offsetHeight に 10px を足して通知する。
+  const padding = origin === "https://note.com" ? 10 : 0;
   window.addEventListener(
     "message",
     (event: MessageEvent<unknown>) => {
       if (!event.source || event.source !== frame.contentWindow || event.origin !== origin) return;
       const value = height(origin, frame.src, event.data);
-      if (typeof value === "number" && value > 0 && value <= 4000) {
-        frame.height = String(Math.ceil(value));
+      if (typeof value === "number" && value > padding && value <= 4000) {
+        frame.height = String(Math.ceil(value) - padding);
         ready?.();
       }
     },
