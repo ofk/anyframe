@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>対応サービスと URL 形式 — anyframe</title>
+    <link rel="stylesheet" href="../src/directory.css" />
+    <script type="module" src="../src/directory.ts"></script>
+  </head>
+  <body>
+    <header>
+      <a href="../"
+        ><b><i></i>anyframe</b></a
+      >
+      <nav><a href="../">← コード生成に戻る</a></nav>
+    </header>
+    <main>
+      <small>PROVIDERS / V1</small>
+      <h1>対応サービス</h1>
+      <p>
+        サービスごとに入力できる URL の形式をまとめました。<code>{ }</code>
+        はコンテンツごとに変わる部分です。
+      </p>
+      <div class="tools">
+        <input
+          type="search"
+          aria-label="サービス名・ドメイン・URL 形式で検索"
+          placeholder="サービス名・ドメイン・URL 形式で検索"
+        />
+        <a href="../v1/providers.json">JSON を開く ↗</a>
+      </div>
+      <output aria-live="polite"></output>
+      <section id="standard">
+        <h2>通常の URL</h2>
+        <p>ブラウザでコンテンツを開き、アドレスバーの URL を使います。</p>
+      </section>
+      <section id="embed">
+        <h2>埋め込み専用 URL</h2>
+        <p>
+          共有メニューの埋め込みコードから <code>iframe</code> の <code>src</code> にある URL
+          だけをコピーしてください。
+        </p>
+      </section>
+      <template>
+        <article>
+          <div>
+            <h3></h3>
+            <a class="demo">高さ調整デモ →</a>
+          </div>
+          <div class="formats">
+            <details><summary>サンプル URL</summary></details>
+          </div>
+        </article>
+      </template>
+      <footer>サンプル URL を選ぶと外部サイトが開きます。</footer>
+    </main>
+  </body>
+</html>

@@ -105,6 +105,3 @@ function sample(group: string, name: string, url: string) {
 for (const item of catalog)
   sample(item.embedOnly ? "#embed-samples" : "#samples", item.name, item.example);
 for (const item of examples) sample("#more-samples", item.name, item.url);
-required(document.querySelector<HTMLElement>("#list")).textContent = catalog
-  .map((p) => p.name + (p.embedOnly ? "（専用 URL）" : ""))
-  .join(" / ");

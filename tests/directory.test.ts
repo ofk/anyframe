@@ -1,0 +1,41 @@
+// @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { it, expect, vi } from "vitest";
+import { providers } from "../scripts/metadata";
+it("対応サービスと URL 形式を公開一覧と同期し、サービス名・ホスト・形式で絞り込める", async () => {
+  document.documentElement.innerHTML = readFileSync("providers/index.html", "utf8");
+  await import("../src/directory");
+  expect(document.querySelectorAll("article")).toHaveLength(providers.length);
+  for (const item of providers) {
+    const row = document.getElementById(item.id);
+    expect.assert(row);
+    expect(row.textContent).toContain(item.name);
+    for (const pattern of item.urlPatterns) expect(row.textContent).toContain(pattern);
+    expect(row.closest("section")?.id === "embed").toBe(item.embedOnly);
+    expect(Array.from(row.querySelectorAll("details a"), (a) => a.getAttribute("href"))).toEqual(
+      item.examples,
+    );
+  }
+  const search = document.querySelector("input");
+  expect.assert(search);
+  const filter = (text: string) => {
+    search.value = text;
+    search.dispatchEvent(new Event("input"));
+    return Array.from(document.querySelectorAll("article:not([hidden])"), (el) => el.id);
+  };
+  expect(filter("  YoUTube ")).toEqual(["youtube"]);
+  expect(filter("youtu.be")).toEqual(["youtube"]);
+  expect(filter("youtu.be/")).toEqual(["youtube"]);
+  expect(filter("twitter.com/")).toEqual(["x"]);
+  expect(filter("embed_code")).toEqual(["slideshare"]);
+  expect(document.querySelector("section#standard")?.hasAttribute("hidden")).toBe(true);
+  expect(filter("no-such-provider")).toEqual([]);
+  expect(document.querySelector("output")?.textContent).toContain("見つかりません");
+  expect(filter("")).toHaveLength(providers.length);
+});
+
+it("テンプレートがなければ停止する", async () => {
+  vi.resetModules();
+  document.body.replaceChildren();
+  await expect(import("../src/directory")).rejects.toThrow("Missing directory element");
+});

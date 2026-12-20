@@ -171,3 +171,20 @@ test("狭い画面の stand.fm は操作部分の高さを確保し、手動指�
   await page.locator("[name=height]").blur();
   await expect(frame).toHaveCSS("height", "250px");
 });
+test("トップから対応形式を検索し、JSON とデモを開ける", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("link", { name: "対応サービス" }).click();
+  await expect(page).toHaveURL(/\/anyframe\/providers\/$/);
+  await expect(page.getByRole("link", { name: /JSON/ })).toHaveAttribute(
+    "href",
+    "../v1/providers.json",
+  );
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.getByRole("searchbox").fill("maps");
+  await expect(page.locator("article:visible")).toHaveCount(1);
+  await page.locator("#maps summary").click();
+  await expect(page.locator("#maps details a")).toHaveAttribute("href", /maps\/embed/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+  await page.locator("#maps").getByRole("link", { name: /デモ/ }).click();
+  await expect(page.getByRole("combobox")).toHaveValue("maps");
+});

@@ -31,6 +31,8 @@ Node.js 24.24.0 and npm 11.21.3 for development and builds only. The stack uses 
 
 ## Verified URL examples
 
+Search `/providers/` by service name, domain or URL pattern. The directory links to sample URLs, the resizing demo and the machine-readable `/v1/providers.json`.
+
 Use the public content URL where possible. For entries marked “embed URL only”, copy the iframe src from the provider’s embed code into the same `url` parameter. Paste only the URL.
 
 For Google Forms, use the published respondent link ending in `/viewform`. The generated iframe adds `allow-forms` only for this provider. Add that sandbox token to your own outer iframe when embedding forms. Pre-filled values are dropped. Short links such as forms.gle and TikTok share redirects must be opened first.
@@ -56,8 +58,8 @@ For local Niconico playback, use localhost. The player may return HTTP 403 on 12
 - [stand.fm](https://stand.fm/episodes/640802374fb050173b3c6e97) — https://stand.fm/episodes/{id} (fixed)
 - [TikTok](https://www.tiktok.com/@scout2015/video/6718335390845095173) — https://www.tiktok.com/@{user}/video/{id} (ratio)
 - [Vimeo](https://vimeo.com/76979871) — https://vimeo.com/{id} (ratio)
-- [X](https://x.com/jack/status/20) — https://x.com/{user}/status/{id} (content)
-- [YouTube](https://www.youtube.com/watch?v=jNQXAC9IVRw) — https://www.youtube.com/watch?v={videoId}, https://www.youtube.com/playlist?list={playlistId} (ratio)
+- [X](https://x.com/jack/status/20) — https://x.com/{user}/status/{id}, https://twitter.com/{user}/status/{id}, https://mobile.twitter.com/{user}/status/{id} (content)
+- [YouTube](https://www.youtube.com/watch?v=jNQXAC9IVRw) — https://www.youtube.com/watch?v={videoId}, https://youtu.be/{videoId}, https://www.youtube.com/shorts/{videoId}, https://www.youtube.com/live/{videoId}, https://www.youtube.com/embed/{videoId}, https://www.youtube.com/playlist?list={playlistId} (ratio)
 - [ニコニコ動画](https://www.nicovideo.jp/watch/sm9) — https://www.nicovideo.jp/watch/{id}, https://nico.ms/{id} (ratio)
 - [Google Maps](https://www.google.com/maps/embed?pb=!1m13!1m8!1m3!1d6483.4959899234445!2d139.74543!3d35.65858!3m2!1i1024!2i768!4f13.1!3m2!1m1!2s!5e0!3m2!1sen!2sjp!4v1797776266594!5m2!1sen!2sjp) — https://www.google.com/maps/embed?pb={pb} (fixed, embed URL only)
 - [Google Slides](https://docs.google.com/presentation/d/e/2PACX-1vTsSj-oftLksGEKTkzCoBSIpzooO61ZMGAUzoGBv7u20OzMQK8ctX3gCpWTMm4UowrrWumFrdQsY0Cd/embed) — https://docs.google.com/presentation/d/e/{id}/embed, https://docs.google.com/presentation/d/e/{id}/pubembed (ratio, embed URL only)

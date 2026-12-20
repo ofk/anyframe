@@ -35,6 +35,10 @@ const youtube: Provider = {
   id: "youtube",
   urlPatterns: [
     "https://www.youtube.com/watch?v={videoId}",
+    "https://youtu.be/{videoId}",
+    "https://www.youtube.com/shorts/{videoId}",
+    "https://www.youtube.com/live/{videoId}",
+    "https://www.youtube.com/embed/{videoId}",
     "https://www.youtube.com/playlist?list={playlistId}",
   ],
   name: "YouTube",
@@ -77,7 +81,11 @@ declare global {
 }
 const x: Provider = {
   id: "x",
-  urlPatterns: ["https://x.com/{user}/status/{id}"],
+  urlPatterns: [
+    "https://x.com/{user}/status/{id}",
+    "https://twitter.com/{user}/status/{id}",
+    "https://mobile.twitter.com/{user}/status/{id}",
+  ],
   name: "X",
   hosts: ["twitter.com", "mobile.twitter.com", "x.com"],
   example: "https://x.com/jack/status/20",

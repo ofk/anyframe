@@ -1,0 +1,51 @@
+import { providers } from "../scripts/metadata";
+function required<T>(node: T | null): T {
+  if (node === null) throw Error("Missing directory element");
+  return node;
+}
+const search = required(document.querySelector("input"));
+const result = required(document.querySelector("output"));
+const template = required(document.querySelector("template"));
+const standard = required(document.querySelector("#standard"));
+const embed = required(document.querySelector("#embed"));
+const rows = providers.map((item) => {
+  const fragment = document.importNode(template.content, true);
+  const row = required(fragment.querySelector("article"));
+  row.id = item.id;
+  required(row.querySelector("h3")).textContent = item.name;
+  const demo = required(row.querySelector<HTMLAnchorElement>(".demo"));
+  demo.href = "../demo/?provider=" + item.id;
+  demo.setAttribute("aria-label", item.name + " の高さ調整デモ");
+  const examples = required(row.querySelector("details"));
+  for (const pattern of item.urlPatterns) {
+    const url = document.createElement("code");
+    url.textContent = pattern;
+    examples.before(url);
+  }
+  for (const example of item.examples) {
+    const link = document.createElement("a");
+    link.href = example;
+    link.textContent = example;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    examples.append(link);
+  }
+  (item.embedOnly ? embed : standard).append(row);
+  const keywords = [item.name, item.id, ...item.hosts, ...item.urlPatterns].join(" ").toLowerCase();
+  return { row, keywords };
+});
+function filter() {
+  const query = search.value.trim().toLowerCase();
+  let count = 0;
+  for (const { row, keywords } of rows) {
+    row.hidden = !keywords.includes(query);
+    if (!row.hidden) count++;
+  }
+  for (const group of [standard, embed])
+    group.toggleAttribute("hidden", !group.querySelector("article:not([hidden])"));
+  result.textContent = count
+    ? count + " / " + rows.length + " サービス"
+    : "該当するサービスが見つかりません。検索語を変えてください。";
+}
+search.oninput = filter;
+filter();
