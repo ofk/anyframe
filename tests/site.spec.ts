@@ -71,9 +71,9 @@ test("別 origin の親から SDK で高さを伸縮する", async ({ page }) =>
   await frame.evaluate((el) => (el.style.width = "320px"));
   await expect(frame).toHaveCSS("height", "180px");
 });
-test("デモは複数の通知を分離する", async ({ page }) => {
+test("高さの自動調整は複数の通知を分離する", async ({ page }) => {
   await page.goto("./");
-  await page.getByRole("link", { name: /高さ調整/ }).click();
+  await page.getByRole("link", { name: /高さの自動調整/ }).click();
   await expect(page.getByRole("combobox")).toHaveValue("youtube");
   await page.setViewportSize({ width: 375, height: 800 });
   await expect(page.getByRole("slider")).toHaveAttribute("max", "319");
@@ -120,7 +120,7 @@ test("生成した自動調整コードを別ページで実行できる", async
   await page.getByRole("button", { name: "YouTube" }).click();
   await page.locator("#kind").selectOption("auto");
   const snippet = await page.locator("textarea").inputValue();
-  await page.goto(child + "demo/");
+  await page.goto(child + "resize/");
   await page.setContent('<body style="width:480px">' + snippet + "</body>");
   await expect(page.locator("iframe")).toHaveCSS("height", "270px");
 });
@@ -135,8 +135,8 @@ for (const [id, origin, height] of [
   ["codepen", "https://codepen.io/", "400px"],
   ["figma", "https://embed.figma.com/", "520px"],
 ] as const) {
-  test(id + " のデモは両方の受信方法で公式 iframe を表示する", async ({ page }) => {
-    await page.goto("./demo/?provider=" + id);
+  test(id + " の高さの自動調整は両方の受信方法で公式 iframe を表示する", async ({ page }) => {
+    await page.goto("./resize/?provider=" + id);
     await Promise.all(
       [0, 1].map(async (index) => {
         const outer = page.locator("iframe").nth(index);
@@ -182,10 +182,10 @@ test("狭い画面の stand.fm は操作部分の高さを確保し、手動指�
   await page.locator("[name=height]").blur();
   await expect(frame).toHaveCSS("height", "250px");
 });
-test("トップから対応形式を検索し、JSON とデモを開ける", async ({ page }) => {
+test("トップから対応形式を検索し、JSON と高さの自動調整を開ける", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("link", { name: "対応サービス" }).click();
-  await expect(page).toHaveURL(/\/anyframe\/providers\/$/);
+  await expect(page).toHaveURL(/\/anyframe\/services\/$/);
   await expect(page.getByRole("link", { name: /JSON/ })).toHaveAttribute(
     "href",
     "../v1/providers.json",
@@ -199,7 +199,11 @@ test("トップから対応形式を検索し、JSON とデモを開ける", asy
   );
   await expect(page.locator("#maps .examples a")).toHaveCount(4);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
-  await page.locator("#maps").getByRole("link", { name: /デモ/ }).click();
+  await page
+    .locator("#maps")
+    .getByRole("link", { name: /高さの自動調整を試す/ })
+    .click();
+  await expect(page).toHaveURL(/\/anyframe\/resize\/\?provider=maps$/);
   await expect(page.getByRole("combobox")).toHaveValue("maps");
 });
 
@@ -212,7 +216,7 @@ for (const [id, key, expected] of [
 ] as const) {
   test("一覧から選んだサンプルを同じタブでプレビューする " + key, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
-    await page.goto("./providers/");
+    await page.goto("./services/");
     const link = page.locator("#" + id + ' a[href="../?sample=' + key + '"]');
     const url = await link.getAttribute("title");
     if (!url) throw Error("サンプル URL がありません");
@@ -334,3 +338,28 @@ test("選んだサービスに適用できる設定だけを表示し、切り�
   await expect(page.locator("textarea")).not.toHaveValue(/lang=|theme=/);
   await expect(page.locator("#status")).toContainText("YouTube");
 });
+
+const pages = [
+  ["", "コード生成", "埋め込みコードを作成"],
+  ["services/", "対応サービス", "対応サービスと URL 形式"],
+  ["resize/", "高さの自動調整", "高さの自動調整を試す"],
+] as const;
+for (const [path, label, heading] of pages) {
+  test(label + "のナビ、現在地、見出しが配信パスと一致する", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.goto("./" + path);
+    const nav = page.getByRole("navigation");
+    await expect(nav.locator('[aria-current="page"]')).toHaveText(label);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
+    await expect(page).toHaveTitle(heading + " — anyframe");
+    await Promise.all(
+      pages.map(([target, name]) =>
+        expect(nav.getByRole("link", { name, exact: true })).toHaveAttribute(
+          "href",
+          (path ? "../" : "./") + target,
+        ),
+      ),
+    );
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  });
+}

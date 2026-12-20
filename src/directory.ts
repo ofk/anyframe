@@ -15,8 +15,8 @@ const rows = catalog.map((item) => {
   row.id = item.id;
   required(row.querySelector("h3")).textContent = item.name;
   const demo = required(row.querySelector<HTMLAnchorElement>(".demo"));
-  demo.href = "../demo/?provider=" + item.id;
-  demo.setAttribute("aria-label", item.name + " の高さ調整デモ");
+  demo.href = "../resize/?provider=" + item.id;
+  demo.setAttribute("aria-label", item.name + " の高さの自動調整を試す");
   const examples = required(row.querySelector(".examples"));
   for (const pattern of item.urlPatterns) {
     const url = document.createElement("code");

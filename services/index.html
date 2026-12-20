@@ -11,14 +11,15 @@
     <header>
       <a class="brand" href="../"><i aria-hidden="true"></i>anyframe</a>
       <nav aria-label="メイン">
-        <a href="../">コード生成</a><a href="../providers/" aria-current="page">対応サービス</a
-        ><a href="../demo/">高さ調整デモ</a>
+        <a href="../">コード生成</a><a href="../services/" aria-current="page">対応サービス</a
+        ><a href="../resize/">高さの自動調整</a>
       </nav>
     </header>
     <main>
-      <h1>対応サービス</h1>
+      <h1>対応サービスと URL 形式</h1>
       <p>
-        使いたいサービスを検索し、入力できる URL を確認してください。<code>{ }</code> は投稿 ID
+        サービスごとに入力できる URL
+        を確認できます。サンプルを選ぶとコード生成画面でプレビューします。<code>{ }</code> は投稿 ID
         など、コンテンツごとに変わる部分です。
       </p>
       <div class="tools">
@@ -31,7 +32,7 @@
             placeholder="サービス名・ドメイン・URL 形式で検索"
           />
         </div>
-        <a href="../v1/providers.json">JSON を開く →</a>
+        <a href="../v1/providers.json">対応サービス一覧（JSON） →</a>
       </div>
       <output aria-live="polite"></output>
       <section id="standard">
@@ -49,14 +50,14 @@
         <article>
           <div>
             <h3></h3>
-            <a class="demo">高さ調整デモ →</a>
+            <a class="demo">高さの自動調整を試す →</a>
           </div>
           <div class="formats">
             <div class="examples"></div>
           </div>
         </article>
       </template>
-      <footer>サンプルを選ぶと、コード生成画面で外部サービスに接続します。</footer>
+      <footer>サンプルのプレビューと高さの自動調整では、外部サービスに接続します。</footer>
     </main>
   </body>
 </html>

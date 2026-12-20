@@ -3,8 +3,8 @@ import { readFileSync } from "node:fs";
 import { it, expect, vi } from "vitest";
 async function openDemo(query = "") {
   vi.resetModules();
-  history.replaceState(null, "", "/demo/" + query);
-  document.documentElement.innerHTML = readFileSync("demo/index.html", "utf8");
+  history.replaceState(null, "", "/resize/" + query);
+  document.documentElement.innerHTML = readFileSync("resize/index.html", "utf8");
   vi.stubGlobal(
     "ResizeObserver",
     class {

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>高さ調整デモ — anyframe</title>
+    <title>高さの自動調整を試す — anyframe</title>
     <link rel="stylesheet" href="../src/demo.css" />
     <script type="module" src="../src/demo.ts"></script>
   </head>
@@ -11,13 +11,15 @@
     <header>
       <a class="brand" href="../"><i aria-hidden="true"></i>anyframe</a>
       <nav aria-label="メイン">
-        <a href="../">コード生成</a><a href="../providers/">対応サービス</a
-        ><a href="../demo/" aria-current="page">高さ調整デモ</a>
+        <a href="../">コード生成</a><a href="../services/">対応サービス</a
+        ><a href="../resize/" aria-current="page">高さの自動調整</a>
       </nav>
     </header>
     <main>
-      <h1>高さ調整デモ</h1>
-      <p>スライダーで幅を変えて、同じコンテンツの高さを SDK と手動実装で比較できます。</p>
+      <h1>高さの自動調整を試す</h1>
+      <p>
+        スライダーで埋め込みの幅を変えると、高さがどう変わるかを確認できます。どちらの枠も同じサンプルを表示し、高さを自動で調整します。
+      </p>
       <div class="controls">
         <label>サービス<select id="provider"></select></label>
         <label
@@ -27,11 +29,11 @@
       </div>
       <div class="comparison">
         <section id="sdk">
-          <h2>SDK で調整</h2>
+          <h2>SDK を使う</h2>
           <p><code>attachResize</code> に通知の検証と高さの変更を任せます。</p>
         </section>
         <section id="manual">
-          <h2>自分で実装</h2>
+          <h2>SDK を使わない</h2>
           <p>親ページが <code>postMessage</code> の送信元と内容を検証し、高さを変更します。</p>
         </section>
       </div>
@@ -49,9 +51,10 @@
       <details>
         <summary>無効な URL の例</summary>
         <section id="invalid">
-          <h2>読み込めない場合</h2>
+          <h2>非対応の URL を指定した場合</h2>
           <p>
-            無効な URL を渡すと、<code>unsupported</code> の通知と代替メッセージが表示されます。
+            対応していない URL を渡すと、<code>unsupported</code>
+            の通知と代替メッセージが表示されます。
           </p>
         </section>
       </details>

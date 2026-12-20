@@ -15,7 +15,7 @@ it("入力を確定したときにだけプレビューし、コピー失敗時�
   form.dispatchEvent(new Event("change"));
   document.querySelector("#kind")?.dispatchEvent(new Event("change"));
   expect(document.querySelectorAll("#samples button")).toHaveLength(6);
-  expect(document.querySelector(".samples a")?.getAttribute("href")).toBe("./providers/");
+  expect(document.querySelector(".samples a")?.getAttribute("href")).toBe("./services/");
   expect(document.querySelector("h1")?.textContent).toBe("埋め込みコードを作成");
   input.value = "invalid";
   form.dispatchEvent(new Event("submit"));

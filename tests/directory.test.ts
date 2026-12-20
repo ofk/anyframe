@@ -5,7 +5,7 @@ import { select } from "../src/v1/providers";
 import { parse } from "../src/v1/params";
 import { providers } from "../scripts/metadata";
 it("対応サービスと URL 形式を公開一覧と同期し、サービス名・ホスト・形式で絞り込める", async () => {
-  document.documentElement.innerHTML = readFileSync("providers/index.html", "utf8");
+  document.documentElement.innerHTML = readFileSync("services/index.html", "utf8");
   await import("../src/directory");
   expect(document.querySelectorAll("article")).toHaveLength(providers.length);
   for (const item of providers) {

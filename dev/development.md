@@ -50,4 +50,4 @@ Node.js と dprint は mise、npm 依存は package-lock.json で固定する。
 - loopback 限定、strictPort を使い、競合時は番号を表示して自分の起動分だけ片付ける。停止後も再起動には同じ番号を使う。作業終了時は番号と所有パスを控え、専用プロセスの停止と worktree の撤去を確認してから、一致する台帳の登録だけを解放する。
 - node_modules、dist、coverage、テスト出力、ブラウザ context を作業ごとに分ける。これらとローカル設定・秘密は Git 管理外とする。
 
-本番の必須環境変数・鍵はゼロ。任意の公開設定 VITE_EMBED_URL は v1/ を含む末尾スラッシュ付き HTTPS URL（例 https://embed.example.com/v1/）。トップとデモの子ページに使用する。localhost は開発配信にのみ許可する。秘密をクライアント、ログ、履歴、テスト成果物に入れない。
+本番の必須環境変数・鍵はゼロ。任意の公開設定 VITE_EMBED_URL は v1/ を含む末尾スラッシュ付き HTTPS URL（例 https://embed.example.com/v1/）。トップと高さの自動調整画面の子ページに使用する。localhost は開発配信にのみ許可する。秘密をクライアント、ログ、履歴、テスト成果物に入れない。

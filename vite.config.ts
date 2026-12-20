@@ -65,7 +65,7 @@ export default defineConfig(({ command, mode }) => {
     ],
     build: {
       rolldownOptions: {
-        input: ["index.html", "v1/index.html", "demo/index.html", "providers/index.html"],
+        input: ["index.html", "v1/index.html", "resize/index.html", "services/index.html"],
       },
     },
   };

@@ -87,6 +87,6 @@ Embed public content on a separate HTTPS origin. Resolve ./v1/ relative to this 
 Set the fragment with URLSearchParams({ url, id, theme, lang }). Never include secrets.
 For Google Forms only, include allow-forms in the outer iframe sandbox. For embedOnly entries use the official iframe src as url. Only use formats listed in [providers](./v1/providers.json).
 Verify message origin, source, id and version. [Events](./v1/schema.json) include ready, rendered, resize, error and unsupported.
-Register [attachResize](./v1/resize.js) before assigning src. [Types](./v1/types.d.ts) · [Demo](./demo/)
+Register [attachResize](./v1/resize.js) before assigning src. [Types](./v1/types.d.ts) · [Compare automatic resizing](./resize/)
 Rendered does not guarantee playback. Sizes refer to the embed box. Never promise access to the inner document or support for unknown services.
 `;

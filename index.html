@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>anyframe — 埋め込みコード生成</title>
+    <title>埋め込みコードを作成 — anyframe</title>
     <link rel="stylesheet" href="./src/app/style.css" />
     <script type="module" src="./src/app/main.ts"></script>
   </head>
@@ -11,19 +11,21 @@
     <header>
       <a class="brand" href="./"><i aria-hidden="true"></i>anyframe</a>
       <nav aria-label="メイン">
-        <a href="./" aria-current="page">コード生成</a><a href="./providers/">対応サービス</a
-        ><a href="./demo/">高さ調整デモ</a>
+        <a href="./" aria-current="page">コード生成</a><a href="./services/">対応サービス</a
+        ><a href="./resize/">高さの自動調整</a>
       </nav>
     </header>
     <main class="generator">
       <div class="intro">
         <h1>埋め込みコードを作成</h1>
-        <p>動画や投稿の URL から、サイトに貼れる HTML や埋め込み用の URL を生成します。</p>
+        <p>動画や投稿などの公開 URL から、サイトに貼れる HTML や埋め込み URL を作成します。</p>
       </div>
       <form>
         <div class="entry">
           <label for="url">公開 URL</label
-          ><span id="privacy">外部サービスに接続します。非公開の URL は入力しないでください。</span>
+          ><span id="privacy"
+            >プレビュー時に外部サービスに接続します。非公開の URL は入力しないでください。</span
+          >
         </div>
         <div class="line">
           <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
@@ -46,7 +48,7 @@
         <div class="samples">
           <span>サンプルで試す</span>
           <div id="samples" role="group" aria-label="サンプル"></div>
-          <a href="./providers/">すべてのサンプル →</a>
+          <a href="./services/">すべてのサンプル →</a>
         </div>
         <div class="settings">
           <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
@@ -114,13 +116,15 @@
           <div class="source">
             <select id="kind" aria-label="コードの形式" aria-describedby="format-help">
               <option value="url">埋め込み URL</option>
-              <option value="html">HTML（iframe）</option>
+              <option value="html">HTML（高さを固定）</option>
               <option value="auto">HTML（高さを自動調整）</option>
             </select>
             <p class="format-help" id="format-help">
               <span class="url-help">iframe の src 属性に指定する URL です。</span>
-              <span class="html-help">高さを固定した iframe タグをコピーできます。</span>
-              <span class="auto-help">JavaScript で高さを内容に合わせます。</span>
+              <span class="html-help"
+                >iframe の高さは 360px 固定です。必要に応じて貼り付け先で変更してください。</span
+              >
+              <span class="auto-help">JavaScript で iframe の高さを内容に合わせます。</span>
             </p>
             <textarea
               placeholder="プレビュー後にコードが表示されます。"

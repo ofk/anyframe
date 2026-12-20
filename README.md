@@ -31,7 +31,7 @@ Node.js 24.24.0 and npm 11.21.3 for development and builds only. The stack uses 
 
 ## Verified URL examples
 
-Search `/providers/` by service name, domain or URL pattern. Select a sample to open the generator with its URL, preview and code in the same tab. Only registered sample IDs such as `?sample=spotify-playlist` trigger automatic previews. The directory also links to the resizing demo and the machine-readable `/v1/providers.json`.
+Search `/services/` by service name, domain or URL pattern. Select a sample to open the generator with its URL, preview and code in the same tab. Only registered sample IDs such as `?sample=spotify-playlist` trigger automatic previews. The directory also links to the automatic height comparison and the machine-readable `/v1/providers.json`.
 
 Use the public content URL where possible. For entries marked “embed URL only”, the directory shows the original page for reference (`originalUrl` in the JSON). To embed the content, copy the iframe src from the provider’s embed code into the same `url` parameter. Paste only the URL.
 
@@ -115,7 +115,7 @@ const detach = () => window.removeEventListener("message", receive);
 
 ## v1 contract
 
-CodePen accepts default-tab (html, css, js, result or a code tab paired with result). Figma design links may include a file name and a numeric node-id such as 123-45. Try demo/?provider=codepen or demo/?provider=figma. Both default to a fixed height (400 and 520 px respectively). Provider policies may block requests in some browsers.
+CodePen accepts default-tab (html, css, js, result or a code tab paired with result). Figma design links may include a file name and a numeric node-id such as 123-45. Try resize/?provider=codepen or resize/?provider=figma. Both default to a fixed height (400 and 520 px respectively). Provider policies may block requests in some browsers.
 
 - `url` is required (HTTPS, up to 8192 characters, no credentials or custom ports). First value wins. Invalid optional values are ignored.
 - The generator omits `id` from URLs and both HTML formats. The preview uses `id=preview` internally. To distinguish multiple frames, append `&id=video-1` or `&id=video-2` to the generated URL fragment before registering each receiver. Use `&amp;id=video-1` in an HTML attribute. Without an ID, the message field `id` defaults to null. Use 1–64 ASCII letters, digits, underscores or hyphens. It identifies a frame and grants no privileges.
@@ -139,4 +139,4 @@ Handle unsupported, error and excess height with a safe link or alternate UI. Ho
 
 ## Self-hosting and compatibility
 
-Fork the repository and publish the contents of `dist/` including dotfiles to a Pages branch or any HTTPS static host with directory indexes. Preserve relative paths. Open `/demo/` to compare SDK and manual resizing for the same sample. Select a provider and drag the width slider to see the dimensions and inspect the last ten messages in each frame. YouTube is the default. Share a selection with a link such as `/demo/?provider=codepen`. Validate from a different origin before deployment. Set VITE_EMBED_URL to a trusted absolute HTTPS v1 directory with a trailing slash at build time to separate preview and embed origins. Keep v1 assets when introducing breaking changes under v2.
+Fork the repository and publish the contents of `dist/` including dotfiles to a Pages branch or any HTTPS static host with directory indexes. Preserve relative paths. Open `/resize/` to compare SDK and manual resizing for the same sample. Select a provider and drag the width slider to see the dimensions and inspect the last ten messages in each frame. YouTube is the default. Share a selection with a link such as `/resize/?provider=codepen`. Validate from a different origin before deployment. Set VITE_EMBED_URL to a trusted absolute HTTPS v1 directory with a trailing slash at build time to separate preview and embed origins. Keep v1 assets when introducing breaking changes under v2.
