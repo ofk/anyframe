@@ -218,3 +218,10 @@ footer {
     flex-wrap: wrap;
   }
 }
+form details {
+  margin-top: 16px;
+  padding-bottom: 0;
+}
+#more-samples {
+  margin-top: 12px;
+}

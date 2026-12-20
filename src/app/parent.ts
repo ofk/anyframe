@@ -1,12 +1,16 @@
+import { parse } from "../v1/params";
+import { select } from "../v1/providers";
 import { attachResize, isMessage } from "../v1/resize";
 import type { EmbedMessage } from "../v1/resize";
-function create() {
+function create(src: string) {
   const frame = document.createElement("iframe");
   frame.title = "Embedded content";
   frame.setAttribute(
     "sandbox",
     "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation",
   );
+  if (select(parse(new URL(src).hash.slice(1), false))?.provider === "googleforms")
+    frame.setAttribute("sandbox", frame.getAttribute("sandbox") + " allow-forms");
   frame.setAttribute("allow", "fullscreen; encrypted-media; picture-in-picture");
   frame.setAttribute("referrerpolicy", "no-referrer");
   frame.setAttribute("loading", "lazy");
@@ -14,12 +18,12 @@ function create() {
   return frame;
 }
 export function markup(src: string) {
-  const frame = create();
+  const frame = create(src);
   frame.src = src;
   return frame.outerHTML;
 }
 export function automatic(src: string) {
-  const tag = create();
+  const tag = create(src);
   const url = new URL("./resize.js", src);
   return `<script>
 {
@@ -46,7 +50,7 @@ export function mount(
   onEvent: (data: EmbedMessage) => void,
   sdk: boolean,
 ) {
-  const frame = create();
+  const frame = create(src);
   const url = new URL(src);
   const id = new URLSearchParams(url.hash.slice(1)).get("id");
   function manual(e: MessageEvent<unknown>) {

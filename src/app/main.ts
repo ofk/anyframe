@@ -1,3 +1,4 @@
+import { examples } from "../v1/providers/examples";
 import { unsupportedHint } from "../v1/hint";
 import { mount, markup, automatic } from "./parent";
 import { parse } from "../v1/params";
@@ -91,18 +92,19 @@ copy.onclick = () => {
     () => (result.textContent = "選択したコードを手動でコピーしてください"),
   );
 };
-for (const item of catalog) {
+function sample(group: string, name: string, url: string) {
   const button = document.createElement("button");
   button.type = "button";
-  button.textContent = item.name;
+  button.textContent = name;
   button.onclick = () => {
-    input.value = item.example;
+    input.value = url;
     update();
   };
-  required(
-    document.querySelector<HTMLElement>(item.embedOnly ? "#embed-samples" : "#samples"),
-  ).append(button);
+  required(document.querySelector<HTMLElement>(group)).append(button);
 }
+for (const item of catalog)
+  sample(item.embedOnly ? "#embed-samples" : "#samples", item.name, item.example);
+for (const item of examples) sample("#more-samples", item.name, item.url);
 required(document.querySelector<HTMLElement>("#list")).textContent = catalog
   .map((p) => p.name + (p.embedOnly ? "（専用 URL）" : ""))
   .join(" / ");

@@ -103,6 +103,10 @@ test("生成した自動調整コードを別ページで実行できる", async
   await expect(page.locator("iframe")).toHaveCSS("height", "270px");
 });
 for (const [id, origin, height] of [
+  ["applepodcasts", "https://embed.podcasts.apple.com/jp/podcast/id1550243290", "450px"],
+  ["standfm", "https://stand.fm/embed/episodes/640802374fb050173b3c6e97", "190px"],
+  ["googleforms", "https://docs.google.com/forms/d/e/", "1200px"],
+  ["tiktok", "https://www.tiktok.com/player/v1/6718335390845095173", "640px"],
   ["nicovideo", "https://embed.nicovideo.jp/watch/sm9", "319px"],
   ["docswell", "https://www.docswell.com/slide/5PR21G/embed", "319px"],
   ["note", "https://note.com/embed/notes/n523d7ec4d403", "211px"],
@@ -123,3 +127,34 @@ for (const [id, origin, height] of [
     );
   });
 }
+test("模擬フォームの回答を外部通信なしで送信できる", async ({ page }) => {
+  await page.route("https://docs.google.com/forms/**", async (route) => {
+    await route.fulfill({
+      contentType: "text/html; charset=utf-8",
+      body:
+        route.request().method() === "POST"
+          ? "回答済み"
+          : '<form method="post"><button>送信</button></form>',
+    });
+  });
+  await page.goto("./");
+  await page.getByRole("button", { name: "Google Forms" }).click();
+  await page.setViewportSize({ width: 375, height: 780 });
+  await expect(page.locator("#preview iframe")).toHaveCSS("height", "1560px");
+  const inner = page.frameLocator("#preview iframe").frameLocator("iframe");
+  await inner.getByRole("button", { name: "送信" }).click();
+  await expect(inner.locator("body")).toHaveText("回答済み");
+  await page.getByRole("button", { name: "YouTube", exact: true }).click();
+  await expect(page.locator("#preview iframe")).not.toHaveAttribute("sandbox", /allow-forms/);
+});
+test("狭い画面の stand.fm は操作部分の高さを確保し、手動指定を優先する", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 780 });
+  await page.goto("./");
+  await page.getByRole("button", { name: "stand.fm" }).click();
+  const frame = page.locator("#preview iframe");
+  await frame.scrollIntoViewIfNeeded();
+  await expect(frame).toHaveCSS("height", "230px");
+  await page.locator("[name=height]").fill("250");
+  await page.locator("[name=height]").blur();
+  await expect(frame).toHaveCSS("height", "250px");
+});

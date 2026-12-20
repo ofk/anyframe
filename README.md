@@ -33,25 +33,31 @@ Node.js 24.24.0 and npm 11.21.3 for development and builds only. The stack uses 
 
 Use the public content URL where possible. For entries marked “embed URL only”, copy the iframe src from the provider’s embed code into the same `url` parameter. Paste only the URL.
 
+For Google Forms, use the published respondent link ending in `/viewform`. The generated iframe adds `allow-forms` only for this provider. Add that sandbox token to your own outer iframe when embedding forms. Pre-filled values are dropped. Short links such as forms.gle and TikTok share redirects must be opened first.
+
 For local Niconico playback, use localhost. The player may return HTTP 403 on 127.0.0.1.
 
 <!-- providers -->
 
+- [Apple Podcasts](https://podcasts.apple.com/jp/podcast/id1550243290) — https://podcasts.apple.com/{country}/podcast/id{show}, https://podcasts.apple.com/{country}/podcast/{slug}/id{show}?i={episode} (fixed)
 - [Bluesky](https://bsky.app/profile/bsky.app/post/3n4xmoj7k2c26) — https://bsky.app/profile/{handle-or-did}/post/{rkey} (content)
 - [CodePen](https://codepen.io/chriscoyier/pen/gfdDu) — https://codepen.io/{user}/pen/{id} (fixed)
 - [CodeSandbox](https://codesandbox.io/s/new) — https://codesandbox.io/s/{id} (fixed)
 - [Docswell](https://www.docswell.com/s/keima_napo/5PR21G-2026-04-15-222046) — https://www.docswell.com/s/{user}/{id}-{slug}, https://www.docswell.com/slide/{id}/embed (ratio)
 - [Figma](https://www.figma.com/design/nrPSsILSYjesyc5UHjYYa4) — https://www.figma.com/design/{key} (fixed)
 - [GitHub Gist](https://gist.github.com/octocat/6cad326836d38bd3a7ae) — https://gist.github.com/{user}/{id} (content)
-- [Instagram](https://www.instagram.com/p/CUbHfhpswxt/) — https://www.instagram.com/p/{code}/ (content)
+- [Google Forms](https://docs.google.com/forms/d/e/1FAIpQLSd4Kedm-AlsaNGAR6IhKentMQmRD9PZuVarzYTD8797mvgzGQ/viewform) — https://docs.google.com/forms/d/e/{id}/viewform (fixed)
+- [Instagram](https://www.instagram.com/p/CUbHfhpswxt/) — https://www.instagram.com/p/{code}/, https://www.instagram.com/reel/{code}/ (content)
 - [JSFiddle](https://jsfiddle.net/hw9rcLL8/) — https://jsfiddle.net/{id}/ (fixed)
 - [note](https://note.com/ruindig/n/n523d7ec4d403) — https://note.com/{user}/n/{key} (content)
 - [SoundCloud](https://soundcloud.com/forss/flickermood) — https://soundcloud.com/{user}/{track} (fixed)
-- [Spotify](https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT) — https://open.spotify.com/track/{id} (fixed)
+- [Spotify](https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT) — https://open.spotify.com/track/{id}, https://open.spotify.com/album/{id}, https://open.spotify.com/playlist/{id}, https://open.spotify.com/show/{id}, https://open.spotify.com/episode/{id} (fixed)
 - [StackBlitz](https://stackblitz.com/edit/angular) — https://stackblitz.com/edit/{id} (fixed)
+- [stand.fm](https://stand.fm/episodes/640802374fb050173b3c6e97) — https://stand.fm/episodes/{id} (fixed)
+- [TikTok](https://www.tiktok.com/@scout2015/video/6718335390845095173) — https://www.tiktok.com/@{user}/video/{id} (ratio)
 - [Vimeo](https://vimeo.com/76979871) — https://vimeo.com/{id} (ratio)
 - [X](https://x.com/jack/status/20) — https://x.com/{user}/status/{id} (content)
-- [YouTube](https://www.youtube.com/watch?v=jNQXAC9IVRw) — https://www.youtube.com/watch?v={videoId} (ratio)
+- [YouTube](https://www.youtube.com/watch?v=jNQXAC9IVRw) — https://www.youtube.com/watch?v={videoId}, https://www.youtube.com/playlist?list={playlistId} (ratio)
 - [ニコニコ動画](https://www.nicovideo.jp/watch/sm9) — https://www.nicovideo.jp/watch/{id}, https://nico.ms/{id} (ratio)
 - [Google Maps](https://www.google.com/maps/embed?pb=!1m13!1m8!1m3!1d6483.4959899234445!2d139.74543!3d35.65858!3m2!1i1024!2i768!4f13.1!3m2!1m1!2s!5e0!3m2!1sen!2sjp!4v1797776266594!5m2!1sen!2sjp) — https://www.google.com/maps/embed?pb={pb} (fixed, embed URL only)
 - [Google Slides](https://docs.google.com/presentation/d/e/2PACX-1vTsSj-oftLksGEKTkzCoBSIpzooO61ZMGAUzoGBv7u20OzMQK8ctX3gCpWTMm4UowrrWumFrdQsY0Cd/embed) — https://docs.google.com/presentation/d/e/{id}/embed, https://docs.google.com/presentation/d/e/{id}/pubembed (ratio, embed URL only)
@@ -108,7 +114,9 @@ CodePen accepts default-tab (html, css, js, result or a code tab paired with res
 - `url` is required (HTTPS, up to 8192 characters, no credentials or custom ports). First value wins. Invalid optional values are ignored.
 - `id` defaults to null. Use 1–64 ASCII letters, digits, underscores or hyphens. It identifies a frame and grants no privileges.
 - `theme` accepts light, dark or auto (default). `lang` accepts a language tag and defaults to the browser language. X receives both settings.
-- `height` overrides fixed embeds (integer 1–4000 px). `ratio` overrides width divided by height (0.25–4, default 16:9). Content embeds use the measured wrapper.
+- `height` overrides fixed embeds (integer 1–4000 px). `ratio` overrides width divided by height (0.25–4, default 16:9, TikTok 9:16). Content embeds use the measured wrapper.
+- YouTube accepts playlist links or a video with a list ID. TikTok uses the official player at up to 360 px wide. The player may display an app prompt. Instagram supports posts and reels.
+- Apple Podcasts accepts shows and episodes (the i parameter selects the episode). Spotify accepts tracks, albums, playlists, shows and episodes. Use a stand.fm episode page for a single broadcast.
 - YouTube accepts integer seconds in start or t. Gist accepts file and runs the official script in a sandbox. Bluesky handles are resolved through the public Bluesky API. Bluesky, Instagram and note resize when their frames report a height.
 
 All messages carry source "embed", version 1, id and type. See the deployed `v1/schema.json` and `v1/types.d.ts` for the full contract.

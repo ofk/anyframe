@@ -1,3 +1,4 @@
+import { examples } from "../src/v1/providers/examples.ts";
 import { catalog } from "../src/v1/providers/index.ts";
 const pixel = { type: "integer", minimum: 1, maximum: Number.MAX_SAFE_INTEGER };
 function variant(type: string, properties: Record<string, object>, provider = false) {
@@ -58,7 +59,7 @@ export const providers = catalog.map(
     parameters,
     documentation,
     urlPatterns,
-    examples: [example],
+    examples: [example, ...examples.filter((item) => item.provider === id).map((item) => item.url)],
     theme: id === "x",
     language: id === "x",
     requiresConfiguration: false,
@@ -83,7 +84,7 @@ export const guide = `# anyframe
 
 Embed public content on a separate HTTPS origin. Resolve ./v1/ relative to this directory.
 Set the fragment with URLSearchParams({ url, id, theme, lang }). Never include secrets.
-For embedOnly entries use the official iframe src as url. Only use formats listed in [providers](./v1/providers.json).
+For Google Forms only, include allow-forms in the outer iframe sandbox. For embedOnly entries use the official iframe src as url. Only use formats listed in [providers](./v1/providers.json).
 Verify message origin, source, id and version. [Events](./v1/schema.json) include ready, rendered, resize, error and unsupported.
 Register [attachResize](./v1/resize.js) before assigning src. [Types](./v1/types.d.ts) · [Demo](./demo/)
 Rendered does not guarantee playback. Sizes refer to the embed box. Never promise access to the inner document or support for unknown services.

@@ -33,15 +33,25 @@ function videoFrame(provider: string, src: string, ratio: number): Plan {
 }
 const youtube: Provider = {
   id: "youtube",
-  urlPatterns: ["https://www.youtube.com/watch?v={videoId}"],
+  urlPatterns: [
+    "https://www.youtube.com/watch?v={videoId}",
+    "https://www.youtube.com/playlist?list={playlistId}",
+  ],
   name: "YouTube",
   hosts: ["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"],
   example: "https://www.youtube.com/watch?v=jNQXAC9IVRw",
   documentation: "https://developers.google.com/youtube/player_parameters",
-  parameters: ["t", "start"],
+  parameters: ["t", "start", "list"],
   sizing: "ratio",
   match(url, opts) {
     const p = url.searchParams;
+    const list = p.get("list");
+    const playlist = list && /^[\w-]{10,64}$/.test(list) ? list : null;
+    const base = "https://www.youtube-nocookie.com/embed/";
+    if (url.hostname !== "youtu.be" && url.pathname === "/playlist") {
+      if (!playlist) return undefined;
+      return videoFrame("youtube", base + "videoseries?list=" + playlist, opts.ratio ?? 16 / 9);
+    }
     const id =
       url.hostname === "youtu.be"
         ? url.pathname.slice(1)
@@ -50,13 +60,10 @@ const youtube: Provider = {
           : /^\/(?:embed|shorts|live)\/([\w-]+)$/.exec(url.pathname)?.[1];
     if (!id || !/^[-\w]{11}$/.test(id)) return undefined;
     const start = p.get("start") ?? p.get("t") ?? "";
-    return videoFrame(
-      "youtube",
-      "https://www.youtube-nocookie.com/embed/" +
-        id +
-        (/^\d{1,9}$/.test(start) ? "?start=" + start : ""),
-      opts.ratio ?? 16 / 9,
-    );
+    const dest = new URL(base + id);
+    if (/^\d{1,9}$/.test(start)) dest.searchParams.set("start", start);
+    if (playlist) dest.searchParams.set("list", playlist);
+    return videoFrame("youtube", dest.href, opts.ratio ?? 16 / 9);
   },
 };
 declare global {

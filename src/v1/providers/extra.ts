@@ -22,7 +22,7 @@ async function resolveHandle(handle: string, signal: AbortSignal) {
 function embed(
   id: string,
   name: string,
-  pattern: string,
+  pattern: string | string[],
   sample: string,
   path: RegExp,
   target: string,
@@ -33,7 +33,7 @@ function embed(
   const origin = new URL(sample).origin;
   const dynamic = ["note", "instagram", "bluesky"].includes(id);
   const sizing = dynamic ? "content" : height ? "fixed" : "ratio";
-  const urlPatterns = [origin + pattern];
+  const urlPatterns = [pattern].flat().map((part) => origin + part);
   if (id === "docswell") urlPatterns.push(origin + "/slide/{id}/embed");
   if (id === "nicovideo") urlPatterns.push("https://nico.ms/{id}");
   if (id === "slides") urlPatterns.push(origin + "/presentation/d/e/{id}/pubembed");
@@ -56,6 +56,17 @@ function embed(
           : path;
       if ((!short && url.origin !== origin) || !matcher.test(pathname)) return undefined;
       const dest = new URL(pathname.replace(matcher, target));
+      let defaultHeight = height;
+      if (id === "applepodcasts") {
+        const episode = url.searchParams.get("i");
+        if (episode !== null) {
+          if (!/^[1-9]\d{0,15}$/.test(episode)) return undefined;
+          dest.searchParams.set("i", episode);
+          defaultHeight = 175;
+        }
+      }
+      if (id === "spotify" && /^\/embed\/(album|playlist|show)\//.test(dest.pathname))
+        defaultHeight = 352;
       if (id === "codepen") {
         const tab = url.searchParams.get("default-tab");
         if (tab && /^(?:html|css|js|result)(?:,result)?$/.test(tab))
@@ -79,14 +90,16 @@ function embed(
       const size = dynamic
         ? { sizing: "content" as const }
         : height
-          ? { sizing: "fixed" as const, recommendedHeight: opts.height ?? height }
-          : { sizing: "ratio" as const, ratio: opts.ratio ?? 16 / 9 };
+          ? { sizing: "fixed" as const, recommendedHeight: opts.height ?? defaultHeight }
+          : { sizing: "ratio" as const, ratio: opts.ratio ?? (id === "tiktok" ? 9 / 16 : 16 / 9) };
       return {
         provider: id,
         ...size,
         async render(root, signal) {
           const frame = document.createElement("iframe");
           frame.title = name;
+          if (id === "tiktok") frame.className = "portrait";
+          if (!opts.height && (id === "standfm" || id === "googleforms")) frame.className = id;
           const actor = pathname.split("/")[2];
           if (id === "bluesky" && actor && !did.test(actor)) {
             const resolved = await resolveHandle(actor, signal);
@@ -104,6 +117,48 @@ function embed(
   };
 }
 export const extras = [
+  embed(
+    "tiktok",
+    "TikTok",
+    "/@{user}/video/{id}",
+    "https://www.tiktok.com/@scout2015/video/6718335390845095173",
+    /^\/@[a-zA-Z0-9_.]{1,24}\/video\/([1-9]\d{15,19})\/?$/,
+    "https://www.tiktok.com/player/v1/$1",
+    0,
+    "https://developers.tiktok.com/docs/en/embed-player",
+  ),
+  embed(
+    "standfm",
+    "stand.fm",
+    "/episodes/{id}",
+    "https://stand.fm/episodes/640802374fb050173b3c6e97",
+    /^\/episodes\/([a-f0-9]{24})\/?$/,
+    "https://stand.fm/embed/episodes/$1",
+    190,
+    "https://help.stand.fm/03-2",
+  ),
+  embed(
+    "applepodcasts",
+    "Apple Podcasts",
+    ["/{country}/podcast/id{show}", "/{country}/podcast/{slug}/id{show}?i={episode}"],
+    "https://podcasts.apple.com/jp/podcast/id1550243290",
+    /^\/([a-z]{2})\/podcast\/(?:[^/]+\/)?id([1-9]\d{0,15})\/?$/,
+    "https://embed.podcasts.apple.com/$1/podcast/id$2",
+    450,
+    "https://podcasters.apple.com/support/5619-apple-podcasts-embed-player",
+    ["i"],
+  ),
+  embed(
+    "googleforms",
+    "Google Forms",
+    "/forms/d/e/{id}/viewform",
+    "https://docs.google.com/forms/d/e/1FAIpQLSd4Kedm-AlsaNGAR6IhKentMQmRD9PZuVarzYTD8797mvgzGQ/viewform",
+    /^\/forms\/d\/e\/([\w-]{20,128})\/viewform\/?$/,
+    "https://docs.google.com/forms/d/e/$1/viewform?embedded=true",
+    1200,
+    "https://support.google.com/docs/answer/2839588",
+  ),
+
   embed(
     "osm",
     "OpenStreetMap",
@@ -168,10 +223,10 @@ export const extras = [
   embed(
     "spotify",
     "Spotify",
-    "/track/{id}",
+    ["track", "album", "playlist", "show", "episode"].map((type) => "/" + type + "/{id}"),
     "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT",
-    /^\/track\/([a-zA-Z0-9]{22})$/,
-    "https://open.spotify.com/embed/track/$1",
+    /^\/(?:intl-[a-z]{2}\/)?(track|album|playlist|show|episode)\/([a-zA-Z0-9]{22})\/?$/,
+    "https://open.spotify.com/embed/$1/$2",
     152,
     "https://developer.spotify.com/documentation/embeds",
   ),
@@ -270,10 +325,10 @@ export const extras = [
   embed(
     "instagram",
     "Instagram",
-    "/p/{code}/",
+    ["/p/{code}/", "/reel/{code}/"],
     "https://www.instagram.com/p/CUbHfhpswxt/",
-    /^\/p\/([\w-]+)\/$/,
-    "https://www.instagram.com/p/$1/embed/",
+    /^\/(p|reel)\/([\w-]+)\/?$/,
+    "https://www.instagram.com/$1/$2/embed/",
     600,
     "https://developers.facebook.com/docs/instagram-platform/oembed",
   ),

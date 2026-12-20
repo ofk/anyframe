@@ -251,14 +251,14 @@ Provider のメタデータには、対応 URL パターン、サンプル、設
 
 v1 の目標と拡張候補を以下に示す。表のサービスは実装済みを意味しない。公開時には実ブラウザで検証できた URL 形式のみを対応済みとしてマニフェストと README に掲載する。
 
-| 分類           | v1 優先対象                                             | 拡張候補                                   |
-| -------------- | ------------------------------------------------------- | ------------------------------------------ |
-| SNS            | X、Bluesky、Instagram                                   | Threads、Mastodon、TikTok、Reddit          |
-| 動画・音楽     | YouTube、Vimeo、Spotify、SoundCloud、ニコニコ動画       | Twitch、Apple Music、Bandcamp              |
-| 開発           | GitHub Gist、CodePen、JSFiddle、CodeSandbox、StackBlitz | Observable、Replit                         |
-| スライド       | Speaker Deck、Docswell、SlideShare、Google Slides       | Canva                                      |
-| デザイン・文書 | Figma、note                                             | Miro、Google Docs、Google Sheets、公開 PDF |
-| 地図           | Google Maps、OpenStreetMap                              | Google Static Maps                         |
+| 分類           | v1 優先対象                                                                 | 拡張候補                                   |
+| -------------- | --------------------------------------------------------------------------- | ------------------------------------------ |
+| SNS            | X、Bluesky、Instagram、TikTok                                               | Threads、Mastodon、Reddit                  |
+| 動画・音楽     | YouTube、Vimeo、Spotify、SoundCloud、ニコニコ動画、stand.fm、Apple Podcasts | Twitch、Apple Music、Bandcamp              |
+| 開発           | GitHub Gist、CodePen、JSFiddle、CodeSandbox、StackBlitz                     | Observable、Replit                         |
+| スライド       | Speaker Deck、Docswell、SlideShare、Google Slides                           | Canva                                      |
+| デザイン・文書 | Figma、note、Google フォーム                                                | Miro、Google Docs、Google Sheets、公開 PDF |
+| 地図           | Google Maps、OpenStreetMap                                                  | Google Static Maps                         |
 
 初回公開では X、Gist、YouTube の動的・比率型の基礎を確立し、地図、コード、スライド等への拡張を進める。一般 Web サイトの生 iframe は既定で有効化しない。将来、管理者が明示的に許可したホストを対象とするオプションを検討する。
 
@@ -292,6 +292,16 @@ v1 の目標と拡張候補を以下に示す。表のサービスは実装済�
 - 埋め込み iframe に fullscreen、encrypted-media、picture-in-picture 等の必要な権限を付与する。
 - referrerpolicy は strict-origin-when-cross-origin とする。実際の再生と Referer 要件を確認する。
 - 初期 v1 は通常の公式 iframe とする。iframe の load イベントだけでは動画が再生できることや削除済みであることを判定できない。再生エラー通知が必要な場合は公式 IFrame Player API を追加実装する。
+- 再生リストは /playlist の list を videoseries に、動画と併用する場合は同じ list を動画の埋め込み先に渡す。
+
+#### 動画・音声の追加形式
+
+- TikTok の動画は player/v1 に ID を渡す。縦横比の初期値は9:16、幅の上限は360px。Instagram リールは通常投稿と同様に高さ通知を検証する。
+- Spotify のトラック・エピソードは152px、アルバム・プレイリスト・番組は352px。stand.fm の放送は190px（枠幅480px以下で高さ未指定なら230px）、Apple Podcasts は番組450px、i 付きのエピソード175pxを初期値とする。
+
+#### Google フォーム
+
+公開回答用の /forms/d/e/{id}/viewform から embedded=true を指定する。初期高は1200px（枠幅480px以下で高さ未指定なら1560px）。外枠の sandbox は [ADR 0006](../adr/0006-forms.md) に従い、フォームの場合だけ allow-forms を追加する。
 
 #### Google Maps と静的地図
 

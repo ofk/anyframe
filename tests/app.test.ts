@@ -14,6 +14,10 @@ it("入力を確定したときにだけプレビューし、コピー失敗時�
   expect.assert(copy);
   form.dispatchEvent(new Event("change"));
   document.querySelector("#kind")?.dispatchEvent(new Event("change"));
+  const episode = document.querySelector<HTMLButtonElement>("#more-samples button");
+  expect.assert(episode);
+  episode.click();
+  expect(document.querySelector("input")?.value).toContain("podcasts.apple.com");
   input.value = "invalid";
   form.dispatchEvent(new Event("submit"));
   expect(document.querySelector("#status")?.textContent).toContain("非対応");

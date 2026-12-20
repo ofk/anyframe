@@ -27,3 +27,11 @@ it.each([true, false])("別フレームの通知を無視し解除できる %s",
   expect(markup(src)).toContain("no-referrer");
   expect(automatic(src)).toContain("https://example.org/v1/resize.js");
 });
+it.each([markup, automatic])("公開フォームだけに回答送信を許可する %s", (generate) => {
+  const src = (url: string) => "https://example.org/v1/#" + new URLSearchParams({ url }).toString();
+  const form = "https://docs.google.com/forms/d/e/1FAIpQLExampleForAnyframeFormTests/viewform";
+  expect(generate(src(form))).toContain("allow-forms");
+  expect(generate(src(form.replace("google.com", "google.com.fake")))).not.toContain("allow-forms");
+  expect(generate(src("https://docs.google.com/forms/d/abc/edit"))).not.toContain("allow-forms");
+  expect(generate(src("https://youtu.be/jNQXAC9IVRw"))).not.toContain("allow-forms");
+});

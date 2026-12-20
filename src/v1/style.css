@@ -18,3 +18,15 @@ iframe {
 a {
   color: inherit;
 }
+.portrait {
+  max-width: 360px;
+  margin-inline: auto;
+}
+@media (max-width: 480px) {
+  .googleforms {
+    height: 1560px;
+  }
+  .standfm {
+    height: 230px;
+  }
+}

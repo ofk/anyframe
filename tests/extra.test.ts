@@ -165,3 +165,102 @@ it("Bluesky のハンドルを DID に解決し、不正な結果を拒否する
   await expect(render(url)).rejects.toThrow("not_found");
   vi.unstubAllGlobals();
 });
+
+it.each([
+  [
+    "tiktok",
+    "https://www.tiktok.com/@scout2015/video/6718335390845095173",
+    "https://www.tiktok.com/player/v1/6718335390845095173",
+  ],
+  [
+    "standfm",
+    "https://stand.fm/episodes/640802374fb050173b3c6e97",
+    "https://stand.fm/embed/episodes/640802374fb050173b3c6e97",
+  ],
+  [
+    "applepodcasts",
+    "https://podcasts.apple.com/jp/podcast/id1550243290",
+    "https://embed.podcasts.apple.com/jp/podcast/id1550243290",
+  ],
+  [
+    "googleforms",
+    "https://docs.google.com/forms/d/e/1FAIpQLExampleForAnyframeFormTests/viewform",
+    "https://docs.google.com/forms/d/e/1FAIpQLExampleForAnyframeFormTests/viewform?embedded=true",
+  ],
+  [
+    "youtube",
+    "https://www.youtube.com/playlist?list=PL590L5WQmH8fJ54F369BLDSqIwcs-TCfs",
+    "https://www.youtube-nocookie.com/embed/videoseries?list=PL590L5WQmH8fJ54F369BLDSqIwcs-TCfs",
+  ],
+  [
+    "instagram",
+    "https://www.instagram.com/reel/DeTUk4sDSp-/",
+    "https://www.instagram.com/reel/DeTUk4sDSp-/embed/",
+  ],
+  [
+    "applepodcasts",
+    "https://podcasts.apple.com/jp/podcast/ゆる言語学ラジオ/id1550243290?i=1000557221961",
+    "https://embed.podcasts.apple.com/jp/podcast/id1550243290?i=1000557221961",
+  ],
+  [
+    "spotify",
+    "https://open.spotify.com/episode/4SIKOVzMKAFXvvofeFlM7y",
+    "https://open.spotify.com/embed/episode/4SIKOVzMKAFXvvofeFlM7y",
+  ],
+  [
+    "spotify",
+    "https://open.spotify.com/album/1ATL5GLyefJaxhQzSPVrLX",
+    "https://open.spotify.com/embed/album/1ATL5GLyefJaxhQzSPVrLX",
+  ],
+  [
+    "spotify",
+    "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M",
+    "https://open.spotify.com/embed/playlist/37i9dQZF1DXcBWIGoYBM5M",
+  ],
+  [
+    "spotify",
+    "https://open.spotify.com/show/1VXcH8QHkjRcTCEd88U3ti",
+    "https://open.spotify.com/embed/show/1VXcH8QHkjRcTCEd88U3ti",
+  ],
+])("%s の共有 URL から許可された宛先だけを使う %s", async (provider, url, target) => {
+  const input = new URL(url);
+  input.searchParams.set("si", "ignore");
+  const plan = select(parse(new URLSearchParams({ url: input.href }).toString(), false));
+  expect(plan?.provider).toBe(provider);
+  expect((await render(input.href)).querySelector("iframe")?.src).toBe(target);
+});
+it.each([
+  "https://www.tiktok.com/@name/video/123abc",
+  "https://www.tiktok.com.fake/@name/video/6718335390845095173",
+  "https://stand.fm/episodes/640802374fb050173b3c6e97/live",
+  "https://podcasts.apple.com/jp/podcast/name/id123?i=oops",
+  "https://podcasts.apple.com/jp/podcast/idbogus",
+  "https://docs.google.com/forms/d/abc/edit",
+  "https://docs.google.com/forms/d/e/abcdef/formResponse",
+  "https://open.spotify.com/user/4cOdK2wGLETKBW3PvgPWqT",
+  "https://www.youtube.com/playlist?list=bad",
+  "https://www.youtube.com/playlist",
+  "https://youtu.be/playlist?list=PL590L5WQmH8fJ54F369BLDSqIwcs-TCfs",
+  "https://www.instagram.com/reel/abc/other",
+])("未対応の共有形式は拒否する %s", (url) => {
+  expect(select(parse(new URLSearchParams({ url }).toString(), false))).toBeUndefined();
+});
+it("動画の開始位置と再生リストを併用できる", async () => {
+  const host = await render(
+    "https://youtu.be/jNQXAC9IVRw?t=15&list=PL590L5WQmH8fJ54F369BLDSqIwcs-TCfs",
+  );
+  expect(host.querySelector("iframe")?.src).toBe(
+    "https://www.youtube-nocookie.com/embed/jNQXAC9IVRw?start=15&list=PL590L5WQmH8fJ54F369BLDSqIwcs-TCfs",
+  );
+});
+it("公開フォームは共有リンクでも高さを上書きできる", () => {
+  const url =
+    "https://docs.google.com/forms/d/e/1FAIpQLExampleForAnyframeFormTests/viewform?usp=publish-editor";
+  expect(select(parse(new URLSearchParams({ url }).toString(), false))).toMatchObject({
+    provider: "googleforms",
+    recommendedHeight: 1200,
+  });
+  expect(
+    select(parse(new URLSearchParams({ url, height: "650" }).toString(), false)),
+  ).toMatchObject({ recommendedHeight: 650 });
+});
