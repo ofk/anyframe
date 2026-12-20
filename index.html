@@ -1,11 +1,85 @@
 <!doctype html>
 <html lang="ja">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>anyframe</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>anyframe — 埋め込みコード生成</title>
+    <link rel="stylesheet" href="./src/app/style.css" />
+    <script type="module" src="./src/app/main.ts"></script>
   </head>
   <body>
-    <main id="embed"></main>
+    <header>
+      <b><i></i>anyframe</b>
+      <nav><a href="./v1/providers.json">Providers ↗</a><a href="./demo/">デモ ↗</a></nav>
+    </header>
+    <main>
+      <div class="intro">
+        <small>EMBED GENERATOR / V1</small>
+        <h1>Many services.<br />One <em>iframe.</em></h1>
+        <p>公開 URL を貼り付けて、埋め込みコードを生成します。</p>
+      </div>
+      <form>
+        <label for="url">コンテンツの URL</label>
+        <div class="line">
+          <input
+            name="url"
+            type="url"
+            id="url"
+            placeholder="https://…"
+            required
+            maxlength="8192"
+          /><button>表示する →</button>
+        </div>
+        <div id="samples">サンプル</div>
+        <div class="settings">
+          <label
+            >テーマ<select name="theme">
+              <option value="auto">自動</option>
+              <option value="light">ライト</option>
+              <option value="dark">ダーク</option>
+            </select></label
+          >
+          <label>言語<input name="lang" placeholder="ja" /></label>
+          <label hidden id="ratio"
+            >幅 ÷ 高さ<input
+              name="ratio"
+              type="number"
+              min=".25"
+              max="4"
+              step="any"
+              placeholder="自動"
+          /></label>
+          <label hidden id="height"
+            >高さ (px)<input name="height" type="number" min="1" max="4000" placeholder="自動"
+          /></label>
+        </div>
+      </form>
+      <section>
+        <h2>プレビュー <output aria-live="polite" id="status">待機中</output></h2>
+        <div id="preview"><p>サンプルを選ぶか、URL を入力してください。</p></div>
+      </section>
+      <section>
+        <h2>
+          <select id="kind" aria-label="コードの形式">
+            <option value="url">埋め込み URL</option>
+            <option value="html">iframe HTML</option>
+            <option value="auto">自動高さ調整付き HTML</option></select
+          ><button id="copy" disabled>コピー</button>
+        </h2>
+        <textarea readonly rows="5" aria-label="生成コード"></textarea
+        ><output id="result" aria-live="polite"></output>
+      </section>
+      <details>
+        <summary>イベントログ</summary>
+        <ol id="log"></ol>
+      </details>
+      <details>
+        <summary>対応サービス</summary>
+        <p id="list"></p>
+      </details>
+      <footer>
+        公開情報のみを入力してください。プレビュー時には外部サービスと通信します。本番では親ページと別のオリジンに配置してください。
+      </footer>
+    </main>
   </body>
 </html>
