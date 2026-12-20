@@ -363,3 +363,24 @@ for (const [path, label, heading] of pages) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   });
 }
+
+for (const [id, destination] of [
+  [
+    "applemusic-song",
+    "https://embed.music.apple.com/us/album/here-comes-the-sun/1441164426?i=1441164589",
+  ],
+  [
+    "bandcamp",
+    "https://bandcamp.com/EmbeddedPlayer/album=314386330/size=large/bgcol=ffffff/linkcol=0687f5/transparent=true/",
+  ],
+  ["jump", "https://shonenjumpplus.com/episode/9324146138974021341/embed"],
+  ["loom", "https://www.loom.com/embed/55d97a35530c4db5ab2b691514b4f39c"],
+] as const) {
+  test(id + " のサンプルが公式プレイヤーの URL を開く", async ({ page }) => {
+    await page.goto("./?sample=" + id);
+    const player = page.frameLocator("#preview iframe").locator("iframe");
+    await expect(player).toHaveAttribute("src", destination);
+    await expect(player.contentFrame().locator("p")).toHaveText("fixture");
+    await expect(page.locator("#status")).toContainText("px");
+  });
+}

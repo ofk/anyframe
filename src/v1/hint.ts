@@ -6,6 +6,13 @@ export function unsupportedHint(url: URL | null) {
   if (["vm.tiktok.com", "vt.tiktok.com", "www.tiktok.com", "tiktok.com"].includes(host))
     return "動画をブラウザで開き、www.tiktok.com/@ユーザー名/video/動画ID の URL を貼ってください。";
   const instruction = "埋め込みコードの iframe の src にある URL を貼ってください。";
+  if (host === "bandcamp.com" || host.endsWith(".bandcamp.com"))
+    return "アルバムの「Share / Embed」を開き、" + instruction;
+  if (
+    host === "docs.google.com" &&
+    (url.pathname.startsWith("/document/") || url.pathname.startsWith("/spreadsheets/"))
+  )
+    return "「ウェブに公開」から公開 URL を取得するか、" + instruction;
   if (host === "docs.google.com" && url.pathname.startsWith("/presentation/"))
     return "Google スライドの「ウェブに公開」→「埋め込む」を開き、" + instruction;
   if (["speakerdeck.com", "www.slideshare.net", "slideshare.net"].includes(host))

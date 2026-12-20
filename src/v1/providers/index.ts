@@ -1,4 +1,5 @@
 import { listen } from "./height.ts";
+import { frames } from "./frames.ts";
 import { extras } from "./extra.ts";
 import type { Options } from "../params.ts";
 import type { Plan } from "../engine.ts";
@@ -157,7 +158,7 @@ const gist: Provider = {
     };
   },
 };
-export const catalog: Provider[] = [youtube, gist, x, ...extras].sort(
+export const catalog: Provider[] = [youtube, gist, x, ...extras, ...frames].sort(
   (a, b) => Number(!!a.embedOnly) - Number(!!b.embedOnly) || a.name.localeCompare(b.name, "en"),
 );
 export function select(opts: Options) {

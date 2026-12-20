@@ -1,5 +1,6 @@
 import { catalog } from "./index.ts";
 const primaryLabels = new Map([
+  ["applemusic", "アルバム"],
   ["applepodcasts", "番組"],
   ["instagram", "投稿"],
   ["maps", "地図"],
@@ -13,6 +14,12 @@ export const samples = [
     label: primaryLabels.get(item.id) ?? "サンプル",
     url: item.example,
   })),
+  {
+    id: "applemusic-song",
+    provider: "applemusic",
+    label: "曲",
+    url: "https://music.apple.com/us/album/here-comes-the-sun/1441164426?i=1441164589",
+  },
   {
     id: "applepodcasts-episode",
     provider: "applepodcasts",

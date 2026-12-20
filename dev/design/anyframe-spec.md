@@ -254,14 +254,16 @@ Provider のメタデータには、対応 URL パターン、サンプル、設
 
 v1 の目標と拡張候補を以下に示す。表のサービスは実装済みを意味しない。公開時には実ブラウザで検証できた URL 形式のみを対応済みとしてマニフェストと README に掲載する。
 
-| 分類           | v1 優先対象                                                                 | 拡張候補                                   |
-| -------------- | --------------------------------------------------------------------------- | ------------------------------------------ |
-| SNS            | X、Bluesky、Instagram、TikTok                                               | Threads、Mastodon、Reddit                  |
-| 動画・音楽     | YouTube、Vimeo、Spotify、SoundCloud、ニコニコ動画、stand.fm、Apple Podcasts | Twitch、Apple Music、Bandcamp              |
-| 開発           | GitHub Gist、CodePen、JSFiddle、CodeSandbox、StackBlitz                     | Observable、Replit                         |
-| スライド       | Speaker Deck、Docswell、SlideShare、Google Slides                           | Canva                                      |
-| デザイン・文書 | Figma、note、Google フォーム                                                | Miro、Google Docs、Google Sheets、公開 PDF |
-| 地図           | Google Maps、OpenStreetMap                                                  | Google Static Maps                         |
+| 分類           | v1 優先対象                                                                                                                                                         | 拡張候補                  |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| SNS            | X、Bluesky、Instagram、TikTok                                                                                                                                       | Threads、Mastodon、Reddit |
+| 動画・音楽     | YouTube、Vimeo、Spotify、SoundCloud、ニコニコ動画、stand.fm、Apple Podcasts、Apple Music、Bandcamp、Mixcloud、Voicy、LISTEN、Radiotalk、TED、Loom、Internet Archive | Twitch                    |
+| 開発           | GitHub Gist、CodePen、JSFiddle、CodeSandbox、StackBlitz、blueprintUE、Scratch                                                                                       | Observable、Replit        |
+| スライド       | Speaker Deck、Docswell、SlideShare、Google Slides、Canva、Slides.com                                                                                                | —                         |
+| デザイン・文書 | Figma、note、Google フォーム、Miro、Google Docs、Google Sheets                                                                                                      | 公開 PDF                  |
+| 教材・統計     | GeoGebra、Desmos、Our World in Data                                                                                                                                 | —                         |
+| 漫画           | [公開一覧](../../README.md#verified-url-examples)にある国内10媒体の話ページ                                                                                         | —                         |
+| 地図           | Google Maps、OpenStreetMap                                                                                                                                          | Google Static Maps        |
 
 初回公開では X、Gist、YouTube の動的・比率型の基礎を確立し、地図、コード、スライド等への拡張を進める。一般 Web サイトの生 iframe は既定で有効化しない。将来、管理者が明示的に許可したホストを対象とするオプションを検討する。
 
