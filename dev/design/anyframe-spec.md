@@ -627,7 +627,12 @@ README は利用者と AI の双方が読みやすいよう、英語を基本に
       "sizing": "ratio",
       "ratio": 1.7777777778,
       "parameters": [
-        { "name": "start", "type": "integer", "minimum": 0, "location": "target-url" }
+        {
+          "name": "start",
+          "type": "integer",
+          "minimum": 0,
+          "location": "target-url"
+        }
       ],
       "theme": false,
       "language": false,

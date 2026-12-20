@@ -1,0 +1,53 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "ignorePatterns": ["dist/**", "coverage/**", "test-results/**"],
+  "plugins": ["typescript", "oxc", "import", "vitest", "promise"],
+  "options": { "typeAware": true, "reportUnusedDisableDirectives": "error", "denyWarnings": true },
+  "categories": { "correctness": "error", "perf": "warn", "suspicious": "warn" },
+  "rules": {
+    "eqeqeq": ["error", "always", { "null": "ignore" }],
+    "no-var": "error",
+    "prefer-const": "error",
+    "no-empty": "error",
+    "typescript/array-type": "error",
+    "typescript/consistent-type-definitions": "error",
+    "typescript/consistent-type-imports": "error",
+    "typescript/consistent-type-exports": "error",
+    "typescript/consistent-type-assertions": [
+      "error",
+      { "assertionStyle": "as", "objectLiteralTypeAssertions": "never", "arrayLiteralTypeAssertions": "never" }
+    ],
+    "typescript/ban-ts-comment": [
+      "error",
+      {
+        "ts-ignore": true,
+        "ts-nocheck": true,
+        "ts-expect-error": "allow-with-description",
+        "minimumDescriptionLength": 10
+      }
+    ],
+    "typescript/no-empty-object-type": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/no-require-imports": "error",
+    "typescript/no-unsafe-argument": "error",
+    "typescript/no-unsafe-assignment": "error",
+    "typescript/no-unsafe-call": "error",
+    "typescript/no-unsafe-member-access": "error",
+    "typescript/no-unsafe-return": "error",
+    "typescript/no-unsafe-type-assertion": "error",
+    "typescript/no-floating-promises": ["error", { "ignoreVoid": false, "checkThenables": true }],
+    "typescript/no-misused-promises": "error",
+    "typescript/switch-exhaustiveness-check": "error",
+    "import/consistent-type-specifier-style": "error",
+    "import/first": "error",
+    "import/no-duplicates": "error",
+    "import/no-default-export": "error",
+    "import/no-cycle": "error",
+    "import/no-self-import": "error",
+    "import/no-unassigned-import": ["warn", { "allow": ["**/*.css"] }],
+    "vitest/no-identical-title": "error",
+    "vitest/no-conditional-in-test": "error"
+  },
+  "overrides": [{ "files": ["*.config.ts"], "rules": { "import/no-default-export": "off" } }]
+}

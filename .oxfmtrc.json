@@ -1,0 +1,1 @@
+{ "ignorePatterns": ["**/*.md", "**/*.json", "!package.json", "dist/**", "coverage/**", "test-results/**"] }

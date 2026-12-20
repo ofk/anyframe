@@ -1,0 +1,35 @@
+[tools]
+node = "24.24.0"
+dprint = "0.67.1"
+
+[tasks."setup"]
+description = "依存・作業領域と hook を準備"
+run = "sh scripts/setup.sh"
+
+[tasks."fmt"]
+description = "整形"
+run = "dprint fmt && node_modules/.bin/oxfmt"
+
+[tasks."fmt:check"]
+description = "書式を確認"
+run = "dprint check && node_modules/.bin/oxfmt --check"
+
+[tasks."check"]
+description = "全検査"
+run = "mise run fmt:check && npm run lint && npm run typecheck && npm test"
+
+[tasks."check:changed"]
+description = "ステージ済みの変更を検査"
+run = "sh scripts/changed.sh"
+
+[tasks."test"]
+description = "単体テスト"
+run = "npm test"
+
+[tasks."lint"]
+description = "型情報付き検査"
+run = "npm run lint"
+
+[tasks."typecheck"]
+description = "型検査"
+run = "npm run typecheck"
