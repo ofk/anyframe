@@ -19,6 +19,7 @@ it.each(extras)("$name の公式埋め込み形式を限定する", async (item)
 it("地図の必須項目と CodePen の許可項目を確認する", () => {
   for (const item of extras) {
     const url = new URL(item.example);
+    url.hash = "";
     url.search = "?default-tab=js";
     const opts = parse("", false);
     expect(Boolean(item.match(url, opts))).toBe(!["osm", "maps"].includes(item.id));
@@ -32,7 +33,44 @@ function render(url: string) {
   const done = plan.render(host, new AbortController().signal);
   return done.then(() => host);
 }
+it("OpenStreetMap は中心座標を保持し、ズームが上がると表示範囲を半分にする", async () => {
+  async function bounds(zoom: number) {
+    const host = await render("https://www.openstreetmap.org/#map=" + zoom + "/-35.66/139.75");
+    const frame = host.querySelector("iframe");
+    expect.assert(frame);
+    const url = new URL(frame.src);
+    expect(url.pathname).toBe("/export/embed.html");
+    return url.searchParams.get("bbox")?.split(",").map(Number);
+  }
+  const box = await bounds(15);
+  expect.assert(box);
+  expect(box[0]).toBeCloseTo(139.73627, 5);
+  expect(box[1]).toBeCloseTo(-35.66663, 4);
+  expect(box[2]).toBeCloseTo(139.76373, 5);
+  expect(box[3]).toBeCloseTo(-35.65337, 4);
+  expect((await bounds(16))?.[0]).toBeCloseTo(139.74313, 5);
+});
 it.each([
+  [
+    "https://docs.google.com/presentation/d/e/2PACX-123/pub?start=true",
+    "https://docs.google.com/presentation/d/e/2PACX-123/embed",
+  ],
+  [
+    "https://docs.google.com/presentation/d/test_ID/edit?usp=sharing#slide=id.p1",
+    "https://docs.google.com/presentation/d/test_ID/embed",
+  ],
+  [
+    "https://docs.google.com/presentation/d/test_ID/preview",
+    "https://docs.google.com/presentation/d/test_ID/embed",
+  ],
+  [
+    "https://www.slideshare.net/slideshow/abc-2011/123?foo=bar",
+    "https://www.slideshare.net/slideshow/embed_code/123",
+  ],
+  [
+    "https://www.openstreetmap.org/#map=0/0/0",
+    "https://www.openstreetmap.org/export/embed.html?bbox=-180%2C-85.05112878%2C180%2C85.05112878",
+  ],
   [
     "https://docs.google.com/presentation/d/e/2PACX-123/pubembed?start=false",
     "https://docs.google.com/presentation/d/e/2PACX-123/pubembed",
@@ -86,6 +124,14 @@ it.each([
   expect(host.querySelector("iframe")?.src).toBe(expected);
 });
 it.each([
+  "https://www.openstreetmap.org/#map=15/91/0",
+  "https://www.openstreetmap.org/#map=15/0/-181",
+  "https://www.openstreetmap.org/#map=99/0/0",
+  "https://www.openstreetmap.org/#map=10/bad/0",
+  "https://www.openstreetmap.org/?bbox=0,0,1,1",
+  "https://docs.google.com/presentation/d/e/abc/edit",
+  "https://docs.google.com/presentation/d/abc/pub",
+  "https://www.slideshare.net/slideshow/a/123/evil",
   "https://www.nicovideo.jp/watch/sm9/evil",
   "https://nico.ms/watch/sm9",
   "https://note.com/a/n/nxyz",

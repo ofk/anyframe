@@ -22,7 +22,7 @@ it("入力を確定したときにだけプレビューし、コピー失敗時�
   input.value = "https://example.org/";
   form.dispatchEvent(new Event("submit"));
   expect(document.querySelector("iframe")).toBeNull();
-  input.value = "https://www.slideshare.net/slideshow/abc/123";
+  input.value = "https://www.slideshare.net/slideshow/abc/no-id";
   form.dispatchEvent(new Event("submit"));
   expect(document.querySelector("#status")?.textContent).toContain("埋め込みコード");
   expect(copy.disabled).toBe(true);

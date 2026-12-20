@@ -205,6 +205,9 @@ test("トップから対応形式を検索し、JSON とデモを開ける", asy
 
 for (const [id, key, expected] of [
   ["spotify", "spotify-playlist", "/embed/playlist/"],
+  ["slides", "slides", "/embed$"],
+  ["slideshare", "slideshare", "/slideshow/embed_code/6435157"],
+  ["osm", "osm", "/export/embed.html?bbox="],
   ["maps", "maps", "/maps/embed?pb="],
 ] as const) {
   test("一覧から選んだサンプルを同じタブでプレビューする " + key, async ({ page }) => {

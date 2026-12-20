@@ -26,8 +26,13 @@ it("対応サービスと URL 形式を公開一覧と同期し、サービス�
   expect(document.querySelector("article details")).toBeNull();
   expect(document.querySelector("#spotify .examples")?.textContent).toContain("曲を試す");
   expect(document.querySelector("#spotify .examples")?.textContent).toContain("プレイリストを試す");
+  expect(document.querySelector("#slides .examples a")?.getAttribute("title")).toMatch(/\/pub$/);
+  expect(document.querySelector("#slideshare .examples a")?.getAttribute("title")).toContain(
+    "/business-quotes-for-2011/6435157",
+  );
+  expect(document.querySelector("#osm .examples a")?.getAttribute("title")).toContain("/#map=");
   const originals = document.querySelectorAll<HTMLAnchorElement>("article .original");
-  expect(originals).toHaveLength(5);
+  expect(originals).toHaveLength(2);
   for (const original of originals) {
     const row = original.closest("article");
     expect.assert(row);
@@ -51,7 +56,7 @@ it("対応サービスと URL 形式を公開一覧と同期し、サービス�
   expect(filter("youtu.be/")).toEqual(["youtube"]);
   expect(filter("twitter.com/")).toEqual(["x"]);
   expect(filter("embed_code")).toEqual(["slideshare"]);
-  expect(document.querySelector("section#standard")?.hasAttribute("hidden")).toBe(true);
+  expect(document.querySelector("section#embed")?.hasAttribute("hidden")).toBe(true);
   expect(filter("no-such-provider")).toEqual([]);
   expect(document.querySelector("output")?.textContent).toContain("見つかりません");
   expect(filter("")).toHaveLength(providers.length);

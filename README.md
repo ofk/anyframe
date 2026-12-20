@@ -35,6 +35,8 @@ Search `/providers/` by service name, domain or URL pattern. Select a sample to 
 
 Use the public content URL where possible. For entries marked “embed URL only”, the directory shows the original page for reference (`originalUrl` in the JSON). To embed the content, copy the iframe src from the provider’s embed code into the same `url` parameter. Paste only the URL.
 
+Google Slides accepts published links ending in `/pub` and publicly shared presentations ending in `/edit`. SlideShare accepts slideshow links ending in a numeric ID. OpenStreetMap converts `#map=zoom/lat/lon` to bounds for a 640 × 380 px reference viewport. The visible extent may differ from the original map. All three still accept their embed URLs.
+
 For Google Forms, use the published respondent link ending in `/viewform`. The generated iframe adds `allow-forms` only for this provider. Add that sandbox token to your own outer iframe when embedding forms. Pre-filled values are dropped. Short links such as forms.gle and TikTok share redirects must be opened first.
 
 For local Niconico playback, use localhost. The player may return HTTP 403 on 127.0.0.1.
@@ -49,9 +51,12 @@ For local Niconico playback, use localhost. The player may return HTTP 403 on 12
 - [Figma](https://www.figma.com/design/nrPSsILSYjesyc5UHjYYa4) — https://www.figma.com/design/{key} (fixed)
 - [GitHub Gist](https://gist.github.com/octocat/6cad326836d38bd3a7ae) — https://gist.github.com/{user}/{id} (content)
 - [Google Forms](https://docs.google.com/forms/d/e/1FAIpQLSd4Kedm-AlsaNGAR6IhKentMQmRD9PZuVarzYTD8797mvgzGQ/viewform) — https://docs.google.com/forms/d/e/{id}/viewform (fixed)
+- [Google Slides](https://docs.google.com/presentation/d/e/2PACX-1vTsSj-oftLksGEKTkzCoBSIpzooO61ZMGAUzoGBv7u20OzMQK8ctX3gCpWTMm4UowrrWumFrdQsY0Cd/pub) — https://docs.google.com/presentation/d/e/{id}/pub, https://docs.google.com/presentation/d/{id}/edit, https://docs.google.com/presentation/d/{id}/view, https://docs.google.com/presentation/d/{id}/preview, https://docs.google.com/presentation/d/{id}/present, https://docs.google.com/presentation/d/{id}/embed, https://docs.google.com/presentation/d/e/{id}/embed, https://docs.google.com/presentation/d/e/{id}/pubembed (ratio)
 - [Instagram](https://www.instagram.com/p/CUbHfhpswxt/) — https://www.instagram.com/p/{code}/, https://www.instagram.com/reel/{code}/ (content)
 - [JSFiddle](https://jsfiddle.net/hw9rcLL8/) — https://jsfiddle.net/{id}/ (fixed)
 - [note](https://note.com/ruindig/n/n523d7ec4d403) — https://note.com/{user}/n/{key} (content)
+- [OpenStreetMap](https://www.openstreetmap.org/#map=15/35.66000/139.75000) — https://www.openstreetmap.org/#map={zoom}/{lat}/{lon}, https://www.openstreetmap.org/export/embed.html?bbox={west,south,east,north} (fixed)
+- [SlideShare](https://www.slideshare.net/slideshow/business-quotes-for-2011/6435157) — https://www.slideshare.net/slideshow/{slug}/{id}, https://www.slideshare.net/slideshow/embed_code/{id}, https://www.slideshare.net/slideshow/embed_code/key/{key} (ratio)
 - [SoundCloud](https://soundcloud.com/forss/flickermood) — https://soundcloud.com/{user}/{track} (fixed)
 - [Spotify](https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT) — https://open.spotify.com/track/{id}, https://open.spotify.com/album/{id}, https://open.spotify.com/playlist/{id}, https://open.spotify.com/show/{id}, https://open.spotify.com/episode/{id} (fixed)
 - [StackBlitz](https://stackblitz.com/edit/angular) — https://stackblitz.com/edit/{id} (fixed)
@@ -62,9 +67,6 @@ For local Niconico playback, use localhost. The player may return HTTP 403 on 12
 - [YouTube](https://www.youtube.com/watch?v=jNQXAC9IVRw) — https://www.youtube.com/watch?v={videoId}, https://youtu.be/{videoId}, https://www.youtube.com/shorts/{videoId}, https://www.youtube.com/live/{videoId}, https://www.youtube.com/embed/{videoId}, https://www.youtube.com/playlist?list={playlistId} (ratio)
 - [ニコニコ動画](https://www.nicovideo.jp/watch/sm9) — https://www.nicovideo.jp/watch/{id}, https://nico.ms/{id} (ratio)
 - [Google Maps](https://www.google.com/maps/embed?pb=!1m13!1m8!1m3!1d6483.4959899234445!2d139.74543!3d35.65858!3m2!1i1024!2i768!4f13.1!3m2!1m1!2s!5e0!3m2!1sen!2sjp!4v1797776266594!5m2!1sen!2sjp) — https://www.google.com/maps/embed?pb={pb} (fixed, embed URL only)
-- [Google Slides](https://docs.google.com/presentation/d/e/2PACX-1vTsSj-oftLksGEKTkzCoBSIpzooO61ZMGAUzoGBv7u20OzMQK8ctX3gCpWTMm4UowrrWumFrdQsY0Cd/embed) — https://docs.google.com/presentation/d/e/{id}/embed, https://docs.google.com/presentation/d/e/{id}/pubembed (ratio, embed URL only)
-- [OpenStreetMap](https://www.openstreetmap.org/export/embed.html?bbox=139.74,35.65,139.76,35.67) — https://www.openstreetmap.org/export/embed.html?bbox={west,south,east,north} (fixed, embed URL only)
-- [SlideShare](https://www.slideshare.net/slideshow/embed_code/key/6PCWPGFw9SwsAY) — https://www.slideshare.net/slideshow/embed_code/key/{key} (ratio, embed URL only)
 - [Speaker Deck](https://speakerdeck.com/player/923574ea8b1b487a8625ae8012497051) — https://speakerdeck.com/player/{id} (ratio, embed URL only)
 
 <!-- /providers -->

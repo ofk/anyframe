@@ -38,14 +38,46 @@ function refreshNote(frame: HTMLIFrameElement, signal: AbortSignal) {
   );
   signal.addEventListener("abort", () => window.clearTimeout(timer));
 }
+// Web メルカトルで 640 × 380 px 相当の範囲を公式 iframe 用に求める。
+function mapBounds(hash: string) {
+  const match = /^#map=(\d{1,2})\/(-?\d{1,2}(?:\.\d+)?)\/(-?\d{1,3}(?:\.\d+)?)(?:&|$)/.exec(hash);
+  if (!match) return undefined;
+  const zoom = Number(match[1]);
+  const lat = Number(match[2]);
+  const lon = Number(match[3]);
+  if (zoom > 22 || Math.abs(lat) > 85.05112878 || Math.abs(lon) > 180) return undefined;
+  const radians = Math.PI / 180;
+  const scale = 360 / (256 * 2 ** zoom);
+  const y = Math.asinh(Math.tan(lat * radians));
+  const latitude = (pixels: number) =>
+    Math.atan(Math.sinh(Math.max(-Math.PI, Math.min(Math.PI, y + pixels * scale * radians)))) /
+    radians;
+  return [
+    Math.max(-180, lon - 320 * scale),
+    latitude(-190),
+    Math.min(180, lon + 320 * scale),
+    latitude(190),
+  ]
+    .map((value) => Number(value.toFixed(8)))
+    .join(",");
+}
+function contentPath(id: string, path: string) {
+  if (id === "slides")
+    return path
+      .replace(/^\/presentation\/d\/e\/([\w-]+)\/pub\/?$/, "/presentation/d/e/$1/embed")
+      .replace(
+        /^\/presentation\/d\/([\w-]+)\/(?:edit|preview|view|present)\/?$/,
+        "/presentation/d/$1/embed",
+      );
+  if (id === "slideshare")
+    return path.replace(
+      /^\/slideshow\/(?:[\w.-]|%[\da-fA-F]{2})+\/([1-9]\d{0,15})\/?$/,
+      "/slideshow/embed_code/$1",
+    );
+  return path;
+}
 const originals = new Map([
   ["maps", "https://www.google.com/maps/@35.65858,139.74543,15z"],
-  ["osm", "https://www.openstreetmap.org/#map=15/35.66000/139.75000"],
-  [
-    "slides",
-    "https://docs.google.com/presentation/d/e/2PACX-1vTsSj-oftLksGEKTkzCoBSIpzooO61ZMGAUzoGBv7u20OzMQK8ctX3gCpWTMm4UowrrWumFrdQsY0Cd/pub",
-  ],
-  ["slideshare", "https://www.slideshare.net/slideshow/business-quotes-for-2011/6435157"],
   ["speakerdeck", "https://speakerdeck.com/fmerian/shortcuts"],
 ]);
 function embed(
@@ -66,7 +98,6 @@ function embed(
   const urlPatterns = [pattern].flat().map((part) => origin + part);
   if (id === "docswell") urlPatterns.push(origin + "/slide/{id}/embed");
   if (id === "nicovideo") urlPatterns.push("https://nico.ms/{id}");
-  if (id === "slides") urlPatterns.push(origin + "/presentation/d/e/{id}/pubembed");
   return {
     id,
     name,
@@ -79,7 +110,7 @@ function embed(
     urlPatterns,
     match(url, opts) {
       const short = id === "nicovideo" && url.origin === "https://nico.ms";
-      const pathname = short ? "/watch" + url.pathname : url.pathname;
+      const pathname = short ? "/watch" + url.pathname : contentPath(id, url.pathname);
       const matcher =
         id === "docswell" && pathname.startsWith("/slide/")
           ? /^\/slide\/([A-Z0-9]{6})\/embed$/
@@ -107,7 +138,7 @@ function embed(
         if (node && /^\d+-\d+$/.test(node)) dest.searchParams.set("node-id", node);
       }
       if (id === "osm") {
-        const box = url.searchParams.get("bbox");
+        const box = pathname === "/" ? mapBounds(url.hash) : url.searchParams.get("bbox");
         if (!box || !/^(-?\d{1,3}(?:\.\d{1,17})?,){3}-?\d{1,3}(?:\.\d{1,17})?$/.test(box))
           return undefined;
         dest.searchParams.set("bbox", box);
@@ -197,9 +228,9 @@ export const extras = [
   embed(
     "osm",
     "OpenStreetMap",
-    "/export/embed.html?bbox={west,south,east,north}",
-    "https://www.openstreetmap.org/export/embed.html?bbox=139.74,35.65,139.76,35.67",
-    /^\/export\/embed\.html$/,
+    ["/#map={zoom}/{lat}/{lon}", "/export/embed.html?bbox={west,south,east,north}"],
+    "https://www.openstreetmap.org/#map=15/35.66000/139.75000",
+    /^\/(?:export\/embed\.html)?$/,
     "https://www.openstreetmap.org/export/embed.html",
     380,
     "https://wiki.openstreetmap.org/wiki/Export",
@@ -227,20 +258,29 @@ export const extras = [
   embed(
     "slideshare",
     "SlideShare",
-    "/slideshow/embed_code/key/{key}",
-    "https://www.slideshare.net/slideshow/embed_code/key/6PCWPGFw9SwsAY",
-    /^\/slideshow\/embed_code\/key\/(\w+)$/,
-    "https://www.slideshare.net/slideshow/embed_code/key/$1",
+    ["/slideshow/{slug}/{id}", "/slideshow/embed_code/{id}", "/slideshow/embed_code/key/{key}"],
+    "https://www.slideshare.net/slideshow/business-quotes-for-2011/6435157",
+    /^\/slideshow\/embed_code\/(key\/\w+|[1-9]\d{0,15})$/,
+    "https://www.slideshare.net/slideshow/embed_code/$1",
     0,
     "https://support.scribd.com/",
   ),
   embed(
     "slides",
     "Google Slides",
-    "/presentation/d/e/{id}/embed",
-    "https://docs.google.com/presentation/d/e/2PACX-1vTsSj-oftLksGEKTkzCoBSIpzooO61ZMGAUzoGBv7u20OzMQK8ctX3gCpWTMm4UowrrWumFrdQsY0Cd/embed",
-    /^\/presentation\/d\/e\/([\w-]+)\/(pubembed|embed)$/,
-    "https://docs.google.com/presentation/d/e/$1/$2",
+    [
+      "/presentation/d/e/{id}/pub",
+      "/presentation/d/{id}/edit",
+      "/presentation/d/{id}/view",
+      "/presentation/d/{id}/preview",
+      "/presentation/d/{id}/present",
+      "/presentation/d/{id}/embed",
+      "/presentation/d/e/{id}/embed",
+      "/presentation/d/e/{id}/pubembed",
+    ],
+    "https://docs.google.com/presentation/d/e/2PACX-1vTsSj-oftLksGEKTkzCoBSIpzooO61ZMGAUzoGBv7u20OzMQK8ctX3gCpWTMm4UowrrWumFrdQsY0Cd/pub",
+    /^\/presentation\/d\/(e\/[\w-]+\/(?:pubembed|embed)|[\w-]+\/embed)$/,
+    "https://docs.google.com/presentation/d/$1",
     0,
     "https://support.google.com/docs/answer/183965",
   ),
