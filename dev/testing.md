@@ -1,0 +1,27 @@
+# 品質と受け入れ
+
+## 自動検査の実装条件
+
+- ブラウザと Node 用の型環境を分ける。strict、noUncheckedIndexedAccess、exactOptionalPropertyTypes、noImplicitReturns、noFallthroughCasesInSwitch、noImplicitOverride、noPropertyAccessFromIndexSignature、verbatimModuleSyntax、isolatedModules、forceConsistentCasingInFileNames を適用する。外部入力は実行時にも検証する。
+- Oxlint は correctness を error、suspicious と perf を warn、denyWarnings と typeAware を有効化し、未使用抑制も error。any、安全でない型操作・断言、非 null 断言、void を含む未処理 Promise、誤った非同期処理、switch の漏れ、循環 import を検出する。named export を原則とし設定ファイルの例外は限定する。
+- 自作の src・scripts とテストを整形・lint・型検査する。自作ロジックの coverage は [ADR 0002](adr/0002-toolchain.md) に従い、生成コード・外部コード・テスト自体・ビルド出力を分ける。生成ソースは原則 lint 外、型検査とビルド対象。意味が変わらない場合だけ整形する。除外には事前合意、理由、隣接テスト、解消条件が必要。
+- 正常例のほか、型情報が必要な違反、警告のみ、不要な抑制が各々失敗することを試す。整形・生成を2回実行し差分ゼロを確認する。
+- pre-commit は mise run check:changed で index を検査する。部分 stage は snapshot で検査できなければ明示的に拒否する。未 stage の変更を書き換えたり取り込んだりしない。文書だけなら書式・リンク・記述整合、局所変更は逆依存まで検査する。root 設定、lock、公開契約、削除、改名、混在、不明な影響は全検査。各分岐と失敗終了を試す。
+- mise run check は文書・生成差分・整形・lint・型・単体・coverage・ビルド・配信スモークを含める。境界変更時に関連 E2E、公開前に全 E2E。別 checkout で setup から再現し、並列起動、競合、再起動、片側だけの停止、再割当も確認する。
+
+## 振る舞い
+
+[仕様書第13章](design/anyframe-spec.md#13-テストと受け入れ条件)を合否の基準にする。日本語で期待動作を命名し、実装詳細や呼出回数だけを固定しない。固定 fixture は架空データを使う。外部通信・時計・障害の再現で fake が必要な理由をテストに残す。
+
+- 単体では URL 長8192、ID 長64、height 1〜4000、ratio 0.25〜4 の上下と境界、言語、重複・欠落・二重エンコード、各 Provider の ID・パス・許可項目を確認する。HTTP、危険なスキーム、偽ホスト、資格情報、非標準ポート、引用符を拒否または安全に処理する。
+- 全イベントの正常・不正例で型と Schema を照合する。SDK は異なる origin・source・id・version、不正な型・高さを無視し、解除後に反応しない。タイムアウト後の上書きと終端イベントの重複を防ぐ。
+- Playwright 管理の専用ブラウザ・隔離 context で親子を別 origin に置く。通常のプロファイル、実アカウント、保存済み Cookie は使用しない。実際の Chrome・Safari・Firefox でも主要形式を確認する。WebKit の結果だけで Safari 確認済みにしない。
+
+| 第13.2節 | 確認する結果                                                                 |
+| -------- | ---------------------------------------------------------------------------- |
+| 1〜4     | 3サービスが表示され、伸縮・幅変更に追従し、YouTube が再生・全画面表示できる  |
+| 5〜9     | 削除・非対応・不正入力・遅延の代替表示が安全で、外部リンクが親を遷移させない |
+| 10〜13   | 複数枠を分離し、CSP の許可と拒否、サブパス、別 origin での通知を確認できる   |
+| 14〜15   | サンプルからコピーまで操作でき、掲載全形式に成功・拒否テストがある           |
+
+実施記録には日付、コミット、OS、ブラウザと版、公開 URL 形式、配置条件、該当番号、期待値、観測結果、合否、未確認理由を残す。外部障害・地域・Cookie 制限と製品の不具合を分ける。現時点で実施済みの製品テストはない。
