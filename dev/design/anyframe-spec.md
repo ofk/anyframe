@@ -76,7 +76,7 @@ GitHub Pages を初期の公開先として想定する。Cloudflare Pages、Net
 
 ### 3.2 GitHub Pages
 
-`dist/` をビルドし、その内容を公開用ブランチのルートに配置する。必要に応じて `.nojekyll` を含める。独自の GitHub Actions ワークフローは必須としない。自動デプロイを利用したい場合は任意で導入できる。
+[GitHub Pages への配信](../adr/0011-pages.md)に従い、main から GitHub Actions で `dist/` をビルドして公開する。
 
 Fork したリポジトリでも同じ手順で公開できること。公開 URL は例示コードや README の設定値として差し替え可能にする。
 

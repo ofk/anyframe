@@ -4,7 +4,9 @@ Many services. One iframe.
 
 A self-hostable static site for embedding public content and reporting its display size to the parent page.
 
-**Unreleased.** Bring your own HTTPS host. There is no official deployment yet. MIT is proposed, pending confirmation.
+[Create an embed](https://ofk.github.io/anyframe/) · [Supported services](https://ofk.github.io/anyframe/services/) · [Automatic resizing](https://ofk.github.io/anyframe/resize/)
+
+**Preview.** MIT is proposed, pending confirmation.
 
 - [Japanese guide](docs/README.md) · [Hosting requirements](docs/deployment.md)
 - [Development guide](dev/README.md) · [v1 specification in Japanese](dev/design/anyframe-spec.md)
@@ -168,4 +170,4 @@ Handle unsupported, error and excess height with a safe link or alternate UI. Ho
 
 ## Self-hosting and compatibility
 
-Fork the repository and publish the contents of `dist/` including dotfiles to a Pages branch or any HTTPS static host with directory indexes. Preserve relative paths. Open `/resize/` to compare SDK and manual resizing for the same sample. Select a provider and drag the width slider to see the dimensions and inspect the last ten messages in each frame. YouTube is the default. Share a selection with a link such as `/resize/?provider=codepen`. Validate from a different origin before deployment. Set VITE_EMBED_URL to a trusted absolute HTTPS v1 directory with a trailing slash at build time to separate preview and embed origins. Keep v1 assets when introducing breaking changes under v2.
+For GitHub Pages, select GitHub Actions as the source and push to `main` or run the GitHub Pages workflow on `main`. On other HTTPS static hosts, publish the contents of `dist/` including dotfiles and enable directory indexes. Preserve relative paths. Open `/resize/` to compare SDK and manual resizing for the same sample. Select a provider and drag the width slider to see the dimensions and inspect the last ten messages in each frame. YouTube is the default. Share a selection with a link such as `/resize/?provider=codepen`. Validate from a different origin before deployment. Set VITE_EMBED_URL to a trusted absolute HTTPS v1 directory with a trailing slash at build time to separate preview and embed origins. Keep v1 assets when introducing breaking changes under v2.
