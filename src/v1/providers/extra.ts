@@ -38,7 +38,7 @@ function refreshNote(frame: HTMLIFrameElement, signal: AbortSignal) {
   );
   signal.addEventListener("abort", () => window.clearTimeout(timer));
 }
-// Web メルカトルで 640 × 380 px 相当の範囲を公式 iframe 用に求める。
+// Web メルカトルで枠の実寸を公式 iframe の表示範囲に変換する。
 function mapBounds(hash: string) {
   const match = /^#map=(\d{1,2})\/(-?\d{1,2}(?:\.\d+)?)\/(-?\d{1,3}(?:\.\d+)?)(?:&|$)/.exec(hash);
   if (!match) return undefined;
@@ -47,19 +47,21 @@ function mapBounds(hash: string) {
   const lon = Number(match[3]);
   if (zoom > 22 || Math.abs(lat) > 85.05112878 || Math.abs(lon) > 180) return undefined;
   const radians = Math.PI / 180;
-  const scale = 360 / (256 * 2 ** zoom);
+  // 座標の丸めで範囲が枠を超えると公式地図のズームが一段下がる。
+  const scale = (360 / (256 * 2 ** zoom)) * (1 - 1e-7);
   const y = Math.asinh(Math.tan(lat * radians));
   const latitude = (pixels: number) =>
     Math.atan(Math.sinh(Math.max(-Math.PI, Math.min(Math.PI, y + pixels * scale * radians)))) /
     radians;
-  return [
-    Math.max(-180, lon - 320 * scale),
-    latitude(-190),
-    Math.min(180, lon + 320 * scale),
-    latitude(190),
-  ]
-    .map((value) => Number(value.toFixed(8)))
-    .join(",");
+  return (width: number, height: number) =>
+    [
+      Math.max(-180, lon - (width / 2) * scale),
+      latitude(-height / 2),
+      Math.min(180, lon + (width / 2) * scale),
+      latitude(height / 2),
+    ]
+      .map((value) => value.toFixed(12).replace(/\.?0+$/, ""))
+      .join(",");
 }
 function contentPath(id: string, path: string) {
   if (id === "slides")
@@ -137,8 +139,10 @@ function embed(
         const node = url.searchParams.get("node-id");
         if (node && /^\d+-\d+$/.test(node)) dest.searchParams.set("node-id", node);
       }
-      if (id === "osm") {
-        const box = pathname === "/" ? mapBounds(url.hash) : url.searchParams.get("bbox");
+      const bounds = id === "osm" && pathname === "/" ? mapBounds(url.hash) : undefined;
+      if (id === "osm" && !bounds) {
+        if (pathname === "/") return undefined;
+        const box = url.searchParams.get("bbox");
         if (!box || !/^(-?\d{1,3}(?:\.\d{1,17})?,){3}-?\d{1,3}(?:\.\d{1,17})?$/.test(box))
           return undefined;
         dest.searchParams.set("bbox", box);
@@ -169,13 +173,25 @@ function embed(
           if (id === "bluesky" && actor && !did.test(actor)) {
             const resolved = await resolveHandle(actor, signal);
             frame.src = dest.href.replace("/embed/" + actor + "/", "/embed/" + resolved + "/");
-          } else frame.src = dest.href;
+          } else if (!bounds) frame.src = dest.href;
           if (dynamic) listen(frame, dest.origin, signal);
           frame.referrerPolicy = "strict-origin-when-cross-origin";
           frame.allow = "fullscreen; encrypted-media; picture-in-picture";
           if (size.sizing !== "ratio") frame.height = String(size.recommendedHeight ?? height);
           else frame.style.aspectRatio = String(size.ratio);
           root.append(frame);
+          if (bounds) {
+            // 初回だけ実測する。以後は公式地図に任せ、移動や拡大の結果を保つ。
+            const observer = new ResizeObserver(() => {
+              const { clientWidth, clientHeight } = frame;
+              if (!clientWidth || !clientHeight) return;
+              observer.disconnect();
+              dest.searchParams.set("bbox", bounds(clientWidth, clientHeight));
+              frame.src = dest.href;
+            });
+            observer.observe(frame);
+            signal.addEventListener("abort", () => observer.disconnect());
+          }
           if (id === "note") refreshNote(frame, signal);
         },
       };

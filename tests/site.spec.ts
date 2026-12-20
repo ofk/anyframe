@@ -262,3 +262,28 @@ for (const [url, width] of [
     await checkWidth(320);
   });
 }
+test("OpenStreetMap は実際の幅と指定した高さで初期表示範囲を決める", async ({ page }) => {
+  const url = encodeURIComponent("https://www.openstreetmap.org/#map=15/0/0");
+  async function check(width: number, height: number) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto("./v1/?width=" + width + "#url=" + url + "&height=" + height);
+    const frame = page.locator("iframe");
+    await expect(frame).toHaveAttribute("src", /bbox=/);
+    const box = await frame.evaluate((el) =>
+      new URL(el.getAttribute("src") ?? "").searchParams.get("bbox")?.split(",").map(Number),
+    );
+    const scale = 360 / (256 * 2 ** 15);
+    expect(box?.[2]).toBeCloseTo((width / 2) * scale, 7);
+    expect(box?.[3]).toBeCloseTo((height / 2) * scale, 7);
+  }
+  await check(320, 190);
+  const frame = page.locator("iframe");
+  await frame
+    .contentFrame()
+    .locator("p")
+    .evaluate((el) => (el.textContent = "操作後"));
+  await page.setViewportSize({ width: 740, height: 700 });
+  await expect(frame).toHaveCSS("width", "740px");
+  await expect(frame.contentFrame().locator("p")).toHaveText("操作後");
+  await check(960, 460);
+});

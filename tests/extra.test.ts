@@ -1,8 +1,24 @@
 // @vitest-environment jsdom
 import { select } from "../src/v1/providers";
-import { it, expect, vi } from "vitest";
+import { beforeEach, it, expect, vi } from "vitest";
 import { extras } from "../src/v1/providers/extra";
 import { parse } from "../src/v1/params";
+// jsdom ではレイアウトがないため、観測する枠の寸法を与える。
+beforeEach(() => {
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(private readonly notify: () => void) {}
+      observe(frame: HTMLIFrameElement) {
+        Object.defineProperty(frame, "clientWidth", { value: 640 });
+        Object.defineProperty(frame, "clientHeight", { value: 380 });
+        this.notify();
+      }
+      disconnect() {}
+    },
+  );
+  return () => vi.unstubAllGlobals();
+});
 it.each(extras)("$name の公式埋め込み形式を限定する", async (item) => {
   const url = new URL(item.example);
   const opts = parse("", false);
@@ -33,6 +49,29 @@ function render(url: string) {
   const done = plan.render(host, new AbortController().signal);
   return done.then(() => host);
 }
+it("非表示の地図は読み込まず中止時に監視を解除する", async () => {
+  const disconnect = vi.fn<() => void>();
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(private readonly notify: () => void) {}
+      observe() {
+        this.notify();
+      }
+      disconnect = disconnect;
+    },
+  );
+  const control = new AbortController();
+  const host = document.createElement("div");
+  const plan = select(
+    parse("url=" + encodeURIComponent("https://www.openstreetmap.org/#map=15/0/0"), false),
+  );
+  await plan?.render(host, control.signal);
+  expect(host.querySelector("iframe")?.hasAttribute("src")).toBe(false);
+  expect(disconnect).not.toHaveBeenCalled();
+  control.abort();
+  expect(disconnect).toHaveBeenCalledOnce();
+});
 it("OpenStreetMap は中心座標を保持し、ズームが上がると表示範囲を半分にする", async () => {
   async function bounds(zoom: number) {
     const host = await render("https://www.openstreetmap.org/#map=" + zoom + "/-35.66/139.75");
@@ -44,6 +83,7 @@ it("OpenStreetMap は中心座標を保持し、ズームが上がると表示�
   }
   const box = await bounds(15);
   expect.assert(box);
+  expect(Number(box[2]) - Number(box[0])).toBeLessThanOrEqual((640 * 360) / (256 * 2 ** 15));
   expect(box[0]).toBeCloseTo(139.73627, 5);
   expect(box[1]).toBeCloseTo(-35.66663, 4);
   expect(box[2]).toBeCloseTo(139.76373, 5);
@@ -69,7 +109,7 @@ it.each([
   ],
   [
     "https://www.openstreetmap.org/#map=0/0/0",
-    "https://www.openstreetmap.org/export/embed.html?bbox=-180%2C-85.05112878%2C180%2C85.05112878",
+    "https://www.openstreetmap.org/export/embed.html?bbox=-180%2C-85.051128779807%2C180%2C85.051128779807",
   ],
   [
     "https://docs.google.com/presentation/d/e/2PACX-123/pubembed?start=false",
@@ -124,6 +164,8 @@ it.each([
   expect(host.querySelector("iframe")?.src).toBe(expected);
 });
 it.each([
+  "https://www.openstreetmap.org/export/embed.html",
+  "https://www.openstreetmap.org/export/embed.html?bbox=bad",
   "https://www.openstreetmap.org/#map=15/91/0",
   "https://www.openstreetmap.org/#map=15/0/-181",
   "https://www.openstreetmap.org/#map=99/0/0",
