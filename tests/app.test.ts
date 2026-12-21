@@ -16,16 +16,16 @@ it("入力を確定したときにだけプレビューし、コピー失敗時�
   document.querySelector("#kind")?.dispatchEvent(new Event("change"));
   expect(document.querySelectorAll("#samples button")).toHaveLength(6);
   expect(document.querySelector(".samples a")?.getAttribute("href")).toBe("./services/");
-  expect(document.querySelector("h1")?.textContent).toBe("埋め込みコードを作成");
+  expect(document.querySelector("h1")?.textContent).toBe("Create an embed");
   input.value = "invalid";
   form.dispatchEvent(new Event("submit"));
-  expect(document.querySelector("#status")?.textContent).toContain("非対応");
+  expect(document.querySelector("#status")?.textContent).toContain("Unsupported URL");
   input.value = "https://example.org/";
   form.dispatchEvent(new Event("submit"));
   expect(document.querySelector("iframe")).toBeNull();
   input.value = "https://www.slideshare.net/slideshow/abc/no-id";
   form.dispatchEvent(new Event("submit"));
-  expect(document.querySelector("#status")?.textContent).toContain("埋め込みコード");
+  expect(document.querySelector("#status")?.textContent).toContain("embed code");
   expect(copy.disabled).toBe(true);
   expect(document.querySelector("#status")?.textContent).toContain("src");
   expect(document.querySelector("#samples")?.textContent).not.toContain("Google Maps");
@@ -51,9 +51,9 @@ it("入力を確定したときにだけプレビューし、コピー失敗時�
   send({ type: "rendered", provider: "youtube" });
   for (let i = 1; i <= 55; i++) send({ type: "resize", width: 100, height: i });
   send({ type: "error", code: "timeout" });
-  expect(document.querySelector("#status")?.textContent).toContain("時間");
+  expect(document.querySelector("#status")?.textContent).toContain("timed out");
   send({ type: "resize", width: 100, height: 100 });
-  expect(document.querySelector("#status")?.textContent).toContain("時間");
+  expect(document.querySelector("#status")?.textContent).toContain("timed out");
   expect(document.querySelector("#log")?.childElementCount).toBe(50);
   const writeText = vi
     .fn<(s: string) => Promise<void>>()

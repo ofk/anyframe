@@ -38,7 +38,7 @@ it.each([
 ])("許可していない URL を拒否する %s", (url) => expect(plan(url)).toBeUndefined());
 it.each(["https://docs.google.com/document/d/123/edit", "https://example.bandcamp.com/album/test"])(
   "必要な URL を案内する %s",
-  (url) => expect(unsupportedHint(new URL(url))).toContain("埋め込"),
+  (url) => expect(unsupportedHint(new URL(url))).toContain("embed"),
 );
 it.each(frames)(
   "$name の公開例と表示サイズ、別ホストと異なるパスの拒否を確認する",

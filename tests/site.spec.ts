@@ -73,7 +73,7 @@ test("別 origin の親から SDK で高さを伸縮する", async ({ page }) =>
 });
 test("高さの自動調整は複数の通知を分離する", async ({ page }) => {
   await page.goto("./");
-  await page.getByRole("link", { name: /高さの自動調整/ }).click();
+  await page.getByRole("link", { name: /Auto-resize/ }).click();
   await expect(page.getByRole("combobox")).toHaveValue("youtube");
   await page.setViewportSize({ width: 375, height: 800 });
   await expect(page.getByRole("slider")).toHaveAttribute("max", "319");
@@ -85,7 +85,7 @@ test("高さの自動調整は複数の通知を分離する", async ({ page }) 
   );
   await page.getByRole("combobox").selectOption("gist");
   await expect(page).toHaveURL(/provider=gist/);
-  await page.getByText("無効な URL の例").click();
+  await page.getByText("Invalid URL example").click();
   await expect(page.locator("iframe")).toHaveCount(3);
   await expect(page.frameLocator("iframe").nth(2).locator("main")).toContainText("URL");
   await expect(
@@ -97,7 +97,8 @@ test("高さの自動調整は複数の通知を分離する", async ({ page }) 
 });
 test("無効な入力と外部リンクを分離する", async ({ page }) => {
   await page.goto("./v1/#url=javascript%3Aalert(1)");
-  await expect(page.locator("main")).toHaveText("URL を確認してください。");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator("main")).toHaveText("Check the URL and try again.");
   await page.goto("./v1/?test=1#url=https%3A%2F%2Fyoutube.com.example.org%2F");
   await expect(page.locator("iframe")).toHaveCount(0);
   await expect(page.locator("a")).toHaveAttribute("target", "_blank");
@@ -160,7 +161,7 @@ test("模擬フォームの回答を外部通信なしで送信できる", async
     });
   });
   await page.goto("./");
-  await page.getByRole("link", { name: "すべてのサンプル" }).click();
+  await page.getByRole("link", { name: "All examples" }).click();
   await page.locator("#googleforms .examples a").click();
   await page.setViewportSize({ width: 375, height: 780 });
   await expect(page.locator("#preview iframe")).toHaveCSS("height", "1560px");
@@ -173,7 +174,7 @@ test("模擬フォームの回答を外部通信なしで送信できる", async
 test("狭い画面の stand.fm は操作部分の高さを確保し、手動指定を優先する", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 780 });
   await page.goto("./");
-  await page.getByRole("link", { name: "すべてのサンプル" }).click();
+  await page.getByRole("link", { name: "All examples" }).click();
   await page.locator("#standfm .examples a").click();
   const frame = page.locator("#preview iframe");
   await frame.scrollIntoViewIfNeeded();
@@ -184,7 +185,7 @@ test("狭い画面の stand.fm は操作部分の高さを確保し、手動指�
 });
 test("トップから対応形式を検索し、JSON と高さの自動調整を開ける", async ({ page }) => {
   await page.goto("./");
-  await page.getByRole("link", { name: "対応サービス" }).click();
+  await page.getByRole("link", { name: "Services" }).click();
   await expect(page).toHaveURL(/\/anyframe\/services\/$/);
   await expect(page.getByRole("link", { name: /JSON/ })).toHaveAttribute(
     "href",
@@ -201,7 +202,7 @@ test("トップから対応形式を検索し、JSON と高さの自動調整を
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
   await page
     .locator("#maps")
-    .getByRole("link", { name: /高さの自動調整を試す/ })
+    .getByRole("link", { name: /Test resizing/ })
     .click();
   await expect(page).toHaveURL(/\/anyframe\/resize\/\?provider=maps$/);
   await expect(page.getByRole("combobox")).toHaveValue("maps");
@@ -309,7 +310,7 @@ test("広い画面ではプレビューとコードを並べ、狭い画面で�
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("./");
   const preview = page.locator("#preview");
-  const code = page.getByLabel("生成コード");
+  const code = page.getByLabel("Generated code");
   await expect(page.locator("#copy")).toBeInViewport();
   const wide = await preview.boundingBox();
   expect((await code.boundingBox())?.x).toBeGreaterThanOrEqual((wide?.x ?? 0) + (wide?.width ?? 0));
@@ -340,14 +341,15 @@ test("選んだサービスに適用できる設定だけを表示し、切り�
 });
 
 const pages = [
-  ["", "コード生成", "埋め込みコードを作成"],
-  ["services/", "対応サービス", "対応サービスと URL 形式"],
-  ["resize/", "高さの自動調整", "高さの自動調整を試す"],
+  ["", "Generator", "Create an embed"],
+  ["services/", "Services", "Supported services"],
+  ["resize/", "Auto-resize", "Test automatic resizing"],
 ] as const;
 for (const [path, label, heading] of pages) {
   test(label + "のナビ、現在地、見出しが配信パスと一致する", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 700 });
     await page.goto("./" + path);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
     const nav = page.getByRole("navigation");
     await expect(nav.locator('[aria-current="page"]')).toHaveText(label);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);

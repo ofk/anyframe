@@ -25,11 +25,11 @@ function output() {
   result.textContent = "";
 }
 const errors = {
-  timeout: "読み込みに時間がかかっています。もう一度お試しください。",
-  not_found: "コンテンツが見つかりません。公開設定と URL を確認してください。",
-  load_failed: "読み込めませんでした。元のページを確認してください。",
-  config_required: "埋め込みに必要な設定がありません。",
-  rate_limited: "アクセスが集中しています。時間をおいてお試しください。",
+  timeout: "The preview timed out. Try again.",
+  not_found: "Content not found. Check the URL and sharing settings.",
+  load_failed: "Could not load the preview. Check the original page.",
+  config_required: "This embed needs additional configuration.",
+  rate_limited: "Too many requests. Try again later.",
 };
 function update() {
   const page = new URL(location.href);
@@ -62,7 +62,7 @@ function update() {
     result.textContent = "";
     status.textContent =
       unsupportedHint(options.url) ||
-      "非対応の URL です。対応サービスで URL の形式を確認してください。";
+      "Unsupported URL. Check the URL patterns on the Services page.";
     code.value = "";
     src = "";
     return;
@@ -71,7 +71,7 @@ function update() {
   url.hash = p.toString();
   src = url.href;
   output();
-  status.textContent = provider.name + " · 読み込み中";
+  status.textContent = provider.name + " · Loading…";
   stop = mount(
     host,
     src + "&id=preview",
@@ -108,8 +108,8 @@ kind.onchange = () => {
 copy.onclick = () => {
   code.select();
   navigator.clipboard?.writeText(code.value).then(
-    () => (result.textContent = "コピーしました"),
-    () => (result.textContent = "選択したコードを手動でコピーしてください"),
+    () => (result.textContent = "Copied"),
+    () => (result.textContent = "Copy the selected code manually."),
   );
 };
 function preview(url: string) {

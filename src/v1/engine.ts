@@ -36,9 +36,9 @@ export async function run(
       link.href = url.href;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      link.textContent = "元のページを開く ↗";
-      root.replaceChildren(plan ? "" : unsupportedHint(url), link);
-    } else root.textContent = "URL を確認してください。";
+      link.textContent = "Open original page ↗";
+      root.replaceChildren(plan ? "" : unsupportedHint(url), " ", link);
+    } else root.textContent = "Check the URL and try again.";
   }
   new ResizeObserver(measure).observe(root, { box: "border-box" });
   if (plan) {

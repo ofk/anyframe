@@ -16,7 +16,7 @@ A self-hostable static site for embedding public content and reporting its displ
 
 1. Open the public preview or your own deployment. Paste a public HTTPS URL and select Preview, or choose a sample. Keep credentials and private links out of the input.
 2. Check the dimensions and adjust the settings available for that URL.
-3. Copy the embed URL for an existing iframe, the fixed-height HTML for a 360 px frame or the automatic HTML to resize the frame with JavaScript.
+3. Choose **Embed URL** for an existing iframe, **HTML (fixed height)** for a 360 px frame or **HTML (auto-resize)** to adjust the height with JavaScript. Select **Copy**.
 
 A resize describes the embed box. Playback and access depend on the provider. Third parties may use storage or make network requests.
 

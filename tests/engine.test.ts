@@ -47,26 +47,24 @@ it("有効な初回、縮小、幅変更だけを通知する", async () => {
 it("非対応は安全なリンクかテキストにする", () => {
   expect(start().root.querySelector("a")?.rel).toContain("noopener");
   expect(start(undefined, "bad").root.querySelector("a")).toBeNull();
-  expect(start(undefined, "https://speakerdeck.com/u/t").root.textContent).toContain(
-    "埋め込みコード",
-  );
+  expect(start(undefined, "https://speakerdeck.com/u/t").root.textContent).toContain("embed code");
   expect(
     start(undefined, "https://docs.google.com/presentation/d/key/edit").root.textContent,
-  ).toContain("ウェブに公開");
+  ).toContain("Publish to the web");
   expect(start(undefined, "https://speakerdeck.com.evil/u/t").root.textContent).not.toContain(
-    "埋め込みコード",
+    "embed code",
   );
   expect(start(undefined, "https://www.google.com/maps/place/Tokyo").root.textContent).toContain(
-    "地図",
+    "map",
   );
   expect(start(undefined, "https://www.openstreetmap.org/").root.textContent).toContain("HTML");
-  expect(start(undefined, "https://maps.app.goo.gl/abc").root.textContent).toContain("地図");
-  expect(start(undefined, "https://www.google.com/search").root.textContent).not.toContain("地図");
-  expect(start(undefined, "https://forms.gle/abc").root.textContent).toContain("回答用");
+  expect(start(undefined, "https://maps.app.goo.gl/abc").root.textContent).toContain("map");
+  expect(start(undefined, "https://www.google.com/search").root.textContent).not.toContain("map");
+  expect(start(undefined, "https://forms.gle/abc").root.textContent).toContain("respondent");
   expect(start(undefined, "https://docs.google.com/forms/d/key/edit").root.textContent).toContain(
-    "回答用",
+    "respondent",
   );
-  expect(start(undefined, "https://vt.tiktok.com/abc").root.textContent).toContain("動画");
+  expect(start(undefined, "https://vt.tiktok.com/abc").root.textContent).toContain("video");
   expect(start().events[0]?.type).toBe("unsupported");
 });
 it.each([

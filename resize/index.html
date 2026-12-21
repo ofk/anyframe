@@ -1,65 +1,70 @@
 <!doctype html>
-<html lang="ja">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>高さの自動調整を試す — anyframe</title>
+    <title>Test automatic resizing — anyframe</title>
     <link rel="stylesheet" href="../src/demo.css" />
     <script type="module" src="../src/demo.ts"></script>
   </head>
   <body>
     <header>
       <a class="brand" href="../"><i aria-hidden="true"></i>anyframe</a>
-      <nav aria-label="メイン">
-        <a href="../">コード生成</a><a href="../services/">対応サービス</a
-        ><a href="../resize/" aria-current="page">高さの自動調整</a>
+      <nav aria-label="Main">
+        <a href="../">Generator</a><a href="../services/">Services</a
+        ><a href="../resize/" aria-current="page">Auto-resize</a>
       </nav>
     </header>
     <main>
-      <h1>高さの自動調整を試す</h1>
+      <h1>Test automatic resizing</h1>
       <p>
-        スライダーで埋め込みの幅を変えると、高さがどう変わるかを確認できます。どちらの枠も同じサンプルを表示し、高さを自動で調整します。
+        Drag the slider to change the width. Both frames adjust their height automatically using the
+        same example.
       </p>
       <div class="controls">
-        <label>サービス<select id="provider"></select></label>
+        <label>Service<select id="provider"></select></label>
         <label
-          >表示幅 <output id="limit" for="width"></output>
+          >Width <output id="limit" for="width"></output>
           <input id="width" type="range" min="240" max="566" value="566" step="1"
         /></label>
       </div>
       <div class="comparison">
         <section id="sdk">
-          <h2>SDK を使う</h2>
-          <p><code>attachResize</code> に通知の検証と高さの変更を任せます。</p>
+          <h2>With the SDK</h2>
+          <p><code>attachResize</code> validates messages and adjusts the height.</p>
         </section>
         <section id="manual">
-          <h2>SDK を使わない</h2>
-          <p>親ページが <code>postMessage</code> の送信元と内容を検証し、高さを変更します。</p>
+          <h2>Without the SDK</h2>
+          <p>
+            The parent page checks the sender and content of each <code>postMessage</code> event
+            before resizing.
+          </p>
         </section>
       </div>
       <template id="receiver">
-        <output>サイズ通知を待っています</output>
+        <output>Waiting for dimensions…</output>
         <div class="stage"><div class="host"></div></div>
         <details>
-          <summary>受信した通知（最新10件）</summary>
+          <summary>Last 10 messages</summary>
           <pre></pre>
         </details>
       </template>
       <p class="note">
-        各枠に幅 × 高さを表示します。動画は縦横比を保ち、固定高のコンテンツは幅だけが変わります。
+        Each frame shows width × height in pixels. Videos keep their aspect ratio. Fixed-height
+        embeds only change width.
       </p>
       <details>
-        <summary>無効な URL の例</summary>
+        <summary>Invalid URL example</summary>
         <section id="invalid">
-          <h2>非対応の URL を指定した場合</h2>
+          <h2>Unsupported URL</h2>
           <p>
-            対応していない URL を渡すと、<code>unsupported</code>
-            の通知と代替メッセージが表示されます。
+            An unsupported URL triggers an <code>unsupported</code> event and displays a fallback
+            message.
           </p>
         </section>
       </details>
       <footer>
-        サンプルは外部サービスに接続します。フォームの送信ボタンを押すと実際に回答が送信されます。
+        Examples connect to external services. Submitting a form sends a real response.
       </footer>
     </main>
   </body>

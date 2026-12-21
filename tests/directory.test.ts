@@ -24,8 +24,8 @@ it("対応サービスと URL 形式を公開一覧と同期し、サービス�
   expect(links.every((link) => !link.target)).toBe(true);
   expect(new Set(links.map((link) => link.href)).size).toBe(links.length);
   expect(document.querySelector("article details")).toBeNull();
-  expect(document.querySelector("#spotify .examples")?.textContent).toContain("曲を試す");
-  expect(document.querySelector("#spotify .examples")?.textContent).toContain("プレイリストを試す");
+  expect(document.querySelector("#spotify .examples")?.textContent).toContain("Try a track");
+  expect(document.querySelector("#spotify .examples")?.textContent).toContain("Try a playlist");
   expect(document.querySelector("#slides .examples a")?.getAttribute("title")).toMatch(/\/pub$/);
   expect(document.querySelector("#slideshare .examples a")?.getAttribute("title")).toContain(
     "/business-quotes-for-2011/6435157",
@@ -38,7 +38,7 @@ it("対応サービスと URL 形式を公開一覧と同期し、サービス�
     expect.assert(row);
     expect(row.closest("section")?.id).toBe("embed");
     expect(original.textContent).toContain(original.href);
-    expect(original.textContent).toContain("入力不可");
+    expect(original.textContent).toContain("for reference only");
     expect(original.rel).toContain("noopener");
     expect(
       select(parse(new URLSearchParams({ url: original.href }).toString(), false)),
@@ -52,13 +52,15 @@ it("対応サービスと URL 形式を公開一覧と同期し、サービス�
     return Array.from(document.querySelectorAll("article:not([hidden])"), (el) => el.id);
   };
   expect(filter("  YoUTube ")).toEqual(["youtube"]);
+  expect(filter("ニコニコ動画")).toEqual(["nicovideo"]);
+  expect(filter("少年ジャンプ＋")).toEqual(["jump"]);
   expect(filter("youtu.be")).toEqual(["youtube"]);
   expect(filter("youtu.be/")).toEqual(["youtube"]);
   expect(filter("twitter.com/")).toEqual(["x"]);
   expect(filter("embed_code")).toEqual(["slideshare"]);
   expect(document.querySelector("section#embed")?.hasAttribute("hidden")).toBe(true);
   expect(filter("no-such-provider")).toEqual([]);
-  expect(document.querySelector("output")?.textContent).toContain("見つかりません");
+  expect(document.querySelector("output")?.textContent).toContain("No results");
   expect(filter("")).toHaveLength(providers.length);
 });
 

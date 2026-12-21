@@ -16,7 +16,7 @@ const rows = catalog.map((item) => {
   required(row.querySelector("h3")).textContent = item.name;
   const demo = required(row.querySelector<HTMLAnchorElement>(".demo"));
   demo.href = "../resize/?provider=" + item.id;
-  demo.setAttribute("aria-label", item.name + " の高さの自動調整を試す");
+  demo.setAttribute("aria-label", "Test resizing for " + item.name);
   const examples = required(row.querySelector(".examples"));
   for (const pattern of item.urlPatterns) {
     const url = document.createElement("code");
@@ -27,8 +27,8 @@ const rows = catalog.map((item) => {
     const link = document.createElement("a");
     link.href = "../?sample=" + sample.id;
     link.title = sample.url;
-    link.textContent = sample.label + "を試す";
-    link.setAttribute("aria-label", item.name + " の" + link.textContent);
+    link.textContent = "Try " + sample.label;
+    link.setAttribute("aria-label", link.textContent + " from " + item.name);
     examples.append(link);
   }
   if (item.originalUrl) {
@@ -39,7 +39,7 @@ const rows = catalog.map((item) => {
     source.rel = "noopener noreferrer";
     const address = document.createElement("code");
     address.textContent = item.originalUrl;
-    source.append("サンプルの元ページ（入力不可） ↗", address);
+    source.append("Original page (for reference only) ↗", address);
     examples.after(source);
   }
   (item.embedOnly ? embed : standard).append(row);
@@ -56,8 +56,8 @@ function filter() {
   for (const group of [standard, embed])
     group.toggleAttribute("hidden", !group.querySelector("article:not([hidden])"));
   result.textContent = count
-    ? count + " / " + rows.length + " サービス"
-    : "該当するサービスが見つかりません。検索語を変えてください。";
+    ? count + " / " + rows.length + " services"
+    : "No results. Try a different search.";
 }
 search.oninput = filter;
 filter();

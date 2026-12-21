@@ -20,7 +20,7 @@ function receiver(id: string, sdk: boolean) {
     const events: string[] = [];
     stop?.();
     log.replaceChildren();
-    output.textContent = "サイズ通知を待っています";
+    output.textContent = "Waiting for dimensions…";
     const src = new URL(import.meta.env.VITE_EMBED_URL || "../v1/", location.href);
     src.hash = new URLSearchParams({ id: "demo-" + id, url }).toString();
     stop = mount(
