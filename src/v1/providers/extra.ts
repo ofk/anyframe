@@ -20,24 +20,45 @@ async function resolveHandle(handle: string, signal: AbortSignal) {
     throw new Failure("load_failed");
   return value.did;
 }
-// note は読み込み時にしか高さを通知しない。高さだけの変更では再読込しない。
+// note は読み込み時だけ高さを通知する。表示中のカードを再読み込みせず、計測用の枠だけを作り直す。
 function refreshNote(frame: HTMLIFrameElement, signal: AbortSignal) {
   let width = frame.clientWidth;
   let timer: number | undefined;
-  const src = frame.src;
+  let measuring: AbortController | undefined;
+  function cancel() {
+    window.clearTimeout(timer);
+    measuring?.abort();
+  }
+  function measure() {
+    const probe = document.createElement("iframe");
+    probe.title = frame.title;
+    probe.setAttribute("aria-hidden", "true");
+    probe.style.cssText = "position:fixed;visibility:hidden;pointer-events:none;top:0;left:0";
+    probe.style.width = width + "px";
+    probe.height = frame.height;
+    probe.referrerPolicy = frame.referrerPolicy;
+    probe.src = frame.src;
+    const control = new AbortController();
+    measuring = control;
+    control.signal.addEventListener("abort", () => probe.remove());
+    listen(probe, "https://note.com", control.signal, () => {
+      if (frame.clientWidth === width) frame.height = probe.height;
+      cancel();
+    });
+    timer = window.setTimeout(cancel, 10000);
+    frame.after(probe);
+  }
   window.addEventListener(
     "resize",
     () => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        if (width === frame.clientWidth) return;
-        width = frame.clientWidth;
-        frame.src = src;
-      }, 200);
+      if (width === frame.clientWidth) return;
+      cancel();
+      width = frame.clientWidth;
+      if (width > 0) timer = window.setTimeout(measure, 200);
     },
     { signal },
   );
-  signal.addEventListener("abort", () => window.clearTimeout(timer));
+  signal.addEventListener("abort", cancel);
 }
 // Web メルカトルで枠の実寸を公式 iframe の表示範囲に変換する。
 function mapBounds(hash: string) {
@@ -104,6 +125,7 @@ function embed(
     hosts: id === "nicovideo" ? ["www.nicovideo.jp", "nico.ms"] : [new URL(sample).hostname],
     ...(originalUrl ? { embedOnly: true, originalUrl } : {}),
     example: sample,
+    ...(dynamic ? { initialHeight: height } : {}),
     parameters: dynamic ? [] : [height ? "height" : "ratio", ...options],
     documentation,
     sizing,
@@ -401,7 +423,7 @@ export const extras = [
     "https://note.com/ruindig/n/n523d7ec4d403",
     /^\/[\w-]+\/n\/(n[a-f0-9]{12})\/?$/,
     "https://note.com/embed/notes/$1",
-    211,
+    200,
     "https://www.help-note.com/hc/ja/articles/4402395202841",
   ),
   embed(

@@ -4,6 +4,7 @@ const primaryLabels = new Map([
   ["applepodcasts", "a show"],
   ["instagram", "a post"],
   ["maps", "a map"],
+  ["note", "an article"],
   ["spotify", "a track"],
   ["youtube", "a video"],
 ]);
@@ -49,6 +50,18 @@ export const samples = [
     provider: "maps",
     label: "a place",
     url: "https://www.google.com/maps?cid=5195627782660688349",
+  },
+  {
+    id: "note-long-title",
+    provider: "note",
+    label: "a long title",
+    url: "https://note.com/info/n/n21addb6bfbce",
+  },
+  {
+    id: "note-short-title",
+    provider: "note",
+    label: "a short title",
+    url: "https://note.com/8maki/n/n387ea6eb973c",
   },
   {
     id: "spotify-album",

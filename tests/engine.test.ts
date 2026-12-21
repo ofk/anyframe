@@ -8,9 +8,7 @@ function start(plan?: Plan, url = "https://example.org") {
   const events: EmbedMessage[] = [];
   const root = document.createElement("main");
   // jsdom はレイアウトを計算しないので観測値を制御する
-  let update: () => void = () => {
-    throw Error("missing");
-  };
+  let update: () => void = vi.fn<() => void>();
   vi.stubGlobal(
     "ResizeObserver",
     class {
@@ -23,7 +21,7 @@ function start(plan?: Plan, url = "https://example.org") {
   const box = new DOMRect(0, 0, 0, 0);
   root.getBoundingClientRect = () => box;
   const done = run(root, parse("url=" + url, false), plan, (m) => events.push(m));
-  return { root, events, done, box, update };
+  return { root, events, done, box, update: () => update() };
 }
 const base = { provider: "test", sizing: "content" } as const;
 it("有効な初回、縮小、幅変更だけを通知する", async () => {
@@ -34,6 +32,9 @@ it("有効な初回、縮小、幅変更だけを通知する", async () => {
     },
   });
   box.width = 100;
+  box.height = 150;
+  update();
+  expect(events.map((m) => m.type)).toEqual(["ready"]);
   box.height = 12.2;
   await done;
   update();

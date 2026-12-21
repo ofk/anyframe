@@ -215,6 +215,7 @@ it.each([
   const frame = host.querySelector("iframe");
   expect.assert(frame);
   const source = frame.contentWindow;
+  frame.height = "200";
   const initialHeight = frame.height;
   for (const bad of [
     null,
@@ -355,29 +356,118 @@ it("公開フォームは共有リンクでも高さを上書きできる", () =
   ).toMatchObject({ recommendedHeight: 650 });
 });
 
-it("note は幅の変化が落ち着いた後だけ読み直して高さを再取得する", async () => {
+it("note は表示を保ち、最後の幅の有効な通知だけで高さを更新する", async () => {
   const host = document.createElement("div");
+  document.body.append(host);
   const control = new AbortController();
   const plan = select(parse("url=https://note.com/a/n/n523d7ec4d403", false));
   await plan?.render(host, control.signal);
   const frame = host.querySelector("iframe");
   expect.assert(frame);
   const reload = vi.spyOn(frame, "src", "set");
+  let width = 0;
+  Object.defineProperty(frame, "clientWidth", { get: () => width });
+  const resize = (value: number) => {
+    width = value;
+    window.dispatchEvent(new Event("resize"));
+  };
+  const measured = () => host.querySelector<HTMLIFrameElement>("iframe[aria-hidden]");
+  const send = (source: MessageEventSource | null, origin = "https://note.com", total = 234) =>
+    window.dispatchEvent(
+      new MessageEvent("message", { source, origin, data: "height::" + frame.src + "::" + total }),
+    );
   vi.useFakeTimers();
   try {
-    window.dispatchEvent(new Event("resize"));
-    vi.runAllTimers();
+    expect(frame.height).toBe("200");
+    resize(0);
+    vi.advanceTimersByTime(201);
+    expect(measured()).toBeNull();
+    resize(320);
+    resize(330);
+    vi.advanceTimersByTime(199);
+    expect(measured()).toBeNull();
+    vi.advanceTimersByTime(1);
+    const old = measured();
+    expect.assert(old);
+    const stale = old.contentWindow;
+    resize(360);
+    vi.advanceTimersByTime(200);
+    expect(old.isConnected).toBe(false);
+    const probe = measured();
+    expect.assert(probe);
+    send(stale);
+    send(probe.contentWindow, "https://example.org");
+    expect(frame.height).toBe("200");
+    send(probe.contentWindow);
+    expect(frame.height).toBe("224");
+    expect(measured()).toBeNull();
+    resize(0);
+    vi.advanceTimersByTime(250);
+    expect(measured()).toBeNull();
+    resize(355);
+    vi.advanceTimersByTime(200);
+    const outdated = measured();
+    expect.assert(outdated);
+    width = 358;
+    send(outdated.contentWindow, undefined, 310);
+    expect(frame.height).toBe("224");
+    resize(370);
+    vi.advanceTimersByTime(10200);
+    expect(measured()).toBeNull();
+    expect(frame.height).toBe("224");
+    resize(410);
+    vi.advanceTimersByTime(200);
+    control.abort();
+    expect(measured()).toBeNull();
     expect(reload).not.toHaveBeenCalled();
-    Object.defineProperty(frame, "clientWidth", { value: 320 });
-    window.dispatchEvent(new Event("resize"));
-    window.dispatchEvent(new Event("resize"));
-    expect(reload).not.toHaveBeenCalled();
-    vi.runAllTimers();
-    expect(reload).toHaveBeenCalledOnce();
   } finally {
     control.abort();
+    host.remove();
     vi.useRealTimers();
     reload.mockRestore();
+  }
+});
+it("Bluesky では短時間の縮小をまとめ、後続の拡大を優先する", async () => {
+  const host = document.createElement("div");
+  document.body.append(host);
+  const control = new AbortController();
+  const plan = select(
+    parse(
+      "url=https://bsky.app/profile/did:plc:z72i7hdynmk6r22z27h6tvur/post/3n4xmoj7k2c26",
+      false,
+    ),
+  );
+  await plan?.render(host, control.signal);
+  const frame = host.querySelector("iframe");
+  expect.assert(frame);
+  const send = (height: number) =>
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        source: frame.contentWindow,
+        origin: "https://embed.bsky.app",
+        data: { height },
+      }),
+    );
+  vi.useFakeTimers();
+  try {
+    send(298);
+    vi.advanceTimersByTime(320);
+    expect(frame.height).toBe("400");
+    send(810);
+    expect(frame.height).toBe("810");
+    vi.runAllTimers();
+    expect(frame.height).toBe("810");
+    send(299);
+    vi.runAllTimers();
+    expect(frame.height).toBe("299");
+    send(200);
+    control.abort();
+    vi.runAllTimers();
+    expect(frame.height).toBe("299");
+  } finally {
+    control.abort();
+    host.remove();
+    vi.useRealTimers();
   }
 });
 async function googlePb(path: string) {

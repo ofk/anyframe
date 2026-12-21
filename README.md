@@ -100,7 +100,7 @@ Pass the updated URL to both the SDK and the iframe. A manual receiver must chec
 - `url` is required (HTTPS, up to 8192 characters, no credentials or custom ports). First value wins. Invalid optional values are ignored.
 - `id` identifies a frame. See [Identify multiple frames](#identify-multiple-frames).
 - `theme` accepts light, dark or auto (default). `lang` accepts a language tag and defaults to the browser language. X receives both settings. Google Maps uses the language and optional region when generating a new embed. A supplied pb keeps its own settings.
-- `height` overrides fixed embeds (integer 1–4000 px). `ratio` overrides width divided by height (0.25–4, default 16:9, TikTok 9:16, Docswell 4:3). Content embeds use the measured wrapper. Width-limited cards are centered. When the available card width changes, note reloads to report its new height. Fixed embeds such as Google Forms may still have internal whitespace or scrolling.
+- `height` overrides fixed embeds (integer 1–4000 px). `ratio` overrides width divided by height (0.25–4, default 16:9, TikTok 9:16, Docswell 4:3). Content embeds use the measured wrapper. Width-limited cards are centered. A note card starts at 200px and adjusts to the reported height. After a width change settles, a hidden frame loads the article again to measure it while the original card stays visible. Fixed embeds such as Google Forms may still have internal whitespace or scrolling.
 
 All messages carry source "embed", version 1, id and type. See the deployed `v1/schema.json` and `v1/types.d.ts` for the full contract.
 

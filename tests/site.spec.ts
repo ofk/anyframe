@@ -132,7 +132,7 @@ for (const [id, origin, height] of [
   ["tiktok", "https://www.tiktok.com/player/v1/6718335390845095173", "640px"],
   ["nicovideo", "https://embed.nicovideo.jp/watch/sm9", "319px"],
   ["docswell", "https://www.docswell.com/slide/5PR21G/embed", "425px"],
-  ["note", "https://note.com/embed/notes/n523d7ec4d403", "211px"],
+  ["note", "https://note.com/embed/notes/n523d7ec4d403", "200px"],
   ["codepen", "https://codepen.io/", "400px"],
   ["figma", "https://embed.figma.com/", "520px"],
 ] as const) {
@@ -256,7 +256,7 @@ for (const [url, width] of [
 ] as const) {
   test(url + " のカードを中央に置き狭い画面では全幅にする", async ({ page }) => {
     await page.goto("./v1/#url=" + encodeURIComponent(url));
-    const frame = page.locator("iframe");
+    const frame = page.locator("iframe:not([aria-hidden])");
     async function checkWidth(viewport: number) {
       await page.setViewportSize({ width: viewport, height: 600 });
       const size = Math.min(width, viewport);
@@ -267,6 +267,33 @@ for (const [url, width] of [
     await checkWidth(320);
   });
 }
+test("note の表示を維持しながら幅の往復に合わせて高さを更新する", async ({ page }) => {
+  // 公式カードと同様、読み込み時に一度だけ高さを通知する。
+  await page.route("https://note.com/embed/notes/**", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: '<p>article</p><script>parent.postMessage("height::"+location.href+"::"+(innerWidth<400?210:207),"*")</script>',
+    }),
+  );
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("./?sample=note");
+  const outer = page.locator("#preview iframe");
+  const card = outer
+    .contentFrame()
+    .locator("iframe:not([aria-hidden])")
+    .contentFrame()
+    .locator("p");
+  await expect(outer).toHaveCSS("height", "197px");
+  await card.evaluate((p) => {
+    p.textContent = "kept";
+  });
+  await page.setViewportSize({ width: 375, height: 800 });
+  await expect(outer).toHaveCSS("height", "200px");
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(outer).toHaveCSS("height", "197px");
+  await expect(card).toHaveText("kept");
+  await expect(outer.contentFrame().locator("iframe[aria-hidden]")).toHaveCount(0);
+});
 test("OpenStreetMap は実際の幅と指定した高さで初期表示範囲を決める", async ({ page }) => {
   const url = encodeURIComponent("https://www.openstreetmap.org/#map=15/0/0");
   async function check(width: number, height: number) {

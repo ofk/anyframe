@@ -40,7 +40,6 @@ export async function run(
       root.replaceChildren(plan ? "" : unsupportedHint(url), " ", link);
     } else root.textContent = "Check the URL and try again.";
   }
-  new ResizeObserver(measure).observe(root, { box: "border-box" });
   if (plan) {
     const { render, ...info } = plan;
     send({ type: "ready", ...info });
@@ -69,5 +68,7 @@ export async function run(
     send({ type: "unsupported" });
     fallback();
   }
+  // 初期化中の空の iframe など、暫定サイズを通知しない。
+  new ResizeObserver(measure).observe(root, { box: "border-box" });
   measure();
 }

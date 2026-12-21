@@ -5,6 +5,7 @@ import type { Options } from "../params.ts";
 import type { Plan } from "../engine.ts";
 import { Failure } from "../engine.ts";
 export interface Provider {
+  initialHeight?: number;
   embedOnly?: boolean;
   originalUrl?: string;
   urlPatterns: string[];
