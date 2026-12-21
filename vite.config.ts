@@ -51,6 +51,7 @@ export default defineConfig(({ command, mode }) => {
             "v1/providers.json": JSON.stringify({ version: 1, providers }, null, 2),
             "v1/schema.json": JSON.stringify(schema, null, 2),
             "llms.txt": guide,
+            "LICENSE.txt": readFileSync("LICENSE", "utf8"),
           })) {
             this.emitFile({ type: "asset", fileName, source });
           }

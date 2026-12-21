@@ -8,7 +8,7 @@ A self-hostable static site for embedding public content and reporting its displ
 
 [Create an embed](https://ofk.github.io/anyframe/) · [Supported services](https://ofk.github.io/anyframe/services/) · [Automatic resizing](https://ofk.github.io/anyframe/resize/)
 
-**Preview.** MIT is proposed, pending confirmation.
+**Preview.** Licensed under the [MIT License](LICENSE).
 
 [Quick start](#quick-start) · [Embedding](#embedding) · [v1 contract](#v1-contract) · [Self-hosting](#self-hosting-and-compatibility) · [Verified URL examples](#verified-url-examples)
 

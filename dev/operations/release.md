@@ -1,6 +1,6 @@
 # 公開・復旧・撤収
 
-正式版は未リリース。[公開プレビュー](https://ofk.github.io/anyframe/)は [GitHub Actions](../adr/0011-pages.md) から配信する。商標、権利者と MIT 採用は未確定。公開・デプロイ・削除は各操作の明示指示を受けて行う。
+正式版は未リリース。[公開プレビュー](https://ofk.github.io/anyframe/)は [GitHub Actions](../adr/0011-pages.md) から配信する。本体は [MIT ライセンス](../../LICENSE)を採用し、配信物にも同じ本文を含める。商標は未確定。公開・デプロイ・削除は各操作の明示指示を受けて行う。
 
 ## 公開判定
 

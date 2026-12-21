@@ -6,7 +6,7 @@
 
 [埋め込みコードを作成](https://ofk.github.io/anyframe/) · [対応サービス](https://ofk.github.io/anyframe/services/) · [高さの自動調整](https://ofk.github.io/anyframe/resize/)
 
-**プレビュー版です。** ライセンスは MIT を候補として検討中です。
+**プレビュー版です。** [MIT ライセンス](LICENSE)で公開しています。
 
 [使い方](#使い方) · [埋め込み](#埋め込み) · [v1 の仕様](#v1-の仕様) · [セルフホスト](#セルフホスト) · [対応 URL の例](#対応-url-の例)
 

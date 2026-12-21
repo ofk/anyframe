@@ -10,9 +10,12 @@ function links(file: string) {
     .map((url) => resolve(dirname(file), url.split("#")[0] || file));
 }
 it("ローカルの参照先と対応表が現行版に一致する", () => {
-  const docs = execFileSync("git", ["ls-files", "*.md"], { encoding: "utf8" }).trim().split("\n");
-  const files = docs.map((file) => resolve(file));
-  for (const file of files) expect(files).toEqual(expect.arrayContaining(links(file)));
+  const tracked = execFileSync("git", ["ls-files", "*.md", "LICENSE"], { encoding: "utf8" })
+    .trim()
+    .split("\n");
+  const files = tracked.map((file) => resolve(file));
+  const docs = files.filter((file) => file.endsWith(".md"));
+  for (const file of docs) expect(files).toEqual(expect.arrayContaining(links(file)));
   const readme = readFileSync("README.md", "utf8");
   expect(readme).not.toContain("Design stage");
   expect(readme).toContain(listing);
@@ -38,6 +41,7 @@ it("日英の README は相互にリンクし、作業用文書に依存せず�
   for (const page of [en, ja]) {
     expect(page).not.toMatch(/\]\((?:\.\/)?(?:dev|docs)\//);
     expect(page).toContain(listing);
+    expect(page).toContain("](LICENSE)");
   }
   const snippets = (page: string) => page.match(/```(?:html|js)[\s\S]*?```/g);
   expect(snippets(ja)).toEqual(snippets(en));
