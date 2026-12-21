@@ -51,3 +51,13 @@ it("ブラウザの既定言語を使い、十進表記だけを受け付ける"
 it("小数の比率は正規の数値として扱う", () => {
   expect(parse("ratio=.5", false).ratio).toBe(0.5);
 });
+it.each([
+  "",
+  "privacy=enhanced",
+  "privacy=",
+  "privacy=false",
+  "privacy=STANDARD",
+  "privacy=unknown&privacy=standard",
+])("明示的な standard 以外では保護する %s", (hash) => {
+  expect(parse(hash, false).privacy).toBe("enhanced");
+});

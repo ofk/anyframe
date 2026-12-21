@@ -414,3 +414,31 @@ for (const [id, destination] of [
     await expect(page.locator("#status")).toContainText("px");
   });
 }
+
+test("保護の解除と再設定をプレビューと全形式に反映する", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 820 });
+  await page.goto("./?sample=youtube");
+  const toggle = page.getByRole("checkbox", { name: "Enhanced privacy" });
+  const frame = page.frameLocator("#preview iframe").locator("iframe");
+  const code = page.locator("textarea");
+  await expect(toggle).toBeChecked();
+  await expect(code).not.toHaveValue(/privacy=/);
+  await expect(frame).toHaveAttribute("src", /^https:\/\/www\.youtube-nocookie\.com\//);
+  await toggle.uncheck();
+  await expect(frame).toHaveAttribute("src", /^https:\/\/www\.youtube\.com\//);
+  await expect(frame.contentFrame().locator("p")).toHaveText("fixture");
+  await expect(code).toHaveValue(/privacy=standard/);
+  await page.locator("#kind").selectOption("html");
+  await expect(code).toHaveValue(/privacy=standard/);
+  await page.locator("#kind").selectOption("auto");
+  await expect(code).toHaveValue(/privacy=standard/);
+  await toggle.check();
+  await expect(code).not.toHaveValue(/privacy=/);
+  await expect(frame).toHaveAttribute("src", /^https:\/\/www\.youtube-nocookie\.com\//);
+  await toggle.uncheck();
+  await page.getByRole("button", { name: "X", exact: true }).click();
+  await expect(toggle).toBeChecked();
+  await expect(code).not.toHaveValue(/privacy=/);
+  await page.getByRole("button", { name: "note", exact: true }).click();
+  await expect(toggle).toBeHidden();
+});

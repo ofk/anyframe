@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { select } from "../src/v1/providers";
+import { cases } from "./provider-cases";
+import { select, catalog } from "../src/v1/providers";
 import { beforeEach, it, expect, vi } from "vitest";
 import { extras } from "../src/v1/providers/extra";
 import { parse } from "../src/v1/params";
@@ -541,4 +542,49 @@ it.each([
   const src = host.querySelector("iframe")?.src;
   expect.assert(src);
   expect(new URL(src).searchParams.get("pb")?.endsWith(suffix)).toBe(true);
+});
+
+function notifyGist(box: HTMLElement) {
+  const gist = box.querySelector("iframe[srcdoc]");
+  if (gist instanceof HTMLIFrameElement)
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        source: gist.contentWindow,
+        origin: "null",
+        data: { height: 123 },
+      }),
+    );
+}
+const unchanged = cases.filter(
+  ({ id }) => !catalog.find((item) => item.id === id)?.parameters.includes("privacy"),
+);
+it.each(unchanged)("$id では privacy の指定で送信先や設定が変わらない", async ({ urls }) => {
+  // 外部 API と Gist の読み込み通知を固定し、生成する公式フレームを比較する。
+  vi.stubGlobal("fetch", async () => Response.json({ did: "did:plc:z72i7hdynmk6r22z27h6tvur" }));
+  async function snapshot(url: string, privacy: string) {
+    const opts = parse(new URLSearchParams({ url }).toString() + privacy, false);
+    const item = select(opts);
+    expect.assert(item);
+    const box = document.createElement("div");
+    document.body.append(box);
+    const control = new AbortController();
+    try {
+      const done = item.render(box, control.signal);
+      notifyGist(box);
+      await done;
+      return box.innerHTML;
+    } finally {
+      control.abort();
+      box.remove();
+    }
+  }
+  await Promise.all(
+    urls.map(async (url) => {
+      const [defaultFrame, enhanced, standard] = await Promise.all(
+        ["", "&privacy=enhanced", "&privacy=standard"].map((param) => snapshot(url, param)),
+      );
+      expect(enhanced).toBe(defaultFrame);
+      expect(standard).toBe(defaultFrame);
+    }),
+  );
 });

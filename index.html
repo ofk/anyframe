@@ -23,7 +23,7 @@
       <form>
         <div class="entry">
           <label for="url">Public URL</label
-          ><span id="privacy">Previews connect to external services. Only use public URLs.</span>
+          ><span id="external">Previews connect to external services. Only use public URLs.</span>
         </div>
         <div class="line">
           <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
@@ -33,7 +33,7 @@
             name="url"
             type="url"
             id="url"
-            aria-describedby="privacy"
+            aria-describedby="external"
             placeholder="https://…"
             required
             maxlength="8192"
@@ -76,6 +76,10 @@
           <label hidden id="height"
             >Height (px)<input name="height" type="number" min="1" max="4000" placeholder="Auto"
           /></label>
+          <label hidden id="privacy">
+            <input type="checkbox" name="privacy" checked autocomplete="off" />
+            Enhanced privacy
+          </label>
         </div>
       </form>
       <div class="workspace">

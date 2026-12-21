@@ -51,6 +51,9 @@ it("入力を確定したときにだけプレビューし、コピー失敗時�
   send({ type: "rendered", provider: "youtube" });
   for (let i = 1; i <= 55; i++) send({ type: "resize", width: 100, height: i });
   send({ type: "error", code: "timeout" });
+  expect(document.querySelector("iframe")).toBe(frame);
+  expect(document.querySelector<HTMLInputElement>("[name=privacy]")?.checked).toBe(true);
+  expect(generated.value).not.toContain("privacy=standard");
   expect(document.querySelector("#status")?.textContent).toContain("timed out");
   send({ type: "resize", width: 100, height: 100 });
   expect(document.querySelector("#status")?.textContent).toContain("timed out");
@@ -136,4 +139,35 @@ it("動画の縦横比は入力した場合だけ生成 URL に含める", async
   ratio.value = "2";
   ratio.dispatchEvent(new Event("change", { bubbles: true }));
   expect(document.querySelector("textarea")?.value).toContain("ratio=2");
+});
+it("保護の解除は現在の URL に限り、非対応では表示と出力を省く", async () => {
+  vi.resetModules();
+  history.replaceState(null, "", "/");
+  document.documentElement.innerHTML = readFileSync("index.html", "utf8");
+  await import("../src/app/main");
+  const form = document.querySelector("form");
+  const field = document.querySelector<HTMLInputElement>("#url");
+  const toggle = document.querySelector<HTMLInputElement>("[name=privacy]");
+  const code = document.querySelector("textarea");
+  expect.assert(form);
+  expect.assert(field);
+  expect.assert(toggle);
+  expect.assert(code);
+  const preview = (url: string) => {
+    field.value = url;
+    form.dispatchEvent(new Event("submit"));
+  };
+  preview("https://vimeo.com/123456789");
+  expect(toggle.checked).toBe(true);
+  expect(code.value).not.toContain("privacy=");
+  toggle.click();
+  expect(code.value).toContain("privacy=standard");
+  preview(field.value);
+  expect(toggle.checked).toBe(false);
+  preview("https://vimeo.com/123456780");
+  expect(toggle.checked).toBe(true);
+  toggle.click();
+  preview("https://note.com/a/n/n523d7ec4d403");
+  expect(toggle.disabled).toBe(true);
+  expect(code.value).not.toContain("privacy=");
 });

@@ -76,7 +76,8 @@ export const listing = providers
 export const guide = `# anyframe
 
 Embed public content on a separate HTTPS origin. Resolve ./v1/ relative to this directory.
-Set the fragment with URLSearchParams({ url, id, theme, lang }). Never include secrets.
+Set the fragment with URLSearchParams({ url, id, theme, lang, privacy }). Never include secrets.
+Omit privacy for enhanced privacy. Only use privacy=standard when explicitly requested for a service listing privacy in parameters. External requests and cookies are still possible.
 For Google Forms only, include allow-forms in the outer iframe sandbox. For embedOnly entries use the official iframe src as url. Only use formats listed in [providers](./v1/providers.json).
 Verify message origin, source, id and version. [Events](./v1/schema.json) include ready, rendered, resize, error and unsupported.
 Register [attachResize](./v1/resize.js) before assigning src. [Types](./v1/types.d.ts) · [Compare automatic resizing](./resize/)

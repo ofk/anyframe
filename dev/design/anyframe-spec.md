@@ -174,14 +174,15 @@ embed.hash = new URLSearchParams({
 
 ### 5.2 共通パラメータ
 
-| 名前   | 型・形式                                     | 既定値          | 説明                                                                   |
-| ------ | -------------------------------------------- | --------------- | ---------------------------------------------------------------------- |
-| url    | HTTPS URL                                    | 必須            | 対象 URL                                                               |
-| theme  | light / dark / auto                          | auto            | auto は prefers-color-scheme に従う                                    |
-| lang   | BCP 47 言語タグ                              | ブラウザの言語  | 非対応の言語は公式ウィジェットの既定値に任せる                         |
-| id     | 英数字、ハイフン、アンダースコア、最大64文字 | null            | 利用側が決める識別子                                                   |
-| height | 正整数、1〜4000                              | Provider に依存 | 固定サイズの Provider の高さを指定する。比率・コンテンツ型では無視する |
-| ratio  | 正の有限数、0.25〜4                          | Provider に依存 | 比率型 Provider の幅÷高さを上書きする。その他の型では無視する          |
+| 名前    | 型・形式                                     | 既定値          | 説明                                                                   |
+| ------- | -------------------------------------------- | --------------- | ---------------------------------------------------------------------- |
+| url     | HTTPS URL                                    | 必須            | 対象 URL                                                               |
+| privacy | enhanced / standard                          | enhanced        | [公式の保護機能](../adr/0016-privacy.md)を優先。非対応では無視         |
+| theme   | light / dark / auto                          | auto            | auto は prefers-color-scheme に従う                                    |
+| lang    | BCP 47 言語タグ                              | ブラウザの言語  | 非対応の言語は公式ウィジェットの既定値に任せる                         |
+| id      | 英数字、ハイフン、アンダースコア、最大64文字 | null            | 利用側が決める識別子                                                   |
+| height  | 正整数、1〜4000                              | Provider に依存 | 固定サイズの Provider の高さを指定する。比率・コンテンツ型では無視する |
+| ratio   | 正の有限数、0.25〜4                          | Provider に依存 | 比率型 Provider の幅÷高さを上書きする。その他の型では無視する          |
 
 - fragment は `URLSearchParams` で解析する。
 - 必須の url がない、無効、非対応の場合は unsupported とする。
@@ -202,6 +203,7 @@ theme や lang がすべての Provider に適用されることは保証しな�
 type Sizing = "content" | "ratio" | "fixed";
 
 interface EmbedOptions {
+  privacy: "enhanced" | "standard";
   theme: "light" | "dark";
   lang?: string;
   id: string | null;
@@ -270,19 +272,19 @@ v1 の目標と拡張候補を以下に示す。表のサービスは実装済�
 
 ### 6.4 主要 Provider の詳細
 
-| Provider | 受け付ける URL の初期仕様                                                                                                      | 描画                               |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------- |
-| X        | x.com、twitter.com、mobile.twitter.com の /{user}/status/{id}。ID は数字1〜20桁                                                | 公式 widgets.js の createTweet     |
-| YouTube  | youtube.com、www.youtube.com、m.youtube.com の /watch?v=、/shorts/、/embed/、/live/。youtu.be/{id}。ID は英数字・_・- の11文字 | youtube-nocookie.com/embed/{id}    |
-| Gist     | gist.github.com/{user}/{id}。ユーザー名は英数字・- の1〜39文字、ID は16進20〜40文字。必要に応じて ?file=                       | 公式スクリプトを隔離して実行       |
-| CodePen  | codepen.io/{user}/pen/{id}                                                                                                     | 公式 embed URL。default-tab を許可 |
-| Bluesky  | bsky.app/profile/{actor}/post/{rkey}                                                                                           | 公式埋め込み                       |
-| Maps     | Google Maps の地図 URL または公式共有埋め込み URL、OpenStreetMap の地図 URL または公式埋め込み URL                             | 公式 iframe                        |
+| Provider | 受け付ける URL の初期仕様                                                                                                      | 描画                                                           |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| X        | x.com、twitter.com、mobile.twitter.com の /{user}/status/{id}。ID は数字1〜20桁                                                | 公式 widgets.js の createTweet                                 |
+| YouTube  | youtube.com、www.youtube.com、m.youtube.com の /watch?v=、/shorts/、/embed/、/live/。youtu.be/{id}。ID は英数字・_・- の11文字 | youtube-nocookie.com/embed/{id}（standard は www.youtube.com） |
+| Gist     | gist.github.com/{user}/{id}。ユーザー名は英数字・- の1〜39文字、ID は16進20〜40文字。必要に応じて ?file=                       | 公式スクリプトを隔離して実行                                   |
+| CodePen  | codepen.io/{user}/pen/{id}                                                                                                     | 公式 embed URL。default-tab を許可                             |
+| Bluesky  | bsky.app/profile/{actor}/post/{rkey}                                                                                           | 公式埋め込み                                                   |
+| Maps     | Google Maps の地図 URL または公式共有埋め込み URL、OpenStreetMap の地図 URL または公式埋め込み URL                             | 公式 iframe                                                    |
 
 #### X
 
 - https://platform.twitter.com/widgets.js を読み込む。
-- twttr.widgets.createTweet(id, container, { theme, lang, dnt: true, align: "center" }) を使用する。
+- twttr.widgets.createTweet(id, container, { theme, lang, dnt: privacy === "enhanced", align: "center" }) を使用する。
 - 公式 API の結果から投稿が存在しないと判断できる場合は not_found。
 - サイズ方式は content。ウィジェットのレイアウト変更を計測する。
 - 元 URL の conversation=none 等は公式仕様を検証したうえで許可する。
@@ -545,7 +547,7 @@ v1 では親から子への独自 message API を設けない。
 1. anyframe の名前と短い説明、README・GitHub へのリンク（公開後に設定）。
 2. 代表的なサービスのサンプルボタンと全サンプルへのリンク。
 3. 対象 URL 入力欄。
-4. URL 確定後、対応する theme、lang、height、ratio だけを表示し、非表示の設定は出力しない。既存の Google マップの pb は言語を保持する。
+4. URL 確定後、対応する privacy、theme、lang、height、ratio だけを表示し、非表示の設定は出力しない。既存の Google マップの pb は言語を保持する。
 5. 実際の埋め込み iframe を表示するプレビュー。
 6. 解決された Provider、計測された高さ、表示状態。
 7. 埋め込み URL、iframe HTML、および自動高さ調整コードのコピー。生成する3形式では id を省略し、プレビュー枠にだけ id=preview を付ける。

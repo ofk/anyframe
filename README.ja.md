@@ -18,6 +18,16 @@
 
 高さは anyframe 内の表示領域を表します。外部動画の再生可否や内側のページ全体の高さは保証できません。第三者の通信や Cookie 利用が発生する場合があります。非公開コンテンツの制限は回避できません。
 
+### プライバシー保護
+
+YouTube、Vimeo、X では「Enhanced privacy」が既定でオンです。表示できない場合や視聴の計測が必要な場合は、チェックを外すと提供元の標準設定に切り替わり、プレビューと生成コードが更新されます。別の URL ではオンに戻ります。表示に失敗しても自動で解除しません。
+
+- YouTube の動画と再生リストは[プライバシー強化モード](https://support.google.com/youtube/answer/171780?hl=ja)で表示します。
+- Vimeo では既存の anyframe URL も含め、[`dnt=1`](https://help.vimeo.com/hc/en-us/articles/12426260232977-About-Player-Parameters) でセッションデータの収集やアクセス解析を制限します。[必須の Cookie や保存済みの Cookie](https://help.vimeo.com/hc/en-us/articles/26080940921361-Vimeo-Player-Cookies) は引き続き使われる場合があります。
+- X は[公式ウィジェット](https://platform.twitter.com/widgets.js)に `dnt: true` を渡します。
+
+保護を有効にしても外部通信は発生します。すべての Cookie を遮断する保証はなく、閲覧者から同意を得る機能もありません。
+
 ### 対応サービスを調べる
 
 ヘッダーの[Services](https://ofk.github.io/anyframe/services/)から、サービス名・ドメイン・URL 形式で検索できます。通常の URL と埋め込み専用 URL は別々に掲載しています。複数のサンプルで内容の長さや形式による違いを比較できます。「Try an example」や「Try a playlist」を押すと、同じタブでコード生成画面に戻り、URL の入力、プレビュー、コード生成まで自動で進みます。各サービスの「Test resizing」から SDK を使う場合と使わない場合を比較できます。
@@ -107,6 +117,7 @@ SDK には設定後の `src.href` を渡し、同じ値を iframe に指定し�
 
 - `url` は必須です。HTTPS で8192文字以内、認証情報や標準以外のポートを含まない URL を指定します。同じキーが複数ある場合は最初の値を使い、不正なオプションは無視します。
 - `id` は枠の識別用です。アクセス権限は付与しません。手動受信では省略時に `null` と照合してください。
+- `privacy` は `enhanced`（既定、生成時は省略）または `standard` です。手動で解除する場合は、元の URL をエンコードした後、anyframe のフラグメント末尾に `&privacy=standard` を追加します。不正値は `enhanced` として扱い、`parameters` に `privacy` がないサービスは[この設定](#プライバシー保護)を無視します。
 - `theme` は `light`、`dark`、`auto`（既定）です。`lang` は言語タグで、省略時はブラウザの言語を使います。X は両方を、Google マップの新規変換は言語と地域を参照します。
 - `height` は固定高の上書き用で1〜4000pxの整数です。`ratio` は幅を高さで割った値で0.25〜4を指定します。既定は16:9、TikTok は9:16、Docswell は4:3です。内容に合わせる場合は外枠を計測します。固定高の枠には余白やスクロールが残る場合があります。
 

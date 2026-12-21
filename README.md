@@ -20,6 +20,16 @@ Turn a public URL into an iframe that can report its size to the parent page. Us
 
 A resize describes the embed box. Playback and access depend on the provider. Third parties may use storage or make network requests.
 
+### Enhanced privacy
+
+For YouTube, Vimeo and X, **Enhanced privacy** is on by default. Clear it to try the provider’s standard player settings if content fails to display or you need analytics. This reloads the preview and updates the generated code. A new URL starts with protection on. A failed embed never switches modes automatically.
+
+- YouTube uses [Privacy Enhanced Mode](https://support.google.com/youtube/answer/171780?hl=en) for videos and playlists.
+- Vimeo uses [`dnt=1`](https://help.vimeo.com/hc/en-us/articles/12426260232977-About-Player-Parameters) to limit session data and analytics, including for existing anyframe URLs. [Essential cookies and existing cookies](https://help.vimeo.com/hc/en-us/articles/26080940921361-Vimeo-Player-Cookies) may still be used.
+- X passes `dnt: true` to the [official widget](https://platform.twitter.com/widgets.js).
+
+These settings still allow external requests. They do not guarantee cookie-free playback or replace a consent flow.
+
 ### Find a service
 
 Search [Supported services](https://ofk.github.io/anyframe/services/) by service name, domain or URL pattern. Use the different samples to compare content lengths and formats. Select a sample to open the generator with its URL, preview and code in the same tab. Only registered sample IDs such as `?sample=spotify-playlist` trigger automatic previews. The directory also links to the automatic height comparison and the machine-readable [service list](https://ofk.github.io/anyframe/v1/providers.json).
@@ -101,6 +111,7 @@ Pass the updated URL to both the SDK and the iframe. A manual receiver must chec
 
 - `url` is required (HTTPS, up to 8192 characters, no credentials or custom ports). First value wins. Invalid optional values are ignored.
 - `id` identifies a frame. See [Identify multiple frames](#identify-multiple-frames).
+- `privacy` accepts `enhanced` (default, omitted in generated code) or `standard`. Append `&privacy=standard` to the anyframe URL fragment, outside the encoded content URL. Invalid values use `enhanced`. Only services listing `privacy` in `parameters` support [this setting](#enhanced-privacy).
 - `theme` accepts light, dark or auto (default). `lang` accepts a language tag and defaults to the browser language. X receives both settings. Google Maps uses the language and optional region when generating a new embed. A supplied pb keeps its own settings.
 - `height` overrides fixed embeds (integer 1–4000 px). `ratio` overrides width divided by height (0.25–4, default 16:9, TikTok 9:16, Docswell 4:3). Content embeds use the measured wrapper. Width-limited cards are centered. A note card starts at 200px and adjusts to the reported height. After a width change settles, a hidden frame loads the article again to measure it while the original card stays visible. Fixed embeds such as Google Forms may still have internal whitespace or scrolling.
 

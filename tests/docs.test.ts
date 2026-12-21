@@ -46,3 +46,24 @@ it("日英の README は相互にリンクし、作業用文書に依存せず�
   const snippets = (page: string) => page.match(/```(?:html|js)[\s\S]*?```/g);
   expect(snippets(ja)).toEqual(snippets(en));
 });
+
+const serviceId = (row: RegExpMatchArray) => row[1] ?? "";
+it("全サービスのプライバシー調査記録と公開パラメータが一致する", () => {
+  const rows = Array.from(
+    readFileSync("dev/provider-privacy.md", "utf8").matchAll(
+      /^\|\s*([a-z][a-z0-9_-]*)\s*\|\s*([^|]+)\|/gm,
+    ),
+  );
+  expect(rows.map(serviceId).sort()).toEqual(providers.map((p) => p.id).sort());
+  expect(
+    rows
+      .filter((row) => row[2]?.trim() !== "保留")
+      .map(serviceId)
+      .sort(),
+  ).toEqual(
+    providers
+      .filter((p) => p.parameters.includes("privacy"))
+      .map((p) => p.id)
+      .sort(),
+  );
+});

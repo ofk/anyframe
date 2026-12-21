@@ -59,13 +59,16 @@ const youtube: Provider = {
   ],
   example: "https://www.youtube.com/watch?v=jNQXAC9IVRw",
   documentation: "https://developers.google.com/youtube/player_parameters",
-  parameters: ["t", "start", "list"],
+  parameters: ["t", "start", "list", "privacy"],
   sizing: "ratio",
   match(url, opts) {
     const p = url.searchParams;
     const list = p.get("list");
     const playlist = list && /^[\w-]{10,64}$/.test(list) ? list : null;
-    const base = "https://www.youtube-nocookie.com/embed/";
+    const base =
+      opts.privacy === "standard"
+        ? "https://www.youtube.com/embed/"
+        : "https://www.youtube-nocookie.com/embed/";
     if (
       url.hostname === "www.youtube-nocookie.com" &&
       !url.pathname.startsWith("/embed/") &&
@@ -109,7 +112,7 @@ const vimeo: Provider = {
   example: "https://vimeo.com/76979871",
   documentation:
     "https://help.vimeo.com/hc/en-us/articles/12426285089681-About-embedding-background-and-Chromeless-videos",
-  parameters: ["ratio"],
+  parameters: ["ratio", "privacy"],
   sizing: "ratio",
   match(url, opts) {
     const player = url.hostname === "player.vimeo.com";
@@ -124,6 +127,7 @@ const vimeo: Provider = {
         return undefined;
       dest.searchParams.set("h", hash);
     }
+    if (opts.privacy !== "standard") dest.searchParams.set("dnt", "1");
     return videoFrame("vimeo", dest.href, opts.ratio ?? 16 / 9);
   },
 };
@@ -147,9 +151,9 @@ const x: Provider = {
   hosts: ["twitter.com", "mobile.twitter.com", "x.com"],
   example: "https://x.com/jack/status/20",
   documentation: "https://developer.x.com/en/docs/x-for-websites/embedded-tweets/overview",
-  parameters: ["theme", "lang"],
+  parameters: ["theme", "lang", "privacy"],
   sizing: "content",
-  match(url, { theme, lang }) {
+  match(url, { theme, lang, privacy }) {
     const id = /^\/\w{1,15}\/status\/(\d{1,20})$/.exec(url.pathname)?.[1];
     if (!id) return undefined;
     return {
@@ -167,7 +171,7 @@ const x: Provider = {
           !(await window.twttr.widgets.createTweet(id, root, {
             theme,
             lang,
-            dnt: true,
+            dnt: privacy !== "standard",
             align: "center",
           }))
         )

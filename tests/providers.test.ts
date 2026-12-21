@@ -98,10 +98,10 @@ it.each([
     ["https://" + host + "/embed?listType=playlist&list=" + playlistId, listSrc],
     ["https://" + host + "/embed/videoseries?list=" + playlistId, listSrc],
   ]),
-  ["https://www.vimeo.com/123456789", player],
-  ["https://vimeo.com/123456789/" + hash + "?share=copy", player + "?h=" + hash],
-  ["https://www.vimeo.com/123456789/" + hash + "/", player + "?h=" + hash],
-  [player + "?h=" + hash + "&autoplay=1", player + "?h=" + hash],
+  ["https://www.vimeo.com/123456789", player + "?dnt=1"],
+  ["https://vimeo.com/123456789/" + hash + "?share=copy", player + "?h=" + hash + "&dnt=1"],
+  ["https://www.vimeo.com/123456789/" + hash + "/", player + "?h=" + hash + "&dnt=1"],
+  [player + "?h=" + hash + "&autoplay=1", player + "?h=" + hash + "&dnt=1"],
   [
     "https://miro.com/app/live-embed/uXjVPZH3NrA=/?moveToViewport=1",
     "https://miro.com/app/live-embed/uXjVPZH3NrA=/",
@@ -172,3 +172,37 @@ it.each([
 ])("ホストやパス、識別子の不正な組み合わせを拒否する %s", (url) => {
   expect(plan(url)).toBeUndefined();
 });
+it.each([
+  ["", "www.youtube-nocookie.com", "&dnt=1", true],
+  ["&privacy=enhanced", "www.youtube-nocookie.com", "&dnt=1", true],
+  ["&privacy=invalid", "www.youtube-nocookie.com", "&dnt=1", true],
+  ["&privacy=standard", "www.youtube.com", "", false],
+] as const)(
+  "保護設定は動画・再生リスト・限定公開・投稿に適用し入力 URL から変更できない %s",
+  async (params, host, suffix, dnt) => {
+    async function source(url: string) {
+      const item = plan(url, params);
+      expect.assert(item);
+      const box = document.createElement("div");
+      await item.render(box, signal);
+      return box.querySelector("iframe")?.src;
+    }
+    const base = "https://" + host + "/embed/";
+    expect(
+      await source("https://www.youtube-nocookie.com/embed/" + video + "?start=8&privacy=standard"),
+    ).toBe(base + video + "?start=8");
+    expect(await source(listSrc)).toBe(base + "videoseries?list=" + playlistId);
+    expect(await source(player + "?h=" + hash + "&dnt=0")).toBe(player + "?h=" + hash + suffix);
+    // 公式スクリプトの代わりに呼び出し時のオプションを検査する。
+    const createTweet = vi.fn<() => Promise<boolean>>().mockResolvedValue(true);
+    vi.stubGlobal("twttr", { widgets: { createTweet } });
+    try {
+      const result = plan("https://x.com/user/status/123?dnt=false", params)?.render(root, signal);
+      document.head.lastElementChild?.dispatchEvent(new Event("load"));
+      await result;
+      expect(createTweet).toHaveBeenCalledWith("123", root, expect.objectContaining({ dnt }));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  },
+);

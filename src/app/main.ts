@@ -31,6 +31,9 @@ const errors = {
   config_required: "This embed needs additional configuration.",
   rate_limited: "Too many requests. Try again later.",
 };
+function sameTarget() {
+  return src && input.value === new URLSearchParams(new URL(src).hash.slice(1)).get("url");
+}
 function update() {
   const page = new URL(location.href);
   if (page.searchParams.has("sample") && selected?.url !== input.value) {
@@ -56,7 +59,10 @@ function update() {
       field.querySelector<HTMLInputElement | HTMLSelectElement>("input,select"),
     );
     control.disabled = field.hidden;
-    if (!field.hidden && control.value) p.set(key, control.value);
+    if (control instanceof HTMLInputElement && control.type === "checkbox") {
+      if (field.hidden || !sameTarget()) control.checked = true;
+      if (!control.checked) p.set(key, "standard");
+    } else if (!field.hidden && control.value) p.set(key, control.value);
   }
   if (!provider) {
     result.textContent = "";
@@ -95,12 +101,7 @@ form.onsubmit = (event) => {
   update();
 };
 form.onchange = (event) => {
-  if (
-    event.target !== input &&
-    src &&
-    input.value === new URLSearchParams(new URL(src).hash.slice(1)).get("url")
-  )
-    update();
+  if (event.target !== input && sameTarget()) update();
 };
 kind.onchange = () => {
   if (src) output();
