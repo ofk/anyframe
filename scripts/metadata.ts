@@ -67,19 +67,11 @@ export const providers = catalog.map(
   }),
 );
 export const listing = providers
-  .map(
-    (p) =>
-      "- [" +
-      p.name +
-      "](" +
-      p.examples[0] +
-      ") — " +
-      p.urlPatterns.join(", ") +
-      " (" +
-      p.sizing +
-      (p.embedOnly ? ", embed URL only" : "") +
-      ")",
-  )
+  .map((p) => {
+    const label = p.embedOnly ? p.sizing + ", embed URL only" : p.sizing;
+    const sample = `- [${p.name}](${p.examples[0]}) (${label})`;
+    return [sample, ...p.urlPatterns.map((pattern) => "  - `" + pattern + "`")].join("\n");
+  })
   .join("\n");
 export const guide = `# anyframe
 

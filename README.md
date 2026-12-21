@@ -45,62 +45,152 @@ For Google Forms, use the published respondent link ending in `/viewform`. The g
 
 For local Niconico playback, use localhost. The player may return HTTP 403 on 127.0.0.1.
 
+Select a service name to open a real example. In the URL patterns, replace placeholders such as `{id}` with values from your content URL.
+
 <!-- providers -->
 
-- [Apple Music](https://music.apple.com/us/album/abbey-road-remastered/1441164426) — https://music.apple.com/{country}/album/{slug}/{id}, https://music.apple.com/{country}/album/{slug}/{id}?i={song} (fixed)
-- [Apple Podcasts](https://podcasts.apple.com/jp/podcast/id1550243290) — https://podcasts.apple.com/{country}/podcast/id{show}, https://podcasts.apple.com/{country}/podcast/{slug}/id{show}?i={episode} (fixed)
-- [blueprintUE](https://blueprintue.com/blueprint/0ovgynk-/) — https://blueprintue.com/blueprint/{id}/, https://blueprintue.com/render/{id}/ (fixed)
-- [Bluesky](https://bsky.app/profile/bsky.app/post/3n4xmoj7k2c26) — https://bsky.app/profile/{handle-or-did}/post/{rkey} (content)
-- [Canva](https://www.canva.com/design/DAFAb626QKM/_xcjbGr8v2zIgDR86MR3TA/view) — https://www.canva.com/design/{id}/{key}/view (ratio)
-- [CodePen](https://codepen.io/chriscoyier/pen/gfdDu) — https://codepen.io/{user}/pen/{id} (fixed)
-- [CodeSandbox](https://codesandbox.io/s/new) — https://codesandbox.io/s/{id} (fixed)
-- [COMIC OGYAAA!!](https://comic-ogyaaa.com/episode/12207421984660803828) — https://comic-ogyaaa.com/episode/{id} (fixed)
-- [Desmos](https://www.desmos.com/calculator/4t8z6tvlha) — https://www.desmos.com/calculator/{id} (fixed)
-- [Docswell](https://www.docswell.com/s/keima_napo/5PR21G-2026-04-15-222046) — https://www.docswell.com/s/{user}/{id}-{slug}, https://www.docswell.com/slide/{id}/embed (ratio)
-- [Figma](https://www.figma.com/design/nrPSsILSYjesyc5UHjYYa4) — https://www.figma.com/design/{key} (fixed)
-- [GeoGebra](https://www.geogebra.org/m/aSnkRwUX) — https://www.geogebra.org/m/{id} (fixed)
-- [GitHub Gist](https://gist.github.com/octocat/6cad326836d38bd3a7ae) — https://gist.github.com/{user}/{id} (content)
-- [Google Docs](https://docs.google.com/document/d/e/2PACX-1vS-0YLNvxSeaMkfZKwKx9q6K4T-lTOFAQzYvuBQvMLon20Ns31EFBWlxv4VC0hgj-eVCCUl2xkLjkI3/pub) — https://docs.google.com/document/d/e/{id}/pub (fixed)
-- [Google Forms](https://docs.google.com/forms/d/e/1FAIpQLSd4Kedm-AlsaNGAR6IhKentMQmRD9PZuVarzYTD8797mvgzGQ/viewform) — https://docs.google.com/forms/d/e/{id}/viewform (fixed)
-- [Google Maps](https://www.google.com/maps/@35.65858,139.74543,15z) — https://www.google.com/maps/@{lat},{lng},{zoom}z, https://www.google.com/maps?q={lat},{lng}&z={zoom}, https://www.google.com/maps/search/?api=1&query={lat},{lng}, https://www.google.com/maps/@?api=1&map_action=map&center={lat},{lng}&zoom={zoom}, https://www.google.com/maps/place/{place}/@{lat},{lng},{zoom}z/data={data}, https://www.google.com/maps?cid={cid}, https://www.google.com/maps?ftid={ftid}, https://www.google.com/maps/embed?pb={pb} (fixed)
-- [Google Sheets](https://docs.google.com/spreadsheets/d/e/2PACX-1vQI-XgDRVhy1z0CSrHAvYk_Nz_6agyJQQvCCdS_hN-Vco0mUG6zYRqu-ToLAfgVMlCRRxH3YthpDSTX/pubhtml) — https://docs.google.com/spreadsheets/d/e/{id}/pubhtml (fixed)
-- [Google Slides](https://docs.google.com/presentation/d/e/2PACX-1vTsSj-oftLksGEKTkzCoBSIpzooO61ZMGAUzoGBv7u20OzMQK8ctX3gCpWTMm4UowrrWumFrdQsY0Cd/pub) — https://docs.google.com/presentation/d/e/{id}/pub, https://docs.google.com/presentation/d/{id}/edit, https://docs.google.com/presentation/d/{id}/view, https://docs.google.com/presentation/d/{id}/preview, https://docs.google.com/presentation/d/{id}/present, https://docs.google.com/presentation/d/{id}/embed, https://docs.google.com/presentation/d/e/{id}/embed, https://docs.google.com/presentation/d/e/{id}/pubembed (ratio)
-- [Instagram](https://www.instagram.com/p/CUbHfhpswxt/) — https://www.instagram.com/p/{code}/, https://www.instagram.com/reel/{code}/ (content)
-- [Internet Archive](https://archive.org/details/BigBuckBunny_328) — https://archive.org/details/{id} (ratio)
-- [JSFiddle](https://jsfiddle.net/hw9rcLL8/) — https://jsfiddle.net/{id}/ (fixed)
-- [LISTEN](https://listen.style/p/akikokoe/jmvmn36q) — https://listen.style/p/{show}/{episode} (fixed)
-- [Loom](https://www.loom.com/share/55d97a35530c4db5ab2b691514b4f39c) — https://www.loom.com/share/{id} (ratio)
-- [Miro](https://miro.com/app/board/uXjVPZH3NrA=/) — https://miro.com/app/board/{id}/ (fixed)
-- [Mixcloud](https://www.mixcloud.com/vegarecords/blue-note-mix-by-louie-vega-january-16-17-2024/) — https://www.mixcloud.com/{user}/{mix}/ (fixed)
-- [note](https://note.com/ruindig/n/n523d7ec4d403) — https://note.com/{user}/n/{key} (content)
-- [OpenStreetMap](https://www.openstreetmap.org/#map=15/35.66000/139.75000) — https://www.openstreetmap.org/#map={zoom}/{lat}/{lon}, https://www.openstreetmap.org/export/embed.html?bbox={west,south,east,north} (fixed)
-- [Our World in Data](https://ourworldindata.org/grapher/life-expectancy) — https://ourworldindata.org/grapher/{chart} (fixed)
-- [Radiotalk](https://radiotalk.jp/talk/1442565) — https://radiotalk.jp/talk/{id} (fixed)
-- [Scratch](https://scratch.mit.edu/projects/10015059/) — https://scratch.mit.edu/projects/{id}/ (fixed)
-- [Slides.com](https://slides.com/hakim/reveal-js) — https://slides.com/{user}/{deck} (ratio)
-- [SlideShare](https://www.slideshare.net/slideshow/business-quotes-for-2011/6435157) — https://www.slideshare.net/slideshow/{slug}/{id}, https://www.slideshare.net/slideshow/embed_code/{id}, https://www.slideshare.net/slideshow/embed_code/key/{key} (ratio)
-- [SoundCloud](https://soundcloud.com/forss/flickermood) — https://soundcloud.com/{user}/{track} (fixed)
-- [Spotify](https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT) — https://open.spotify.com/track/{id}, https://open.spotify.com/album/{id}, https://open.spotify.com/playlist/{id}, https://open.spotify.com/show/{id}, https://open.spotify.com/episode/{id} (fixed)
-- [StackBlitz](https://stackblitz.com/edit/angular) — https://stackblitz.com/edit/{id} (fixed)
-- [stand.fm](https://stand.fm/episodes/640802374fb050173b3c6e97) — https://stand.fm/episodes/{id} (fixed)
-- [TED](https://www.ted.com/talks/sir_ken_robinson_do_schools_kill_creativity) — https://www.ted.com/talks/{slug} (ratio)
-- [TikTok](https://www.tiktok.com/@scout2015/video/6718335390845095173) — https://www.tiktok.com/@{user}/video/{id} (ratio)
-- [Vimeo](https://vimeo.com/76979871) — https://vimeo.com/{id} (ratio)
-- [Voicy](https://voicy.jp/channel/767/119222) — https://voicy.jp/channel/{channel}/{id} (fixed)
-- [X](https://x.com/jack/status/20) — https://x.com/{user}/status/{id}, https://twitter.com/{user}/status/{id}, https://mobile.twitter.com/{user}/status/{id} (content)
-- [YouTube](https://www.youtube.com/watch?v=jNQXAC9IVRw) — https://www.youtube.com/watch?v={videoId}, https://youtu.be/{videoId}, https://www.youtube.com/shorts/{videoId}, https://www.youtube.com/live/{videoId}, https://www.youtube.com/embed/{videoId}, https://www.youtube.com/playlist?list={playlistId} (ratio)
-- [くらげバンチ](https://kuragebunch.com/episode/14079602755256254898) — https://kuragebunch.com/episode/{id} (fixed)
-- [コミックDAYS](https://comic-days.com/episode/2550912965979479118) — https://comic-days.com/episode/{id} (fixed)
-- [コミックガルド](https://comic-gardo.com/episode/2550689798308778060) — https://comic-gardo.com/episode/{id} (fixed)
-- [コミックトレイル](https://comic-trail.com/episode/12207421984500243856) — https://comic-trail.com/episode/{id} (fixed)
-- [コミックボーダー](https://comicborder.com/episode/12207421984512655631) — https://comicborder.com/episode/{id} (fixed)
-- [サンデーうぇぶり](https://www.sunday-webry.com/episode/2550689798702129315) — https://www.sunday-webry.com/episode/{id} (fixed)
-- [ゼノンプラス](https://comic-zenon.com/episode/2550912965638305777) — https://comic-zenon.com/episode/{id} (fixed)
-- [となりのヤングジャンプ](https://tonarinoyj.jp/episode/13932016480028985383) — https://tonarinoyj.jp/episode/{id} (fixed)
-- [ニコニコ動画](https://www.nicovideo.jp/watch/sm9) — https://www.nicovideo.jp/watch/{id}, https://nico.ms/{id} (ratio)
-- [少年ジャンプ＋](https://shonenjumpplus.com/episode/9324146138974021341) — https://shonenjumpplus.com/episode/{id} (fixed)
-- [Bandcamp](https://bandcamp.com/EmbeddedPlayer/album=314386330/size=large/bgcol=ffffff/linkcol=0687f5/transparent=true/) — https://bandcamp.com/EmbeddedPlayer/album={id}/ (fixed, embed URL only)
-- [Speaker Deck](https://speakerdeck.com/player/923574ea8b1b487a8625ae8012497051) — https://speakerdeck.com/player/{id} (ratio, embed URL only)
+- [Apple Music](https://music.apple.com/us/album/abbey-road-remastered/1441164426) (fixed)
+  - `https://music.apple.com/{country}/album/{slug}/{id}`
+  - `https://music.apple.com/{country}/album/{slug}/{id}?i={song}`
+- [Apple Podcasts](https://podcasts.apple.com/jp/podcast/id1550243290) (fixed)
+  - `https://podcasts.apple.com/{country}/podcast/id{show}`
+  - `https://podcasts.apple.com/{country}/podcast/{slug}/id{show}?i={episode}`
+- [blueprintUE](https://blueprintue.com/blueprint/0ovgynk-/) (fixed)
+  - `https://blueprintue.com/blueprint/{id}/`
+  - `https://blueprintue.com/render/{id}/`
+- [Bluesky](https://bsky.app/profile/bsky.app/post/3n4xmoj7k2c26) (content)
+  - `https://bsky.app/profile/{handle-or-did}/post/{rkey}`
+- [Canva](https://www.canva.com/design/DAFAb626QKM/_xcjbGr8v2zIgDR86MR3TA/view) (ratio)
+  - `https://www.canva.com/design/{id}/{key}/view`
+- [CodePen](https://codepen.io/chriscoyier/pen/gfdDu) (fixed)
+  - `https://codepen.io/{user}/pen/{id}`
+- [CodeSandbox](https://codesandbox.io/s/new) (fixed)
+  - `https://codesandbox.io/s/{id}`
+- [COMIC OGYAAA!!](https://comic-ogyaaa.com/episode/12207421984660803828) (fixed)
+  - `https://comic-ogyaaa.com/episode/{id}`
+- [Desmos](https://www.desmos.com/calculator/4t8z6tvlha) (fixed)
+  - `https://www.desmos.com/calculator/{id}`
+- [Docswell](https://www.docswell.com/s/keima_napo/5PR21G-2026-04-15-222046) (ratio)
+  - `https://www.docswell.com/s/{user}/{id}-{slug}`
+  - `https://www.docswell.com/slide/{id}/embed`
+- [Figma](https://www.figma.com/design/nrPSsILSYjesyc5UHjYYa4) (fixed)
+  - `https://www.figma.com/design/{key}`
+- [GeoGebra](https://www.geogebra.org/m/aSnkRwUX) (fixed)
+  - `https://www.geogebra.org/m/{id}`
+- [GitHub Gist](https://gist.github.com/octocat/6cad326836d38bd3a7ae) (content)
+  - `https://gist.github.com/{user}/{id}`
+- [Google Docs](https://docs.google.com/document/d/e/2PACX-1vS-0YLNvxSeaMkfZKwKx9q6K4T-lTOFAQzYvuBQvMLon20Ns31EFBWlxv4VC0hgj-eVCCUl2xkLjkI3/pub) (fixed)
+  - `https://docs.google.com/document/d/e/{id}/pub`
+- [Google Forms](https://docs.google.com/forms/d/e/1FAIpQLSd4Kedm-AlsaNGAR6IhKentMQmRD9PZuVarzYTD8797mvgzGQ/viewform) (fixed)
+  - `https://docs.google.com/forms/d/e/{id}/viewform`
+- [Google Maps](https://www.google.com/maps/@35.65858,139.74543,15z) (fixed)
+  - `https://www.google.com/maps/@{lat},{lng},{zoom}z`
+  - `https://www.google.com/maps?q={lat},{lng}&z={zoom}`
+  - `https://www.google.com/maps/search/?api=1&query={lat},{lng}`
+  - `https://www.google.com/maps/@?api=1&map_action=map&center={lat},{lng}&zoom={zoom}`
+  - `https://www.google.com/maps/place/{place}/@{lat},{lng},{zoom}z/data={data}`
+  - `https://www.google.com/maps?cid={cid}`
+  - `https://www.google.com/maps?ftid={ftid}`
+  - `https://www.google.com/maps/embed?pb={pb}`
+- [Google Sheets](https://docs.google.com/spreadsheets/d/e/2PACX-1vQI-XgDRVhy1z0CSrHAvYk_Nz_6agyJQQvCCdS_hN-Vco0mUG6zYRqu-ToLAfgVMlCRRxH3YthpDSTX/pubhtml) (fixed)
+  - `https://docs.google.com/spreadsheets/d/e/{id}/pubhtml`
+- [Google Slides](https://docs.google.com/presentation/d/e/2PACX-1vTsSj-oftLksGEKTkzCoBSIpzooO61ZMGAUzoGBv7u20OzMQK8ctX3gCpWTMm4UowrrWumFrdQsY0Cd/pub) (ratio)
+  - `https://docs.google.com/presentation/d/e/{id}/pub`
+  - `https://docs.google.com/presentation/d/{id}/edit`
+  - `https://docs.google.com/presentation/d/{id}/view`
+  - `https://docs.google.com/presentation/d/{id}/preview`
+  - `https://docs.google.com/presentation/d/{id}/present`
+  - `https://docs.google.com/presentation/d/{id}/embed`
+  - `https://docs.google.com/presentation/d/e/{id}/embed`
+  - `https://docs.google.com/presentation/d/e/{id}/pubembed`
+- [Instagram](https://www.instagram.com/p/CUbHfhpswxt/) (content)
+  - `https://www.instagram.com/p/{code}/`
+  - `https://www.instagram.com/reel/{code}/`
+- [Internet Archive](https://archive.org/details/BigBuckBunny_328) (ratio)
+  - `https://archive.org/details/{id}`
+- [JSFiddle](https://jsfiddle.net/hw9rcLL8/) (fixed)
+  - `https://jsfiddle.net/{id}/`
+- [LISTEN](https://listen.style/p/akikokoe/jmvmn36q) (fixed)
+  - `https://listen.style/p/{show}/{episode}`
+- [Loom](https://www.loom.com/share/55d97a35530c4db5ab2b691514b4f39c) (ratio)
+  - `https://www.loom.com/share/{id}`
+- [Miro](https://miro.com/app/board/uXjVPZH3NrA=/) (fixed)
+  - `https://miro.com/app/board/{id}/`
+- [Mixcloud](https://www.mixcloud.com/vegarecords/blue-note-mix-by-louie-vega-january-16-17-2024/) (fixed)
+  - `https://www.mixcloud.com/{user}/{mix}/`
+- [note](https://note.com/ruindig/n/n523d7ec4d403) (content)
+  - `https://note.com/{user}/n/{key}`
+- [OpenStreetMap](https://www.openstreetmap.org/#map=15/35.66000/139.75000) (fixed)
+  - `https://www.openstreetmap.org/#map={zoom}/{lat}/{lon}`
+  - `https://www.openstreetmap.org/export/embed.html?bbox={west,south,east,north}`
+- [Our World in Data](https://ourworldindata.org/grapher/life-expectancy) (fixed)
+  - `https://ourworldindata.org/grapher/{chart}`
+- [Radiotalk](https://radiotalk.jp/talk/1442565) (fixed)
+  - `https://radiotalk.jp/talk/{id}`
+- [Scratch](https://scratch.mit.edu/projects/10015059/) (fixed)
+  - `https://scratch.mit.edu/projects/{id}/`
+- [Slides.com](https://slides.com/hakim/reveal-js) (ratio)
+  - `https://slides.com/{user}/{deck}`
+- [SlideShare](https://www.slideshare.net/slideshow/business-quotes-for-2011/6435157) (ratio)
+  - `https://www.slideshare.net/slideshow/{slug}/{id}`
+  - `https://www.slideshare.net/slideshow/embed_code/{id}`
+  - `https://www.slideshare.net/slideshow/embed_code/key/{key}`
+- [SoundCloud](https://soundcloud.com/forss/flickermood) (fixed)
+  - `https://soundcloud.com/{user}/{track}`
+- [Spotify](https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT) (fixed)
+  - `https://open.spotify.com/track/{id}`
+  - `https://open.spotify.com/album/{id}`
+  - `https://open.spotify.com/playlist/{id}`
+  - `https://open.spotify.com/show/{id}`
+  - `https://open.spotify.com/episode/{id}`
+- [StackBlitz](https://stackblitz.com/edit/angular) (fixed)
+  - `https://stackblitz.com/edit/{id}`
+- [stand.fm](https://stand.fm/episodes/640802374fb050173b3c6e97) (fixed)
+  - `https://stand.fm/episodes/{id}`
+- [TED](https://www.ted.com/talks/sir_ken_robinson_do_schools_kill_creativity) (ratio)
+  - `https://www.ted.com/talks/{slug}`
+- [TikTok](https://www.tiktok.com/@scout2015/video/6718335390845095173) (ratio)
+  - `https://www.tiktok.com/@{user}/video/{id}`
+- [Vimeo](https://vimeo.com/76979871) (ratio)
+  - `https://vimeo.com/{id}`
+- [Voicy](https://voicy.jp/channel/767/119222) (fixed)
+  - `https://voicy.jp/channel/{channel}/{id}`
+- [X](https://x.com/jack/status/20) (content)
+  - `https://x.com/{user}/status/{id}`
+  - `https://twitter.com/{user}/status/{id}`
+  - `https://mobile.twitter.com/{user}/status/{id}`
+- [YouTube](https://www.youtube.com/watch?v=jNQXAC9IVRw) (ratio)
+  - `https://www.youtube.com/watch?v={videoId}`
+  - `https://youtu.be/{videoId}`
+  - `https://www.youtube.com/shorts/{videoId}`
+  - `https://www.youtube.com/live/{videoId}`
+  - `https://www.youtube.com/embed/{videoId}`
+  - `https://www.youtube.com/playlist?list={playlistId}`
+- [くらげバンチ](https://kuragebunch.com/episode/14079602755256254898) (fixed)
+  - `https://kuragebunch.com/episode/{id}`
+- [コミックDAYS](https://comic-days.com/episode/2550912965979479118) (fixed)
+  - `https://comic-days.com/episode/{id}`
+- [コミックガルド](https://comic-gardo.com/episode/2550689798308778060) (fixed)
+  - `https://comic-gardo.com/episode/{id}`
+- [コミックトレイル](https://comic-trail.com/episode/12207421984500243856) (fixed)
+  - `https://comic-trail.com/episode/{id}`
+- [コミックボーダー](https://comicborder.com/episode/12207421984512655631) (fixed)
+  - `https://comicborder.com/episode/{id}`
+- [サンデーうぇぶり](https://www.sunday-webry.com/episode/2550689798702129315) (fixed)
+  - `https://www.sunday-webry.com/episode/{id}`
+- [ゼノンプラス](https://comic-zenon.com/episode/2550912965638305777) (fixed)
+  - `https://comic-zenon.com/episode/{id}`
+- [となりのヤングジャンプ](https://tonarinoyj.jp/episode/13932016480028985383) (fixed)
+  - `https://tonarinoyj.jp/episode/{id}`
+- [ニコニコ動画](https://www.nicovideo.jp/watch/sm9) (ratio)
+  - `https://www.nicovideo.jp/watch/{id}`
+  - `https://nico.ms/{id}`
+- [少年ジャンプ＋](https://shonenjumpplus.com/episode/9324146138974021341) (fixed)
+  - `https://shonenjumpplus.com/episode/{id}`
+- [Bandcamp](https://bandcamp.com/EmbeddedPlayer/album=314386330/size=large/bgcol=ffffff/linkcol=0687f5/transparent=true/) (fixed, embed URL only)
+  - `https://bandcamp.com/EmbeddedPlayer/album={id}/`
+- [Speaker Deck](https://speakerdeck.com/player/923574ea8b1b487a8625ae8012497051) (ratio, embed URL only)
+  - `https://speakerdeck.com/player/{id}`
 
 <!-- /providers -->
 
