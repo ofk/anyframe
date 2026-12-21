@@ -8,7 +8,7 @@ Turn a public URL into an iframe that can report its size to the parent page. Us
 
 [Create an embed](https://ofk.github.io/anyframe/) · [Supported services](https://ofk.github.io/anyframe/services/) · [Automatic resizing](https://ofk.github.io/anyframe/resize/)
 
-**Preview.** Licensed under the [MIT License](LICENSE).
+[Releases](https://github.com/ofk/anyframe/releases) · Licensed under the [MIT License](LICENSE).
 
 [Quick start](#quick-start) · [Embedding](#embedding) · [v1 contract](#v1-contract) · [Self-hosting](#self-hosting-and-compatibility) · [Verified URL examples](#verified-url-examples)
 

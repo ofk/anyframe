@@ -1,13 +1,19 @@
 # 公開・復旧・撤収
 
-正式版は未リリース。[公開プレビュー](https://ofk.github.io/anyframe/)は [GitHub Actions](../adr/0011-pages.md) から配信する。本体は [MIT ライセンス](../../LICENSE)を採用し、配信物にも同じ本文を含める。商標は未確定。公開・デプロイ・削除は各操作の明示指示を受けて行う。
+[1.1.0 を最初の正式版](../adr/0018-versioning.md)とする。[公開サイト](https://ofk.github.io/anyframe/)は [GitHub Actions](../adr/0011-pages.md) から配信する。本体は [MIT ライセンス](../../LICENSE)を採用し、配信物にも同じ本文を含める。商標は未確定。公開・デプロイ・削除は各操作の明示指示を受けて行う。
 
 ## 公開判定
 
-1. 初回実装でルート package.json の version を 1.0.0 にし、唯一の製品版として各成果物へビルド時に反映する。正式リリース宣言まで上げない。以降は SemVer。URL の v1 と message.version は契約の世代として扱う。
+1. ルート package.json の version を製品版の唯一の基準とする。SemVer に従い、互換性のある修正はパッチ、機能追加はマイナー、互換性のない変更はメジャーを上げる。npm version で --no-git-tag-version を指定して package-lock.json と同期する。URL の v1 と message.version は契約の世代であり、互換性のある更新では変えない。
 2. 第三者コード・素材の表示条件、外部通信、公開例、権利者とライセンスを確認する。秘密や個人情報を含めない。公開 URL と README・GitHub へのリンクを設定する。
 3. [全検査と受け入れ](../testing.md)を別 checkout で実施する。日英の README、トップ、高さの自動調整画面、SDK、Schema、型、マニフェスト、llms.txt と実際の通知を照合する。未確認の形式を掲載しない。
 4. [配信手順](../../README.ja.md#セルフホスト)を Fork で試し、配信先、公開ブランチ、コミット、生成物、直前の正常版、復旧担当を記録する。公開後は全公開パスの応答・内容、MIME、別 origin の表示と通知を確認する。
+
+## 正式版の公開
+
+1. 初回はプレビューのローカル main に検証済みの差分を統合して push する。以降は[作業規約](../../AGENTS.md)に従い、最新のリモート main から分岐して PR 経由で統合する。main への反映で Pages の配信が始まる。
+2. 対象コミットの Actions と Pages の反映を確認する。トップ、services、resize、v1 の HTML の version メタ要素を製品版と照合する。通知とマニフェストは契約の世代で検証する。
+3. 配信したコミットを明示し、製品版に v を付けた注釈タグ（例は v1.1.0）を作成する。そのタグだけを push し、[GitHub Releases](https://github.com/ofk/anyframe/releases) に変更点、既定動作への影響、移行手順、既知の制限を記載する。タグの参照先と公開状態を再確認する。公開済みタグは付け替えず、修正は新しい版で行う。
 
 ## 障害と復旧
 
