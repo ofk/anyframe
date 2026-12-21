@@ -29,3 +29,16 @@ it("README はサービス名から実例へリンクし、URL 形式はイン�
     );
   }
 });
+
+it("日英の README は相互にリンクし、作業用文書に依存せず同じ例を掲載する", () => {
+  const en = readFileSync("README.md", "utf8");
+  const ja = readFileSync("README.ja.md", "utf8");
+  expect(en).toContain("](README.ja.md)");
+  expect(ja).toContain("](README.md)");
+  for (const page of [en, ja]) {
+    expect(page).not.toMatch(/\]\((?:\.\/)?(?:dev|docs)\//);
+    expect(page).toContain(listing);
+  }
+  const snippets = (page: string) => page.match(/```(?:html|js)[\s\S]*?```/g);
+  expect(snippets(ja)).toEqual(snippets(en));
+});

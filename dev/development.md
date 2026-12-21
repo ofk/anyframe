@@ -33,7 +33,7 @@ Node.js と dprint は mise、npm 依存は package-lock.json で固定する。
 | dev                       | npm run dev で Vite 起動、同じ端末で Ctrl+C により停止                                                 |
 | typecheck / test          | npm run typecheck で tsc --noEmit、npm test で Vitest 単発実行と coverage                              |
 | lint / fmt / fmt:check    | 型情報付き Oxlint、dprint と Oxfmt による[担当別の整形](adr/0002-toolchain.md)、書き換えなしの整形検査 |
-| gen                       | scripts/metadata.ts を基に README を更新し、公開データをビルド                                         |
+| gen                       | scripts/metadata.ts を基に日英の README の対応サービス一覧を更新し、公開データをビルド                 |
 | build / preview           | npm run build で型検査・生成・Vite ビルド、npm run preview で dist/ 確認                               |
 | check:changed / check     | [変更範囲検査と全検査](testing.md)                                                                     |
 | test:e2e:smoke / test:e2e | 専用ブラウザで基本経路、全結合試験                                                                     |

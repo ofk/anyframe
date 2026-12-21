@@ -8,7 +8,7 @@ v1 は未リリース。対応形式は [README](../README.md)、確認範囲は
 | 判断の背景を調べる | [配信と製品境界](adr/0001-static.md)・[開発環境と品質](adr/0002-toolchain.md)・[公開契約と実装順](adr/0003-foundation.md)・[対応形式](adr/0004-providers.md)・[公式埋め込み](adr/0005-embeds.md)・[フォーム](adr/0006-forms.md) |
 | 実装を設計する     | [v1 仕様書](design/anyframe-spec.md)・[責務と拡張手順](design/architecture.md)                                                                                                                                                  |
 | 変更を検証する     | [品質・受け入れ](testing.md)                                                                                                                                                                                                    |
-| 公開を準備する     | [運用と撤収](operations/release.md)・[利用者向け手順](../docs/deployment.md)                                                                                                                                                    |
+| 公開を準備する     | [運用と撤収](operations/release.md)・[利用者向け手順](../README.ja.md#セルフホスト)                                                                                                                                             |
 
 仕様書は 2026-12-20 の実装案を基にする。変更時は判断を ADR に残し、現行設計・テスト・利用文書を同時に更新する。実装前の案と検証済み範囲を区別する。
 

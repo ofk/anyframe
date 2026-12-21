@@ -1,5 +1,7 @@
 # anyframe
 
+English · [日本語](README.ja.md)
+
 Many services. One iframe.
 
 A self-hostable static site for embedding public content and reporting its display size to the parent page.
@@ -8,12 +10,29 @@ A self-hostable static site for embedding public content and reporting its displ
 
 **Preview.** MIT is proposed, pending confirmation.
 
-- [Japanese guide](docs/README.md) · [Hosting requirements](docs/deployment.md)
-- [Development guide](dev/README.md) · [v1 specification in Japanese](dev/design/anyframe-spec.md)
+[Quick start](#quick-start) · [Embedding](#embedding) · [v1 contract](#v1-contract) · [Self-hosting](#self-hosting-and-compatibility) · [Verified URL examples](#verified-url-examples)
 
-## Integration
+## Quick start
 
-Host the embed on a separate HTTPS origin. Replace the example base URL with your deployment directory, including its trailing slash.
+1. Open the public preview or your own deployment. Paste a public HTTPS URL and select Preview, or choose a sample. Keep credentials and private links out of the input.
+2. Check the dimensions and adjust the settings available for that URL.
+3. Copy the embed URL for an existing iframe, the fixed-height HTML for a 360 px frame or the automatic HTML to resize the frame with JavaScript.
+
+A resize describes the embed box. Playback and access depend on the provider. Third parties may use storage or make network requests.
+
+### Find a service
+
+Search `/services/` by service name, domain or URL pattern. Select a sample to open the generator with its URL, preview and code in the same tab. Only registered sample IDs such as `?sample=spotify-playlist` trigger automatic previews. The directory also links to the automatic height comparison and the machine-readable `/v1/providers.json`.
+
+Use the public content URL where possible. For entries marked “embed URL only”, the directory shows the original page for reference (`originalUrl` in the JSON). To embed the content, copy the iframe src from the provider’s embed code into the same `url` parameter. Paste only the URL.
+
+### Compare automatic resizing
+
+Open `/resize/` to compare the SDK with a manual receiver. Choose a service and drag the width slider. At 320 px wide, YouTube defaults to 180 px high while CodePen stays at 400 px. Each frame shows its last ten messages. Expand the invalid URL example to inspect the fallback. YouTube is the default. Share the current selection with a link such as `/resize/?provider=codepen`.
+
+## Embedding
+
+Host the embed on a separate HTTPS origin. Replace the example base URL with your deployment directory, including its trailing slash. Encode the original URL once with `URLSearchParams`.
 
 ```js
 const embed = new URL("./v1/", "https://embed.example.com/anyframe/");
@@ -23,29 +42,127 @@ embed.hash = new URLSearchParams({
 }).toString();
 ```
 
-For automatic resizing, follow the [receiver example](dev/design/anyframe-spec.md#9-利用側の契約). Derive the expected origin and ID from the planned embed URL. Register the listener before assigning the URL and inserting the frame. Verify both origin and source, then validate the message and bound the height. The optional SDK handles these checks. A resize describes the embed box. Playback and access to third-party content depend on the provider. Keep secrets out of URLs. Third parties may use storage or make network requests.
+### Fixed height
 
-See the specification for [parameters](dev/design/anyframe-spec.md#5-呼び出し仕様), [provider formats](dev/design/anyframe-spec.md#6-provider), [events and errors](dev/design/anyframe-spec.md#8-通知-api子から親) and [versioning](dev/design/anyframe-spec.md#33-バージョニング).
+```html
+<iframe title="Embedded content" src="https://embed.example.com/v1/#url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DjNQXAC9IVRw"
+  sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation"
+  allow="fullscreen; encrypted-media; picture-in-picture" referrerpolicy="no-referrer"
+  loading="lazy" style="display:block;width:100%;height:360px;border:0"></iframe>
+```
+
+### Automatic height
+
+Run the following in a module using `embed` from above. The SDK checks the sender and message contents. Register it before assigning the URL and inserting the frame so that early messages reach the receiver.
+
+```js
+const frame = document.createElement("iframe");
+frame.title = "Embedded content";
+frame.sandbox.value = "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation";
+frame.allow = "fullscreen; encrypted-media; picture-in-picture";
+frame.referrerPolicy = "no-referrer";
+frame.style.cssText = "display:block;width:100%;height:360px;border:0";
+const { attachResize } = await import(new URL("resize.js", embed).href);
+const detach = attachResize(frame, { src: embed.href, maxHeight: 4000 });
+frame.src = embed.href;
+document.body.append(frame);
+```
+
+Call `detach()` before removal and recreate the frame when changing the target. To receive resize messages manually, replace the import and attach lines with the following.
+
+```js
+function receive(event) {
+  const m = event.data;
+  if (event.origin !== embed.origin || event.source !== frame.contentWindow) return;
+  if (!m || m.source !== "embed" || m.version !== 1 || m.id !== "video-1") return;
+  if (m.type === "resize" && Number.isSafeInteger(m.height) && m.height > 0 && m.height <= 4000)
+    frame.style.height = m.height + "px";
+}
+window.addEventListener("message", receive);
+const detach = () => window.removeEventListener("message", receive);
+```
+
+### Identify multiple frames
+
+The generator omits `id` from URLs and both HTML formats. The preview uses `id=preview` internally. To distinguish multiple frames, append `&id=video-1` or `&id=video-2` to the generated URL fragment before registering each receiver. Use `&amp;id=video-1` in an HTML attribute. Without an ID, the message field `id` defaults to null. Use 1–64 ASCII letters, digits, underscores or hyphens. It identifies a frame and grants no privileges.
+
+```js
+const src = new URL("https://embed.example.com/v1/#url=https%3A%2F%2Fyoutu.be%2FjNQXAC9IVRw");
+const params = new URLSearchParams(src.hash.slice(1));
+params.set("id", "video-1");
+src.hash = params.toString();
+```
+
+Pass the updated URL to both the SDK and the iframe. A manual receiver must check the expected ID after verifying the origin and source. Match `null` when no ID is set.
+
+## v1 contract
+
+- `url` is required (HTTPS, up to 8192 characters, no credentials or custom ports). First value wins. Invalid optional values are ignored.
+- `id` identifies a frame. See [Identify multiple frames](#identify-multiple-frames).
+- `theme` accepts light, dark or auto (default). `lang` accepts a language tag and defaults to the browser language. X receives both settings. Google Maps uses the language and optional region when generating a new embed. A supplied pb keeps its own settings.
+- `height` overrides fixed embeds (integer 1–4000 px). `ratio` overrides width divided by height (0.25–4, default 16:9, TikTok 9:16, Docswell 4:3). Content embeds use the measured wrapper. Width-limited cards are centered. When the available card width changes, note reloads to report its new height. Fixed embeds such as Google Forms may still have internal whitespace or scrolling.
+
+All messages carry source "embed", version 1, id and type. See the deployed `v1/schema.json` and `v1/types.d.ts` for the full contract.
+
+| Event       | Timing and fields                                                                                                           |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------- |
+| ready       | Once before initialization. Includes provider and sizing, plus ratio or recommendedHeight when applicable.                  |
+| rendered    | Initialization finished for provider.                                                                                       |
+| resize      | Positive integer width and height in CSS pixels, initially and on change, including fallback content. May precede rendered. |
+| unsupported | Missing, unsafe or unsupported target.                                                                                      |
+| error       | Detected initialization failure. Code is load_failed, not_found, timeout (10 seconds), rate_limited or config_required.     |
+
+Handle unsupported, error and excess height with a safe link or alternate UI. Host widgets on a dedicated origin separate from authenticated apps. Same-origin previews do not offer complete isolation. Provider outages and browser policies may affect results.
+
+## Self-hosting and compatibility
+
+Build with Node.js 24.24.0, npm 11.21.3 and a POSIX shell. The static host does not need Node.js.
+
+1. Fork or clone the repository. Run `npm ci`, then `npm run build`. Preview with `DEV_SLOT=0 npm run preview` on port 28401.
+2. For GitHub Pages, enable Actions on the fork, select [GitHub Actions as the source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) and push to `main` or run the GitHub Pages workflow on `main`. On other HTTPS static hosts, publish the contents of `dist/` including dotfiles. Serve each directory's index.html and preserve relative paths.
+3. Replace the example base URL with the deployment directory, including its trailing slash. Use a separate origin for embeds, especially when hosting authenticated apps. Paths alone do not isolate origins.
+4. Check that all public paths work under your deployment prefix and that response headers allow embedding. Serve modules with a JavaScript MIME type. If cross-origin module requests are unavailable, host the SDK on the parent site or use the manual receiver.
+5. Verify notifications, fallback UI and external requests from a parent on another origin. Keep v1 assets available when introducing v2.
+
+For Cloudflare Pages, Netlify or Vercel, set the build command to `npm run build` and the output directory to `dist`. On hosts without directory indexes, map trailing slashes to index.html. To separate preview and embed origins, set `VITE_EMBED_URL` to a trusted absolute HTTPS URL ending in `/v1/` at build time.
 
 ## Development environment
 
-Node.js 24.24.0 and npm 11.21.3 for development and builds only. The stack uses strict TypeScript, Vite, Vitest and Playwright. See the [setup plan](dev/development.md) and [provider checklist](dev/design/architecture.md). Run `npm ci`, then `npm run build`. Preview with `DEV_SLOT=0 npm run preview` on port 28401. For development set DEV_SLOT and run `npm run dev`, `npm run typecheck` and `npm test`. Use `mise run check` and `mise run test:e2e` after setup.
+The stack uses strict TypeScript, Vite, Vitest and Playwright. Set `DEV_SLOT` and run `npm run dev`, `npm run typecheck` and `npm test`. After setting up mise, run `mise run check` and `mise run test:e2e`.
 
 ## Verified URL examples
 
-Search `/services/` by service name, domain or URL pattern. Select a sample to open the generator with its URL, preview and code in the same tab. Only registered sample IDs such as `?sample=spotify-playlist` trigger automatic previews. The directory also links to the automatic height comparison and the machine-readable `/v1/providers.json`.
+### Choosing a URL
 
-Use the public content URL where possible. For entries marked “embed URL only”, the directory shows the original page for reference (`originalUrl` in the JSON). To embed the content, copy the iframe src from the provider’s embed code into the same `url` parameter. Paste only the URL.
-
-Google Slides accepts published links ending in `/pub` and publicly shared presentations ending in `/edit`. SlideShare accepts slideshow links ending in a numeric ID. OpenStreetMap converts `#map=zoom/lat/lon` to bounds using the actual iframe dimensions at first display. Subsequent resizes preserve the map’s current pan and zoom. All three still accept their embed URLs.
+Niconico accepts watch pages and `nico.ms` links. Use article URLs for note and either presentation or embed URLs for Docswell. Google Slides accepts published links ending in `/pub` and publicly shared presentations ending in `/edit`. SlideShare accepts slideshow links ending in a numeric ID. OpenStreetMap converts `#map=zoom/lat/lon` to bounds using the actual iframe dimensions at first display. Subsequent resizes preserve the map’s current pan and zoom. Google Slides, SlideShare and OpenStreetMap also accept their embed URLs.
 
 Google Maps uses the initial iframe height to convert a map center and zoom into a shared embed. A coordinate search adds a pin. The directory also includes satellite and facility examples. This conversion depends on an undocumented format. For shortened links, directions, or unsupported locations, use the iframe URL from Share → Embed a map.
 
-For Google Forms, use the published respondent link ending in `/viewform`. The generated iframe adds `allow-forms` only for this provider. Add that sandbox token to your own outer iframe when embedding forms. Pre-filled values are dropped. Short links such as forms.gle and TikTok share redirects must be opened first.
+Google Maps accepts `/maps/@35.65858,139.74543,15z` for a center and zoom or `/maps/search/?api=1&query=35.65858,139.74543` for a pin at zoom 15. For satellite imagery use `map_action=map` with `basemap=satellite`. Use a CID, FTID or place URL with identifiers for a facility. Google controls the card details and final zoom.
+
+Use published Google Docs links ending in `/pub` and Sheets links ending in `/pubhtml`. Edit links are unsupported. For comics use a single episode URL. Speaker Deck and Bandcamp albums require the iframe URL. Direct media and GitHub file URLs are unsupported.
+
+### Video and audio
 
 For local Niconico playback, use localhost. The player may return HTTP 403 on 127.0.0.1.
 
-Select a service name to open a real example. In the URL patterns, replace placeholders such as `{id}` with values from your content URL.
+- YouTube accepts playlist links or a video with a list ID. TikTok uses the official player at up to 360 px wide. The player may display an app prompt. Instagram supports posts and reels.
+- Apple Podcasts accepts shows and episodes (the i parameter selects the episode). Spotify accepts tracks, albums, playlists, shows and episodes. Use a stand.fm episode page for a single broadcast.
+- YouTube accepts integer seconds in start or t. Gist accepts file and runs the official script in a sandbox. Bluesky handles are resolved through the public Bluesky API. Bluesky, Instagram and note resize when their frames report a height.
+
+Use `?i=` with an Apple Music album to select a track. Use individual broadcasts for Voicy, Radiotalk and LISTEN. Open TikTok short links in a browser first. With no explicit height, stand.fm uses 219 px below 480 px wide and 182 px otherwise.
+
+### Google Forms
+
+For Google Forms, use the published respondent link ending in `/viewform`. The generated iframe adds `allow-forms` only for this provider. Add that sandbox token to your own outer iframe when embedding forms. Pre-filled values are dropped. Open short links in a browser first. Submitting a preview sends a real response. The default height is 1200 px, or 1560 px at widths up to 480 px.
+
+### CodePen and Figma
+
+CodePen accepts default-tab (html, css, js, result or a code tab paired with result). Figma design links may include a file name and a numeric node-id such as 123-45. Try `resize/?provider=codepen` or `resize/?provider=figma`. Both default to a fixed height (400 and 520 px respectively). Provider policies may block requests in some browsers. Figma share tokens are discarded.
+
+### URL patterns by service
+
+Select a service name to open a real example. In the URL patterns, replace placeholders such as `{id}` with values from your content URL. Sizing follows a fixed height (`fixed`), an aspect ratio (`ratio`) or the measured wrapper (`content`).
 
 <!-- providers -->
 
@@ -193,71 +310,3 @@ Select a service name to open a real example. In the URL patterns, replace place
   - `https://speakerdeck.com/player/{id}`
 
 <!-- /providers -->
-
-## Embedding
-
-Open the generator, choose a sample or submit an HTTPS URL and copy the desired snippet. Input goes into the fragment exactly once. Recreate the frame when changing it. A minimal fixed-height example follows.
-
-```html
-<iframe title="Embedded content" src="https://embed.example.com/v1/#url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DjNQXAC9IVRw"
-  sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation"
-  allow="fullscreen; encrypted-media; picture-in-picture" referrerpolicy="no-referrer"
-  loading="lazy" style="display:block;width:100%;height:360px;border:0"></iframe>
-```
-
-For automatic height, use the URL created under Integration and run the following in a module. The host must allow cross-origin module requests.
-
-```js
-const frame = document.createElement("iframe");
-frame.title = "Embedded content";
-frame.sandbox.value = "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation";
-frame.allow = "fullscreen; encrypted-media; picture-in-picture";
-frame.referrerPolicy = "no-referrer";
-frame.style.cssText = "display:block;width:100%;height:360px;border:0";
-const { attachResize } = await import(new URL("resize.js", embed).href);
-const detach = attachResize(frame, { src: embed.href, maxHeight: 4000 });
-frame.src = embed.href;
-document.body.append(frame);
-```
-
-Call `detach()` before removal. To receive resize messages manually, replace the import and attach lines with the following.
-
-```js
-function receive(event) {
-  const m = event.data;
-  if (event.origin !== embed.origin || event.source !== frame.contentWindow) return;
-  if (!m || m.source !== "embed" || m.version !== 1 || m.id !== "video-1") return;
-  if (m.type === "resize" && Number.isSafeInteger(m.height) && m.height > 0 && m.height <= 4000)
-    frame.style.height = m.height + "px";
-}
-window.addEventListener("message", receive);
-const detach = () => window.removeEventListener("message", receive);
-```
-
-## v1 contract
-
-CodePen accepts default-tab (html, css, js, result or a code tab paired with result). Figma design links may include a file name and a numeric node-id such as 123-45. Try resize/?provider=codepen or resize/?provider=figma. Both default to a fixed height (400 and 520 px respectively). Provider policies may block requests in some browsers.
-
-- `url` is required (HTTPS, up to 8192 characters, no credentials or custom ports). First value wins. Invalid optional values are ignored.
-- The generator omits `id` from URLs and both HTML formats. The preview uses `id=preview` internally. To distinguish multiple frames, append `&id=video-1` or `&id=video-2` to the generated URL fragment before registering each receiver. Use `&amp;id=video-1` in an HTML attribute. Without an ID, the message field `id` defaults to null. Use 1–64 ASCII letters, digits, underscores or hyphens. It identifies a frame and grants no privileges.
-- `theme` accepts light, dark or auto (default). `lang` accepts a language tag and defaults to the browser language. X receives both settings. Google Maps uses the language and optional region when generating a new embed. A supplied pb keeps its own settings.
-- `height` overrides fixed embeds (integer 1–4000 px). `ratio` overrides width divided by height (0.25–4, default 16:9, TikTok 9:16, Docswell 4:3). Content embeds use the measured wrapper. Width-limited cards are centered. When the available card width changes, note reloads to report its new height. Fixed embeds such as Google Forms may still have internal whitespace or scrolling.
-- YouTube accepts playlist links or a video with a list ID. TikTok uses the official player at up to 360 px wide. The player may display an app prompt. Instagram supports posts and reels.
-- Apple Podcasts accepts shows and episodes (the i parameter selects the episode). Spotify accepts tracks, albums, playlists, shows and episodes. Use a stand.fm episode page for a single broadcast.
-- YouTube accepts integer seconds in start or t. Gist accepts file and runs the official script in a sandbox. Bluesky handles are resolved through the public Bluesky API. Bluesky, Instagram and note resize when their frames report a height.
-
-All messages carry source "embed", version 1, id and type. See the deployed `v1/schema.json` and `v1/types.d.ts` for the full contract.
-
-| Event       | Timing and fields                                                                                                           |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------- |
-| ready       | Once before initialization. Includes provider and sizing, plus ratio or recommendedHeight when applicable.                  |
-| rendered    | Initialization finished for provider.                                                                                       |
-| resize      | Positive integer width and height in CSS pixels, initially and on change, including fallback content. May precede rendered. |
-| unsupported | Missing, unsafe or unsupported target.                                                                                      |
-| error       | Detected initialization failure. Code is load_failed, not_found, timeout (10 seconds), rate_limited or config_required.     |
-
-Handle unsupported, error and excess height with a safe link or alternate UI. Host widgets on a dedicated origin separate from authenticated apps. Same-origin previews do not offer complete isolation. Provider outages and browser policies may affect results.
-
-## Self-hosting and compatibility
-
-For GitHub Pages, select GitHub Actions as the source and push to `main` or run the GitHub Pages workflow on `main`. On other HTTPS static hosts, publish the contents of `dist/` including dotfiles and enable directory indexes. Preserve relative paths. Open `/resize/` to compare SDK and manual resizing for the same sample. Select a provider and drag the width slider to see the dimensions and inspect the last ten messages in each frame. YouTube is the default. Share a selection with a link such as `/resize/?provider=codepen`. Validate from a different origin before deployment. Set VITE_EMBED_URL to a trusted absolute HTTPS v1 directory with a trailing slash at build time to separate preview and embed origins. Keep v1 assets when introducing breaking changes under v2.

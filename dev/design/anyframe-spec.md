@@ -130,6 +130,7 @@ anyframe/
 ├── tsconfig.json
 ├── vite.config.ts
 ├── README.md
+├── README.ja.md
 └── LICENSE
 ```
 
@@ -594,7 +595,7 @@ v1 では親から子への独自 message API を設けない。
 
 ## 12. README と機械可読データ
 
-README は利用者と AI の双方が読みやすいよう、英語を基本にし、日本語の利用ガイドも用意する方針とする。実装した API と記載内容が一致することをテストする。
+利用者向けの README.md（英語）と README.ja.md（日本語）は相互にリンクし、作業用の dev/ を参照せずに利用できる構成にする。実装した API と記載内容が一致することをテストする。
 
 含める項目:
 
