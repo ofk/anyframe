@@ -20,3 +20,5 @@
 - 埋め込み HTML 冒頭の CSP は default-src 'none' から必要な送信先だけを許可する。第11章の例は検証用。inline script、eval、top navigation を許可しない。外側の no-referrer と内側の strict-origin-when-cross-origin を区別する。安全な代替リンクだけを _blank、noopener noreferrer で開く。
 - [受け入れ試験](../testing.md)後、検証済み形式だけを登録メタデータからトップの例・README 対応表・providers.json に出力する。urlPatterns は説明用。照合ロジックを代替しない。
 - schema.json、types.d.ts、SDK、llms.txt、両言語の利用例を同じ変更で検証する。生成物は生成元から更新する。未検証の表示成功や内側文書の高さを保証しない。
+
+追加・変更は[サービス単位の受け入れ手順](../testing.md#サービス単位の受け入れ手順)に従う。複数の実例、初期値の根拠、共通処理への影響を確認する。
