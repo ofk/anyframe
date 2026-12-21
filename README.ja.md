@@ -2,7 +2,7 @@
 
 [English](README.md) · 日本語
 
-動画や投稿などの公開 URL から、サイトに貼れる埋め込みコードを作成します。埋め込みの幅と高さを親ページに通知できる静的サイトです。自分のサーバーでも配信できます。
+動画や投稿などの公開 URL から、サイトに貼れる埋め込みコードを作成します。埋め込みの幅と高さを親ページに通知できる静的サイトです。[GitHub Pages の公開版](https://ofk.github.io/anyframe/)はインストール不要で、そのまま利用できます。ドメインや更新時期を自分で管理したい場合は[セルフホスト](#セルフホスト)もできます。
 
 [埋め込みコードを作成](https://ofk.github.io/anyframe/) · [対応サービス](https://ofk.github.io/anyframe/services/) · [高さの自動調整](https://ofk.github.io/anyframe/resize/)
 
@@ -12,23 +12,23 @@
 
 ## 使い方
 
-1. 公開プレビューか自分の配信先で URL を入力し、「Preview」を押します。サンプルを選ぶと入力からプレビューまで自動で進みます。
+1. [コード生成画面](https://ofk.github.io/anyframe/)に公開 HTTPS URL を入力し、「Preview」を押します。サンプルを選ぶと入力からプレビューまで自動で進みます。
 2. 幅と高さを確認します。選んだ URL で使える設定だけが表示されます。認証情報や限定共有用の秘密を含む URL は入力しないでください。
-3. iframe の `src` だけが必要なら「Embed URL」、高さを360pxに固定するなら「HTML (fixed height)」、内容に合わせるなら「HTML (auto-resize)」を選び、コピーします。
+3. iframe の `src` だけが必要なら「Embed URL」、高さを360pxに固定するなら「HTML (fixed height)」、内容に合わせるなら「HTML (auto-resize)」を選び、「Copy」でコピーして自分のサイトに貼り付けます。
 
 高さは anyframe 内の表示領域を表します。外部動画の再生可否や内側のページ全体の高さは保証できません。第三者の通信や Cookie 利用が発生する場合があります。非公開コンテンツの制限は回避できません。
 
 ### 対応サービスを調べる
 
-ヘッダーの「Services」（`./services/`）から、サービス名・ドメイン・URL 形式で検索できます。通常の URL と埋め込み専用 URL は別々に掲載しています。複数のサンプルで内容の長さや形式による違いを比較できます。「Try an example」や「Try a playlist」を押すと、同じタブでコード生成画面に戻り、URL の入力、プレビュー、コード生成まで自動で進みます。各サービスの「Test resizing」から SDK を使う場合と使わない場合を比較できます。
+ヘッダーの[Services](https://ofk.github.io/anyframe/services/)から、サービス名・ドメイン・URL 形式で検索できます。通常の URL と埋め込み専用 URL は別々に掲載しています。複数のサンプルで内容の長さや形式による違いを比較できます。「Try an example」や「Try a playlist」を押すと、同じタブでコード生成画面に戻り、URL の入力、プレビュー、コード生成まで自動で進みます。各サービスの「Test resizing」から SDK を使う場合と使わない場合を比較できます。
 
-埋め込み専用 URL が必要なサービスには、サンプルの元ページも掲載しています。「Original page (for reference only)」は別タブで開きます。プログラムで利用する場合は「Service list (JSON)」から `v1/providers.json` を参照してください。
+埋め込み専用 URL が必要なサービスには、サンプルの元ページも掲載しています。「Original page (for reference only)」は別タブで開きます。プログラムで利用する場合は[Service list (JSON)](https://ofk.github.io/anyframe/v1/providers.json) を参照してください。
 
 自動プレビューは `?sample=spotify-playlist` などの登録済みサンプル ID に限ります。
 
 ### 高さの自動調整
 
-コードを生成するときはトップページを使います。埋め込み先での高さ調整を検証するときは、ヘッダーの「Auto-resize」（`./resize/`）を開いてください。
+コードを生成するときはトップページを使います。埋め込み先での高さ調整を検証するときは、ヘッダーの[Auto-resize](https://ofk.github.io/anyframe/resize/)を開いてください。
 
 1. サービスを選びます。最初は YouTube が表示されます。選択した状態は URL に反映されるので、同じサンプルへのリンクを共有できます。
 2. スライダーで両方の枠の幅を変えます。SDK による自動調整と、親ページが通知を検証して高さを設定する手動受信を比較できます。YouTube で幅を320pxにすると高さは180pxです。固定高の CodePen では高さは400pxのままです。
@@ -36,10 +36,12 @@
 
 ## 埋め込み
 
-本番では埋め込みページを親ページや認証アプリと別のオリジンに置きます。例の URL は末尾にスラッシュを付けた配信先に置き換えてください。元の URL は `URLSearchParams` で一度だけエンコードします。
+以下の例は GitHub Pages の公開版を使います。[固定高の HTML](#高さを固定する) はそのままページに貼り付けられます。[高さを自動調整する](#高さを自動調整する)場合は、iframe と同じ配信先から SDK を読み込みます。
+
+JavaScript で iframe の URL を組み立てる場合は、配信先のディレクトリをベース URL にします。元の URL は `URLSearchParams` で一度だけエンコードします。
 
 ```js
-const embed = new URL("./v1/", "https://embed.example.com/anyframe/");
+const embed = new URL("./v1/", "https://ofk.github.io/anyframe/");
 embed.hash = new URLSearchParams({
   url: "https://www.youtube.com/watch?v=jNQXAC9IVRw",
   id: "video-1",
@@ -49,7 +51,7 @@ embed.hash = new URLSearchParams({
 ### 高さを固定する
 
 ```html
-<iframe title="Embedded content" src="https://embed.example.com/v1/#url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DjNQXAC9IVRw"
+<iframe title="Embedded content" src="https://ofk.github.io/anyframe/v1/#url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DjNQXAC9IVRw"
   sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation"
   allow="fullscreen; encrypted-media; picture-in-picture" referrerpolicy="no-referrer"
   loading="lazy" style="display:block;width:100%;height:360px;border:0"></iframe>
@@ -93,7 +95,7 @@ const detach = () => window.removeEventListener("message", receive);
 複数の枠を区別するには、生成した URL の末尾（`#` 以降）に `&id=video-1`、`&id=video-2` のように枠ごとに異なる値を付けます。HTML の src 属性では `&amp;id=video-1` と書きます。使える文字は半角英数字、ハイフン、アンダースコアで、長さは1〜64文字です。
 
 ```js
-const src = new URL("https://embed.example.com/v1/#url=https%3A%2F%2Fyoutu.be%2FjNQXAC9IVRw");
+const src = new URL("https://ofk.github.io/anyframe/v1/#url=https%3A%2F%2Fyoutu.be%2FjNQXAC9IVRw");
 const params = new URLSearchParams(src.hash.slice(1));
 params.set("id", "video-1");
 src.hash = params.toString();
@@ -108,7 +110,7 @@ SDK には設定後の `src.href` を渡し、同じ値を iframe に指定し�
 - `theme` は `light`、`dark`、`auto`（既定）です。`lang` は言語タグで、省略時はブラウザの言語を使います。X は両方を、Google マップの新規変換は言語と地域を参照します。
 - `height` は固定高の上書き用で1〜4000pxの整数です。`ratio` は幅を高さで割った値で0.25〜4を指定します。既定は16:9、TikTok は9:16、Docswell は4:3です。内容に合わせる場合は外枠を計測します。固定高の枠には余白やスクロールが残る場合があります。
 
-通知には `source`（`embed`）、`version`（1）、`id`、`type` が含まれます。配信先の `v1/schema.json` と `v1/types.d.ts` で型を確認できます。
+通知には `source`（`embed`）、`version`（1）、`id`、`type` が含まれます。[JSON スキーマ](https://ofk.github.io/anyframe/v1/schema.json)と [TypeScript の型定義](https://ofk.github.io/anyframe/v1/types.d.ts) で型を確認できます。
 
 | イベント    | タイミングと内容                                                                                                             |
 | ----------- | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -126,7 +128,7 @@ Node.js 24.24.0、npm 11.21.3 と POSIX シェルを使います。ホスト側�
 
 1. リポジトリを Fork または複製し、対象の版を checkout します。指定版の Node.js と npm で `npm ci`、`npm run build` を実行します。`DEV_SLOT=0 npm run preview`（ポート28401）で生成結果を確認します。
 2. GitHub Pages では Settings → Pages で[公開元](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)を GitHub Actions に設定します。Fork 先では Actions を有効にしてください。main に push するか Actions で「GitHub Pages」を選び、main から実行すると、検査後に `dist/` の内容が配信されます。ほかの静的ホストでは同じ内容を配信し、各ディレクトリの index.html を返してください。
-3. HTTPS の公開先を確認し、例のベース URL を末尾スラッシュ付きで置き換えます。埋め込み先は利用ページや認証アプリと別 origin にします。同じホストのパス違いでは分離できません。
+3. 自分の配信先でコード生成画面を開くと、その配信先を使ったコードを生成できます。上の例を使う場合は、`https://ofk.github.io/anyframe/` を自分の配信先の URL に末尾のスラッシュを含めて置き換えます。その後の `v1/` は残します。埋め込み先は利用ページや認証アプリと別 origin にします。同じホストのパス違いでは分離できません。
 4. 公開パスをサブパス下でも確認します。外部からの埋め込みをヘッダーで遮断していないか確認します。SDK のモジュール読み込みに必要な CORS を設定できない場合は利用側で SDK を配信するか手動で受信します。
 5. 別 origin の親から実際に埋め込み、通知、失敗表示、外部通信を確認します。旧版の URL と参照アセットを更新時にも維持します。
 

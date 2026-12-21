@@ -4,7 +4,7 @@ English · [日本語](README.ja.md)
 
 Many services. One iframe.
 
-A self-hostable static site for embedding public content and reporting its display size to the parent page.
+Turn a public URL into an iframe that can report its size to the parent page. Use [anyframe on GitHub Pages](https://ofk.github.io/anyframe/) without installing anything, or [host your own copy](#self-hosting-and-compatibility) to control the domain and updates.
 
 [Create an embed](https://ofk.github.io/anyframe/) · [Supported services](https://ofk.github.io/anyframe/services/) · [Automatic resizing](https://ofk.github.io/anyframe/resize/)
 
@@ -14,28 +14,30 @@ A self-hostable static site for embedding public content and reporting its displ
 
 ## Quick start
 
-1. Open the public preview or your own deployment. Paste a public HTTPS URL and select Preview, or choose a sample. Keep credentials and private links out of the input.
+1. Open the [embed generator](https://ofk.github.io/anyframe/). Paste a public HTTPS URL and select Preview, or choose a sample. Keep credentials and private links out of the input.
 2. Check the dimensions and adjust the settings available for that URL.
-3. Choose **Embed URL** for an existing iframe, **HTML (fixed height)** for a 360 px frame or **HTML (auto-resize)** to adjust the height with JavaScript. Select **Copy**.
+3. Choose **Embed URL** for an existing iframe, **HTML (fixed height)** for a 360 px frame or **HTML (auto-resize)** to adjust the height with JavaScript. Select **Copy** and paste the result into your site.
 
 A resize describes the embed box. Playback and access depend on the provider. Third parties may use storage or make network requests.
 
 ### Find a service
 
-Search `/services/` by service name, domain or URL pattern. Use the different samples to compare content lengths and formats. Select a sample to open the generator with its URL, preview and code in the same tab. Only registered sample IDs such as `?sample=spotify-playlist` trigger automatic previews. The directory also links to the automatic height comparison and the machine-readable `/v1/providers.json`.
+Search [Supported services](https://ofk.github.io/anyframe/services/) by service name, domain or URL pattern. Use the different samples to compare content lengths and formats. Select a sample to open the generator with its URL, preview and code in the same tab. Only registered sample IDs such as `?sample=spotify-playlist` trigger automatic previews. The directory also links to the automatic height comparison and the machine-readable [service list](https://ofk.github.io/anyframe/v1/providers.json).
 
 Use the public content URL where possible. For entries marked “embed URL only”, the directory shows the original page for reference (`originalUrl` in the JSON). To embed the content, copy the iframe src from the provider’s embed code into the same `url` parameter. Paste only the URL.
 
 ### Compare automatic resizing
 
-Open `/resize/` to compare the SDK with a manual receiver. Choose a service and drag the width slider. At 320 px wide, YouTube defaults to 180 px high while CodePen stays at 400 px. Each frame shows its last ten messages. Expand the invalid URL example to inspect the fallback. YouTube is the default. Share the current selection with a link such as `/resize/?provider=codepen`.
+Open [Auto-resize](https://ofk.github.io/anyframe/resize/) to compare the SDK with a manual receiver. Choose a service and drag the width slider. At 320 px wide, YouTube defaults to 180 px high while CodePen stays at 400 px. Each frame shows its last ten messages. Expand the invalid URL example to inspect the fallback. YouTube is the default. Share the current selection with a link such as [the CodePen comparison](https://ofk.github.io/anyframe/resize/?provider=codepen).
 
 ## Embedding
 
-Host the embed on a separate HTTPS origin. Replace the example base URL with your deployment directory, including its trailing slash. Encode the original URL once with `URLSearchParams`.
+The examples below use the public deployment. You can paste the [fixed-height HTML](#fixed-height) directly into your page. For [automatic height](#automatic-height), the SDK loads from the same deployment as the iframe.
+
+To build the iframe URL in JavaScript, use the deployment directory as the base. Encode the original URL once with `URLSearchParams`.
 
 ```js
-const embed = new URL("./v1/", "https://embed.example.com/anyframe/");
+const embed = new URL("./v1/", "https://ofk.github.io/anyframe/");
 embed.hash = new URLSearchParams({
   url: "https://www.youtube.com/watch?v=jNQXAC9IVRw",
   id: "video-1",
@@ -45,7 +47,7 @@ embed.hash = new URLSearchParams({
 ### Fixed height
 
 ```html
-<iframe title="Embedded content" src="https://embed.example.com/v1/#url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DjNQXAC9IVRw"
+<iframe title="Embedded content" src="https://ofk.github.io/anyframe/v1/#url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DjNQXAC9IVRw"
   sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation"
   allow="fullscreen; encrypted-media; picture-in-picture" referrerpolicy="no-referrer"
   loading="lazy" style="display:block;width:100%;height:360px;border:0"></iframe>
@@ -87,7 +89,7 @@ const detach = () => window.removeEventListener("message", receive);
 The generator omits `id` from URLs and both HTML formats. The preview uses `id=preview` internally. To distinguish multiple frames, append `&id=video-1` or `&id=video-2` to the generated URL fragment before registering each receiver. Use `&amp;id=video-1` in an HTML attribute. Without an ID, the message field `id` defaults to null. Use 1–64 ASCII letters, digits, underscores or hyphens. It identifies a frame and grants no privileges.
 
 ```js
-const src = new URL("https://embed.example.com/v1/#url=https%3A%2F%2Fyoutu.be%2FjNQXAC9IVRw");
+const src = new URL("https://ofk.github.io/anyframe/v1/#url=https%3A%2F%2Fyoutu.be%2FjNQXAC9IVRw");
 const params = new URLSearchParams(src.hash.slice(1));
 params.set("id", "video-1");
 src.hash = params.toString();
@@ -102,7 +104,7 @@ Pass the updated URL to both the SDK and the iframe. A manual receiver must chec
 - `theme` accepts light, dark or auto (default). `lang` accepts a language tag and defaults to the browser language. X receives both settings. Google Maps uses the language and optional region when generating a new embed. A supplied pb keeps its own settings.
 - `height` overrides fixed embeds (integer 1–4000 px). `ratio` overrides width divided by height (0.25–4, default 16:9, TikTok 9:16, Docswell 4:3). Content embeds use the measured wrapper. Width-limited cards are centered. A note card starts at 200px and adjusts to the reported height. After a width change settles, a hidden frame loads the article again to measure it while the original card stays visible. Fixed embeds such as Google Forms may still have internal whitespace or scrolling.
 
-All messages carry source "embed", version 1, id and type. See the deployed `v1/schema.json` and `v1/types.d.ts` for the full contract.
+All messages carry source "embed", version 1, id and type. See the [JSON schema](https://ofk.github.io/anyframe/v1/schema.json) and [TypeScript types](https://ofk.github.io/anyframe/v1/types.d.ts) for the full contract.
 
 | Event       | Timing and fields                                                                                                           |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -120,7 +122,7 @@ Build with Node.js 24.24.0, npm 11.21.3 and a POSIX shell. The static host does 
 
 1. Fork or clone the repository. Run `npm ci`, then `npm run build`. Preview with `DEV_SLOT=0 npm run preview` on port 28401.
 2. For GitHub Pages, enable Actions on the fork, select [GitHub Actions as the source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) and push to `main` or run the GitHub Pages workflow on `main`. On other HTTPS static hosts, publish the contents of `dist/` including dotfiles. Serve each directory's index.html and preserve relative paths.
-3. Replace the example base URL with the deployment directory, including its trailing slash. Use a separate origin for embeds, especially when hosting authenticated apps. Paths alone do not isolate origins.
+3. Open the generator on your own deployment to create code that uses your host. In the examples above, replace `https://ofk.github.io/anyframe/` with your deployment directory, including the trailing slash. Keep `v1/` after that directory. Use a separate origin for embeds, especially when hosting authenticated apps. Paths alone do not isolate origins.
 4. Check that all public paths work under your deployment prefix and that response headers allow embedding. Serve modules with a JavaScript MIME type. If cross-origin module requests are unavailable, host the SDK on the parent site or use the manual receiver.
 5. Verify notifications, fallback UI and external requests from a parent on another origin. Keep v1 assets available when introducing v2.
 
