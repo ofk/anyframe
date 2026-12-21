@@ -30,17 +30,16 @@ const rows = catalog.map((item) => {
     link.textContent = "Try " + sample.label;
     link.setAttribute("aria-label", link.textContent + " from " + item.name);
     examples.append(link);
-  }
-  if (item.originalUrl) {
+    if (!sample.originalUrl) continue;
     const source = document.createElement("a");
     source.className = "original";
-    source.href = item.originalUrl;
+    source.href = sample.originalUrl;
     source.target = "_blank";
     source.rel = "noopener noreferrer";
     const address = document.createElement("code");
-    address.textContent = item.originalUrl;
-    source.append("Original page (for reference only) ↗", address);
-    examples.after(source);
+    address.textContent = sample.originalUrl;
+    source.append(sample.label + " — Original page (for reference only) ↗", address);
+    required(examples.parentElement).append(source);
   }
   (item.embedOnly ? embed : standard).append(row);
   const keywords = [item.name, item.id, ...item.hosts, ...item.urlPatterns].join(" ").toLowerCase();

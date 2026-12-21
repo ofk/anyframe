@@ -56,7 +56,14 @@ export default defineConfig(({ command, mode }) => {
             this.emitFile({ type: "asset", fileName, source });
           }
         },
-        transformIndexHtml(html) {
+        transformIndexHtml(html, context) {
+          // WebKit でも v1 の初回計測より先に CSS を適用する。
+          if (context.path === "/v1/index.html") {
+            html = html.replace(
+              /(<script type="module"[^>]*><\/script>)([\s\S]*?)(<link rel="stylesheet"[^>]*>)/,
+              "$3$2$1",
+            );
+          }
           return html.replace(
             "</head>",
             '<meta name="version" content="' + process.env["npm_package_version"] + '"></head>',

@@ -2,6 +2,11 @@ import { parse } from "../v1/params";
 import { catalog, select } from "../v1/providers";
 import { attachResize, isMessage } from "../v1/resize";
 import type { EmbedMessage } from "../v1/resize";
+// 子の幅別 CSS と同じ境界を、最初の resize より前に適用する。
+const narrowSizes = new Map([
+  ["googleforms", { maxWidth: 480, height: 1560 }],
+  ["standfm", { maxWidth: 479, height: 219 }],
+]);
 function create(src: string, auto = true) {
   const frame = document.createElement("iframe");
   frame.title = "Embedded content";
@@ -33,15 +38,16 @@ function create(src: string, auto = true) {
       if (height) frame.style.height = height + "px";
     }
   }
-  return frame;
+  const narrow = auto && plan && !opts.height ? narrowSizes.get(plan.provider) : undefined;
+  return { frame, narrow };
 }
 export function markup(src: string) {
-  const frame = create(src, false);
+  const { frame } = create(src, false);
   frame.src = src;
   return frame.outerHTML;
 }
 export function automatic(src: string) {
-  const tag = create(src);
+  const { frame: tag, narrow } = create(src);
   const url = new URL("./resize.js", src);
   return `<script>
 {
@@ -57,7 +63,12 @@ export function automatic(src: string) {
   frame.style.cssText = "${tag.style.cssText}";
   attachResize(frame, { src });
   frame.src = src;
-  current.before(frame);
+  current.before(frame);${
+    narrow
+      ? `
+  if (frame.clientWidth > 0 && frame.clientWidth <= ${narrow.maxWidth}) frame.style.height = "${narrow.height}px";`
+      : ""
+  }
   });
 }
 </script>`;
@@ -68,7 +79,7 @@ export function mount(
   onEvent: (data: EmbedMessage) => void,
   sdk: boolean,
 ) {
-  const frame = create(src);
+  const { frame, narrow } = create(src);
   const url = new URL(src);
   const id = new URLSearchParams(url.hash.slice(1)).get("id");
   function manual(e: MessageEvent<unknown>) {
@@ -89,5 +100,7 @@ export function mount(
     : () => window.removeEventListener("message", manual);
   frame.src = src;
   host.replaceChildren(frame);
+  if (narrow && frame.clientWidth > 0 && frame.clientWidth <= narrow.maxWidth)
+    frame.style.height = narrow.height + "px";
   return off;
 }

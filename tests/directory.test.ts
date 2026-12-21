@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { cases } from "./provider-cases";
 import { readFileSync } from "node:fs";
 import { it, expect, vi } from "vitest";
 import { select } from "../src/v1/providers";
@@ -32,7 +33,13 @@ it("対応サービスと URL 形式を公開一覧と同期し、サービス�
   );
   expect(document.querySelector("#osm .examples a")?.getAttribute("title")).toContain("/#map=");
   const originals = document.querySelectorAll<HTMLAnchorElement>("article .original");
-  expect(originals).toHaveLength(2);
+  expect(originals).toHaveLength(4);
+  expect(Array.from(originals, (link) => link.href)).toEqual(
+    expect.arrayContaining([
+      "https://speakerdeck.com/jnunemaker/atom",
+      "https://toroymoi.bandcamp.com/album/outer-peace",
+    ]),
+  );
   for (const original of originals) {
     const row = original.closest("article");
     expect.assert(row);
@@ -69,3 +76,19 @@ it("テンプレートがなければ停止する", async () => {
   document.body.replaceChildren();
   await expect(import("../src/directory")).rejects.toThrow("Missing directory element");
 });
+it("公開例と検証専用例の URL は重複しない", () => {
+  const urls = cases.flatMap((item) => item.urls);
+  expect(new Set(urls).size).toBe(urls.length);
+});
+it.each(cases)(
+  "$id の複数例が正しいサービスとサイズ方式に解決される",
+  ({ id, sizing, minimum, urls }) => {
+    expect(urls.length).toBeGreaterThanOrEqual(minimum);
+    for (const url of urls) {
+      expect(select(parse(new URLSearchParams({ url }).toString(), false))).toMatchObject({
+        provider: id,
+        sizing,
+      });
+    }
+  },
+);

@@ -22,7 +22,7 @@ A resize describes the embed box. Playback and access depend on the provider. Th
 
 ### Find a service
 
-Search `/services/` by service name, domain or URL pattern. Select a sample to open the generator with its URL, preview and code in the same tab. Only registered sample IDs such as `?sample=spotify-playlist` trigger automatic previews. The directory also links to the automatic height comparison and the machine-readable `/v1/providers.json`.
+Search `/services/` by service name, domain or URL pattern. Use the different samples to compare content lengths and formats. Select a sample to open the generator with its URL, preview and code in the same tab. Only registered sample IDs such as `?sample=spotify-playlist` trigger automatic previews. The directory also links to the automatic height comparison and the machine-readable `/v1/providers.json`.
 
 Use the public content URL where possible. For entries marked “embed URL only”, the directory shows the original page for reference (`originalUrl` in the JSON). To embed the content, copy the iframe src from the provider’s embed code into the same `url` parameter. Paste only the URL.
 

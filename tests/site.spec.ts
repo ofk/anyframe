@@ -175,7 +175,7 @@ test("狭い画面の stand.fm は操作部分の高さを確保し、手動指�
   await page.setViewportSize({ width: 375, height: 780 });
   await page.goto("./");
   await page.getByRole("link", { name: "All examples" }).click();
-  await page.locator("#standfm .examples a").click();
+  await page.locator("#standfm .examples a[href='../?sample=standfm']").click();
   const frame = page.locator("#preview iframe");
   await frame.scrollIntoViewIfNeeded();
   await expect(frame).toHaveCSS("height", "219px");
@@ -198,7 +198,7 @@ test("トップから対応形式を検索し、JSON と高さの自動調整を
     "title",
     "https://www.google.com/maps/@35.65858,139.74543,15z",
   );
-  await expect(page.locator("#maps .examples a")).toHaveCount(4);
+  await expect(page.locator("#maps .examples a")).toHaveCount(5);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
   await page
     .locator("#maps")

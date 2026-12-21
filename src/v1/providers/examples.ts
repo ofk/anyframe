@@ -1,5 +1,7 @@
 import { catalog } from "./index.ts";
 const primaryLabels = new Map([
+  ["bandcamp", "Indian Talking Machine"],
+  ["speakerdeck", "Shortcuts"],
   ["applemusic", "an album"],
   ["applepodcasts", "a show"],
   ["instagram", "a post"],
@@ -8,12 +10,20 @@ const primaryLabels = new Map([
   ["spotify", "a track"],
   ["youtube", "a video"],
 ]);
-export const samples = [
+interface Sample {
+  id: string;
+  provider: string;
+  label: string;
+  url: string;
+  originalUrl?: string | undefined;
+}
+export const samples: Sample[] = [
   ...catalog.map((item) => ({
     id: item.id,
     provider: item.id,
     label: primaryLabels.get(item.id) ?? "an example",
     url: item.example,
+    originalUrl: item.originalUrl,
   })),
   {
     id: "applemusic-song",
@@ -92,5 +102,332 @@ export const samples = [
     provider: "youtube",
     label: "a playlist",
     url: "https://www.youtube.com/playlist?list=PL590L5WQmH8fJ54F369BLDSqIwcs-TCfs",
+  },
+  // 追加の公開例
+  {
+    id: "blueprintue-weapon",
+    provider: "blueprintue",
+    label: "a weapon system",
+    url: "https://blueprintue.com/blueprint/4kgdz3yq/",
+  },
+  {
+    id: "bluesky-short",
+    provider: "bluesky",
+    label: "a short post",
+    url: "https://bsky.app/profile/bsky.app/post/3n4n6qx6tuk2v",
+  },
+  {
+    id: "bluesky-video",
+    provider: "bluesky",
+    label: "a vertical video",
+    url: "https://bsky.app/profile/bsky.app/post/3n4uxvt5rns2s",
+  },
+  {
+    id: "bluesky-landscape",
+    provider: "bluesky",
+    label: "a landscape video",
+    url: "https://bsky.app/profile/bsky.app/post/3larljiybf22v",
+  },
+  {
+    id: "bluesky-text",
+    provider: "bluesky",
+    label: "a longer post",
+    url: "https://bsky.app/profile/bsky.app/post/3n4pwsvl75s2b",
+  },
+  {
+    id: "canva-chess",
+    provider: "canva",
+    label: "a chess poster",
+    url: "https://www.canva.com/design/DAGC3iMwEvM/73At_0xbTvT9WrUI_i1BCQ/view",
+  },
+  {
+    id: "codepen-shapes",
+    provider: "codepen",
+    label: "another pen",
+    url: "https://codepen.io/oathanrex/pen/qEbGqjm",
+  },
+  {
+    id: "codesandbox-vanilla",
+    provider: "codesandbox",
+    label: "vanilla JavaScript",
+    url: "https://codesandbox.io/s/vanilla",
+  },
+  {
+    id: "ogyaaa-bonus",
+    provider: "ogyaaa",
+    label: "a bonus chapter",
+    url: "https://comic-ogyaaa.com/episode/12207421984660803821",
+  },
+  {
+    id: "desmos-waves",
+    provider: "desmos",
+    label: "a wave graph",
+    url: "https://www.desmos.com/calculator/aynjzx4p34",
+  },
+  {
+    id: "docswell-qemu",
+    provider: "docswell",
+    label: "a technical deck",
+    url: "https://www.docswell.com/s/cdef-inc/K6NW79-2026-12-21-105322",
+  },
+  {
+    id: "figma-variables",
+    provider: "figma",
+    label: "a component",
+    url: "https://www.figma.com/design/0I5ivEL5fQuABREb7qBDgk",
+  },
+  {
+    id: "geogebra-circle",
+    provider: "geogebra",
+    label: "a circle",
+    url: "https://www.geogebra.org/m/srh4ensg",
+  },
+  {
+    id: "gist-shell",
+    provider: "gist",
+    label: "a shell script",
+    url: "https://gist.github.com/octocat/0831f3fbd83ac4d46451",
+  },
+  {
+    id: "gist-long",
+    provider: "gist",
+    label: "a longer script",
+    url: "https://gist.github.com/octocat/2a6851cde24cdaf4b85b",
+  },
+  {
+    id: "gist-html",
+    provider: "gist",
+    label: "an HTML file",
+    url: "https://gist.github.com/ericpkatz/f392464365bfff3c825e",
+  },
+  {
+    id: "googledocs-brochure",
+    provider: "googledocs",
+    label: "a brochure",
+    url: "https://docs.google.com/document/d/e/2PACX-1vRXCMn6U5EOlhdQ4tKnZyJ2lScI7aeQjcQbyh6BG1XamLGOPrzvoFlkfekX8ILRHDayKGEtnEXCUmXC/pub",
+  },
+  {
+    id: "maps-paris",
+    provider: "maps",
+    label: "Paris",
+    url: "https://www.google.com/maps/@48.85837,2.29448,17z",
+  },
+  {
+    id: "googlesheets-districts",
+    provider: "googlesheets",
+    label: "a district list",
+    url: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ8oXOIqewtlNTyJvplT-QYSlX9UoB8XlV0gSTYBFHxtlF3HwdkVp-vJP7FIVgHhTheL8nKYxcaNu2t/pubhtml",
+  },
+  {
+    id: "slides-links",
+    provider: "slides",
+    label: "a slide with links",
+    url: "https://docs.google.com/presentation/d/e/2PACX-1vRaoBusJAaIoVcNbGsfVyE0OuTP1dS-2Po9lpAN9GGy2EkbZG_oR9maZDS7cq2xW_QeiF8he457hq3_/pub",
+  },
+  {
+    id: "instagram-solar",
+    provider: "instagram",
+    label: "a solar image",
+    url: "https://www.instagram.com/p/BwFQEn0j7v1/",
+  },
+  {
+    id: "archive-elephants",
+    provider: "archive",
+    label: "Elephants Dream",
+    url: "https://archive.org/details/ElephantsDream",
+  },
+  {
+    id: "jsfiddle-setup",
+    provider: "jsfiddle",
+    label: "a basic setup",
+    url: "https://jsfiddle.net/uw5g72m4/",
+  },
+  {
+    id: "listen-soap",
+    provider: "listen",
+    label: "another episode",
+    url: "https://listen.style/p/akikokoe/24gihbl9",
+  },
+  {
+    id: "loom-demo",
+    provider: "loom",
+    label: "a product demo",
+    url: "https://www.loom.com/share/dd34814043e54225943a89ba39cd6253",
+  },
+  {
+    id: "miro-tutorial",
+    provider: "miro",
+    label: "a tutorial board",
+    url: "https://miro.com/app/board/o9J_kl4Sue4=/",
+  },
+  {
+    id: "mixcloud-listening",
+    provider: "mixcloud",
+    label: "a listening stream",
+    url: "https://www.mixcloud.com/vegarecords/5-pack-vinyl-unreleased-vii-listening-stream-october-31-2026/",
+  },
+  {
+    id: "osm-london",
+    provider: "osm",
+    label: "London",
+    url: "https://www.openstreetmap.org/#map=10/51.5074/-0.1278",
+  },
+  {
+    id: "owid-emissions",
+    provider: "owid",
+    label: "CO₂ emissions",
+    url: "https://ourworldindata.org/grapher/annual-co2-emissions-per-country",
+  },
+  {
+    id: "radiotalk-violin",
+    provider: "radiotalk",
+    label: "a violin recording",
+    url: "https://radiotalk.jp/talk/1472858",
+  },
+  {
+    id: "scratch-blocks",
+    provider: "scratch",
+    label: "a game",
+    url: "https://scratch.mit.edu/projects/10128407/",
+  },
+  {
+    id: "slidescom-onboarding",
+    provider: "slidescom",
+    label: "an onboarding deck",
+    url: "https://slides.com/hakim/sorbet-team-onboarding-template",
+  },
+  {
+    id: "slideshare-devops",
+    provider: "slideshare",
+    label: "a DevOps deck",
+    url: "https://www.slideshare.net/slideshow/dxdevopstechlive/229735702",
+  },
+  {
+    id: "soundcloud-soulhack",
+    provider: "soundcloud",
+    label: "Soulhack",
+    url: "https://soundcloud.com/forss/soulhack",
+  },
+  {
+    id: "stackblitz-react",
+    provider: "stackblitz",
+    label: "React",
+    url: "https://stackblitz.com/edit/react",
+  },
+  {
+    id: "standfm-talk",
+    provider: "standfm",
+    label: "another episode",
+    url: "https://stand.fm/episodes/64d3091949d4ca49aeeff14e",
+  },
+  {
+    id: "ted-body-language",
+    provider: "ted",
+    label: "a talk on body language",
+    url: "https://www.ted.com/talks/amy_cuddy_your_body_language_may_shape_who_you_are",
+  },
+  {
+    id: "tiktok-short",
+    provider: "tiktok",
+    label: "another clip",
+    url: "https://www.tiktok.com/@tiktok/video/7106594312292453675",
+  },
+  {
+    id: "vimeo-mountain",
+    provider: "vimeo",
+    label: "The Mountain",
+    url: "https://vimeo.com/22439234",
+  },
+  {
+    id: "voicy-automation",
+    provider: "voicy",
+    label: "another channel",
+    url: "https://voicy.jp/channel/4004/604965",
+  },
+  {
+    id: "x-photo",
+    provider: "x",
+    label: "a photo",
+    url: "https://x.com/NASA/status/463440424141459456",
+  },
+  {
+    id: "x-announcement",
+    provider: "x",
+    label: "an announcement",
+    url: "https://x.com/TwitterDev/status/1354143047324299264",
+  },
+  {
+    id: "kurage-opening",
+    provider: "kurage",
+    label: "another series",
+    url: "https://kuragebunch.com/episode/12207421983769886578",
+  },
+  {
+    id: "days-classic",
+    provider: "days",
+    label: "another series",
+    url: "https://comic-days.com/episode/10834108156633416277",
+  },
+  {
+    id: "gardo-opening",
+    provider: "gardo",
+    label: "another series",
+    url: "https://comic-gardo.com/episode/12207421984576412519",
+  },
+  {
+    id: "trail-opening",
+    provider: "trail",
+    label: "a first part",
+    url: "https://comic-trail.com/episode/12207421984599436665",
+  },
+  {
+    id: "border-chapter",
+    provider: "border",
+    label: "another series",
+    url: "https://comicborder.com/episode/12207421984669763509",
+  },
+  {
+    id: "webry-opening",
+    provider: "webry",
+    label: "another series",
+    url: "https://www.sunday-webry.com/episode/3269754496660551554",
+  },
+  {
+    id: "zenon-opening",
+    provider: "zenon",
+    label: "another series",
+    url: "https://comic-zenon.com/episode/12207421983805456562",
+  },
+  {
+    id: "tonarinoyj-opening",
+    provider: "tonarinoyj",
+    label: "another series",
+    url: "https://tonarinoyj.jp/episode/12207421983972478434",
+  },
+  {
+    id: "nicovideo-music",
+    provider: "nicovideo",
+    label: "a music video",
+    url: "https://www.nicovideo.jp/watch/sm8628149",
+  },
+  {
+    id: "jump-opening",
+    provider: "jump",
+    label: "another series",
+    url: "https://shonenjumpplus.com/episode/9253191258174208609",
+  },
+  {
+    id: "bandcamp-outer-peace",
+    provider: "bandcamp",
+    label: "Outer Peace",
+    originalUrl: "https://toroymoi.bandcamp.com/album/outer-peace",
+    url: "https://bandcamp.com/EmbeddedPlayer/album=4268731096/size=large/bgcol=ffffff/linkcol=0687f5/transparent=true/",
+  },
+  {
+    id: "speakerdeck-atom",
+    provider: "speakerdeck",
+    label: "Atom",
+    originalUrl: "https://speakerdeck.com/jnunemaker/atom",
+    url: "https://speakerdeck.com/player/31f86a9069ae0132dede22511952b5a3",
   },
 ];

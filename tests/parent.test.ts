@@ -52,3 +52,30 @@ it.each([
   expect(markup(src)).toContain("height: 360px");
   stop();
 });
+
+it.each([
+  ["https://docs.google.com/forms/d/e/1FAIpQLExampleForAnyframeFormTests/viewform", 480, 1560],
+  ["https://docs.google.com/forms/d/e/1FAIpQLExampleForAnyframeFormTests/viewform", 481, 1200],
+  ["https://stand.fm/episodes/640802374fb050173b3c6e97", 479, 219],
+  ["https://stand.fm/episodes/640802374fb050173b3c6e97", 480, 182],
+  ["https://stand.fm/episodes/640802374fb050173b3c6e97", 0, 182],
+] as const)("幅に応じて初回通知前から高さを確保する %s %i", (url, width, height) => {
+  // jsdom はレイアウトを持たないため挿入時の幅を与える。
+  const size = vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(width);
+  try {
+    const host = document.createElement("div");
+    const src = "https://example.org/v1/#" + new URLSearchParams({ url }).toString();
+    for (const [target, expected] of [
+      [src, height],
+      [src + "&height=240", 240],
+    ] as const) {
+      const stop = mount(host, target, () => {}, true);
+      expect(host.querySelector("iframe")?.style.height).toBe(expected + "px");
+      stop();
+    }
+    expect(automatic(src)).toContain("clientWidth");
+    expect(automatic(src + "&height=240")).not.toContain("clientWidth");
+  } finally {
+    size.mockRestore();
+  }
+});

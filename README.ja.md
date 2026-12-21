@@ -20,7 +20,7 @@
 
 ### 対応サービスを調べる
 
-ヘッダーの「Services」（`./services/`）から、サービス名・ドメイン・URL 形式で検索できます。通常の URL と埋め込み専用 URL は別々に掲載しています。「Try an example」や「Try a playlist」を押すと、同じタブでコード生成画面に戻り、URL の入力、プレビュー、コード生成まで自動で進みます。各サービスの「Test resizing」から SDK を使う場合と使わない場合を比較できます。
+ヘッダーの「Services」（`./services/`）から、サービス名・ドメイン・URL 形式で検索できます。通常の URL と埋め込み専用 URL は別々に掲載しています。複数のサンプルで内容の長さや形式による違いを比較できます。「Try an example」や「Try a playlist」を押すと、同じタブでコード生成画面に戻り、URL の入力、プレビュー、コード生成まで自動で進みます。各サービスの「Test resizing」から SDK を使う場合と使わない場合を比較できます。
 
 埋め込み専用 URL が必要なサービスには、サンプルの元ページも掲載しています。「Original page (for reference only)」は別タブで開きます。プログラムで利用する場合は「Service list (JSON)」から `v1/providers.json` を参照してください。
 
