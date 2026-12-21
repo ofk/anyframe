@@ -1,3 +1,4 @@
+import { carryParameters, parameterNames } from "./parameters.ts";
 import { googleMap } from "./google-maps.ts";
 import type { Provider } from "./index.ts";
 import { listen } from "./height.ts";
@@ -126,7 +127,7 @@ function embed(
     ...(originalUrl ? { embedOnly: true, originalUrl } : {}),
     example: sample,
     ...(dynamic ? { initialHeight: height } : {}),
-    parameters: dynamic ? [] : [height ? "height" : "ratio", ...options],
+    parameters: dynamic ? [] : [height ? "height" : "ratio", ...options, ...parameterNames(id)],
     documentation,
     sizing,
     urlPatterns,
@@ -139,6 +140,7 @@ function embed(
           : path;
       if ((!short && url.origin !== origin) || !matcher.test(pathname)) return undefined;
       const dest = new URL(pathname.replace(matcher, target));
+      carryParameters(id, url, dest);
       let defaultHeight = height;
       if (id === "applepodcasts") {
         const episode = url.searchParams.get("i");
@@ -156,7 +158,7 @@ function embed(
           dest.searchParams.set("default-tab", tab);
       }
       if (id === "figma") {
-        const node = url.searchParams.get("node-id");
+        const node = url.searchParams.get("node-id")?.replace(":", "-");
         if (node && /^\d+-\d+$/.test(node)) dest.searchParams.set("node-id", node);
       }
       const bounds = id === "osm" && pathname === "/" ? mapBounds(url.hash) : undefined;
@@ -293,7 +295,20 @@ export const extras = [
     "https://www.google.com/maps/embed",
     380,
     "https://support.google.com/maps/answer/7101463",
-    ["lang"],
+    [
+      "lang",
+      "pb",
+      "cid",
+      "ftid",
+      "q",
+      "z",
+      "t",
+      "query",
+      "map_action",
+      "center",
+      "zoom",
+      "basemap",
+    ],
   ),
   embed(
     "speakerdeck",

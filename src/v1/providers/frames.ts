@@ -1,3 +1,4 @@
+import { carryParameters, parameterNames } from "./parameters.ts";
 import type { Provider } from "./index.ts";
 function frame(
   id: string,
@@ -23,10 +24,15 @@ function frame(
     hosts,
     urlPatterns: origins.flatMap((base) => forms.map((form) => base + form)),
     ...(originalUrl ? { embedOnly: true, originalUrl } : {}),
-    parameters: height ? (id === "applemusic" ? ["height", "i"] : ["height"]) : ["ratio"],
+    parameters: [
+      height ? "height" : "ratio",
+      ...(id === "applemusic" ? ["i"] : []),
+      ...parameterNames(id),
+    ],
     match(url, opts) {
       if (!origins.includes(url.origin) || !path.test(url.pathname)) return undefined;
       const dest = new URL(url.pathname.replace(path, target), origin);
+      carryParameters(id, url, dest);
       let pixels = height;
       if (id === "applemusic") {
         const song = url.searchParams.get("i");

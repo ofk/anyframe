@@ -192,6 +192,7 @@ embed.hash = new URLSearchParams({
 - URL は最大 8192 文字を初期上限とする。
 - 読み込み後の hashchange には追従しない。対象を変更する場合は iframe を作り直す。
 - Provider 固有の設定は元 URL のクエリやフラグメントから、許可した項目だけを解析する。
+- [サービス別の表示指定](../provider-parameters.md)を登録し、元 URL の表示対象・範囲・再生位置を公式の形式に変換する。外側の設定と混ぜず、未知の値を転送しない。
 
 theme や lang がすべての Provider に適用されることは保証しない。
 

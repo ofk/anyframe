@@ -1,3 +1,4 @@
+import { videoPosition } from "./parameters.ts";
 import { listen } from "./height.ts";
 import { frames } from "./frames.ts";
 import { extras } from "./extra.ts";
@@ -59,7 +60,7 @@ const youtube: Provider = {
   ],
   example: "https://www.youtube.com/watch?v=jNQXAC9IVRw",
   documentation: "https://developers.google.com/youtube/player_parameters",
-  parameters: ["t", "start", "list", "privacy"],
+  parameters: ["t", "start", "end", "list", "index", "privacy"],
   sizing: "ratio",
   match(url, opts) {
     const p = url.searchParams;
@@ -69,6 +70,8 @@ const youtube: Provider = {
       opts.privacy === "standard"
         ? "https://www.youtube.com/embed/"
         : "https://www.youtube-nocookie.com/embed/";
+    const index = p.get("index");
+    const position = playlist && index && /^[1-9]\d{0,5}$/.test(index) ? index : null;
     if (
       url.hostname === "www.youtube-nocookie.com" &&
       !url.pathname.startsWith("/embed/") &&
@@ -82,7 +85,11 @@ const youtube: Provider = {
         (url.pathname === "/embed" && p.get("listType") === "playlist"))
     ) {
       if (!playlist) return undefined;
-      return videoFrame("youtube", base + "videoseries?list=" + playlist, opts.ratio ?? 16 / 9);
+      return videoFrame(
+        "youtube",
+        base + "videoseries?list=" + playlist + (position ? "&index=" + position : ""),
+        opts.ratio ?? 16 / 9,
+      );
     }
     const id =
       url.hostname === "youtu.be"
@@ -91,10 +98,10 @@ const youtube: Provider = {
           ? p.get("v")
           : /^\/(?:embed|shorts|live)\/([\w-]+)$/.exec(url.pathname)?.[1];
     if (!id || !/^[-\w]{11}$/.test(id)) return undefined;
-    const start = p.get("start") ?? p.get("t") ?? "";
     const dest = new URL(base + id);
-    if (/^\d{1,9}$/.test(start)) dest.searchParams.set("start", start);
+    videoPosition("youtube", url, dest);
     if (playlist) dest.searchParams.set("list", playlist);
+    if (position) dest.searchParams.set("index", position);
     return videoFrame("youtube", dest.href, opts.ratio ?? 16 / 9);
   },
 };
@@ -112,7 +119,7 @@ const vimeo: Provider = {
   example: "https://vimeo.com/76979871",
   documentation:
     "https://help.vimeo.com/hc/en-us/articles/12426285089681-About-embedding-background-and-Chromeless-videos",
-  parameters: ["ratio", "privacy"],
+  parameters: ["ratio", "h", "t", "start", "end", "privacy"],
   sizing: "ratio",
   match(url, opts) {
     const player = url.hostname === "player.vimeo.com";
@@ -128,6 +135,7 @@ const vimeo: Provider = {
       dest.searchParams.set("h", hash);
     }
     if (opts.privacy !== "standard") dest.searchParams.set("dnt", "1");
+    videoPosition("vimeo", url, dest);
     return videoFrame("vimeo", dest.href, opts.ratio ?? 16 / 9);
   },
 };

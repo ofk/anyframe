@@ -168,13 +168,24 @@ TypeScript の strict モードと Vite、Vitest、Playwright を使います。
 
 ニコニコ動画のローカル確認には localhost を使ってください。127.0.0.1 ではプレーヤーが表示されても再生時に 403 が返る場合があります。
 
+### 元 URL の表示指定
+
+クエリとフラグメントを含む URL 全体を貼り付けます。手動で組み立てる場合は `URLSearchParams({ url })` に1つの値として渡します。生成リンクには元 URL が入るので、秘密を含めないでください。プレイヤーには許可した指定だけを渡します。[サービス一覧](https://ofk.github.io/anyframe/v1/providers.json)の各項目の `parameters` を参照してください。
+
+- YouTube 動画は `t=1m30s`、`#t=90s`、`start=90`（優先）で開始位置を、`end` で動画の先頭からの終了秒を指定できます。`index` は `list` と併用します。Vimeo は `#t=30s&end=60s`、Loom・LISTEN・Spotify のエピソードは `t`、ニコニコ動画は `from` で指定します。
+- Google スライドの `?start=true&loop=true&delayms=3000` は自動進行、繰り返し、間隔（ミリ秒）を指定します。開始ページは `#slide=id.p2` などのスライド ID を使います。Docswell は `#p2`、Slides.com は `#/2`、Speaker Deck は `?slide=2`、SlideShare は `?startSlide=2` です。
+- 公開した Google スプレッドシートでは `/pubhtml?gid=0&single=true&range=A1:B20` の ID を実際の公開シートに合わせます。`#gid=42` も使えます。クエリを優先します。指定先が非公開の場合などはログイン画面になることがあります。
+- ファイルを選ぶには StackBlitz の `file`、CodeSandbox の `module` を使います。Figma は `node-id`、Miro は `moveToWidget` または `moveToViewport`、OpenStreetMap は `marker` または `mlat` と `mlon`、Our World in Data は `tab`、`time`、`country` を使えます。
+
+実際の表示や再生には提供元の制限があります。
+
 ### 動画と音声のサンプル
 
 トップの「All examples」から YouTube の再生リスト、Instagram リール、Spotify のアルバム・アーティスト・プレイリスト・番組・エピソード、Apple Podcasts のエピソードを試せます。
 
 - Spotify は曲、アルバム、アーティスト、プレイリスト、番組、エピソードの全6種類で通常の URL、`/intl-ja/` などの言語付き URL、`/embed/` 付き URL に対応します。
 - Vimeo の限定公開動画では、動画 ID の後ろの16進数10桁またはプレイヤー URL の `?h=` を残してください。生成コードを読める人にはこの値が見えるため、共有してよいリンクだけを使ってください。Vimeo 側の埋め込み制限は引き続き適用されます。
-- YouTube は `www.youtube.com` と `www.youtube-nocookie.com` の動画・再生リストの埋め込み URL に対応します。動画の URL に含まれる `list` と開始秒（`start` または `t` の整数）を併用できます。
+- YouTube は `www.youtube.com` と `www.youtube-nocookie.com` の動画・再生リストの埋め込み URL に対応します。動画の URL に含まれる `list` と開始位置を併用できます。
 - TikTok はブラウザで動画を開き、`https://www.tiktok.com/@ユーザー名/video/動画ID` を貼ります。既定は縦横比9:16、最大幅360pxです。提供元がアプリへの案内を表示する場合があります。
 - 幅に上限のあるカードは中央に表示します。note は初期高を200pxとし、通知された高さに合わせます。幅の変更が落ち着いたら、カードを表示したまま非表示の枠で同じ記事を読み込んで再計測します。Docswell は既定で 4:3 です。資料に応じて比率を変更できます。
 - stand.fm は高さを指定しない場合、枠幅480px未満で219px、それ以外で182pxになります。stand.fm は放送ページ、Apple Podcasts は番組またはエピソードの共有リンクを使います。エピソードを指定する `?i=…` は残してください。

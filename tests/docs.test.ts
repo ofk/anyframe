@@ -67,3 +67,21 @@ it("全サービスのプライバシー調査記録と公開パラメータが�
       .sort(),
   );
 });
+it("全サービスの元 URL の調査記録と公開設定を照合する", () => {
+  const rows = Array.from(
+    readFileSync("dev/provider-parameters.md", "utf8").matchAll(
+      /^\|\s*([a-z][a-z0-9_-]*)\s*\|\s*([^|]+)\|/gm,
+    ),
+  );
+  expect(rows.map(serviceId).sort()).toEqual(providers.map((p) => p.id).sort());
+  for (const provider of providers) {
+    const names = provider.parameters.filter(
+      (name) => !["lang", "theme", "privacy", "height", "ratio"].includes(name),
+    );
+    const row = rows.find((r) => serviceId(r) === provider.id);
+    expect([provider.id, row?.[2]?.trim().replace(/^—$/, "")]).toEqual([
+      provider.id,
+      names.join(", "),
+    ]);
+  }
+});

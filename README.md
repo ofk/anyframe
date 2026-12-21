@@ -157,13 +157,24 @@ Google Maps accepts `/maps/@35.65858,139.74543,15z` for a center and zoom or `/m
 
 Use published Google Docs links ending in `/pub` and Sheets links ending in `/pubhtml`. Edit links are unsupported. For comics use a single episode URL. Speaker Deck and Bandcamp albums require the iframe URL. Direct media and GitHub file URLs are unsupported.
 
+### Options in the original URL
+
+Paste the complete URL, including its query and fragment. When building a link manually, pass it as one value to `URLSearchParams({ url })`. The generated link contains the original URL, so keep secrets out of it. Only selected options reach the player. Check each entry's `parameters` in the [service list](https://ofk.github.io/anyframe/v1/providers.json).
+
+- YouTube videos accept `t=1m30s`, `#t=90s` or `start=90` (takes precedence), and an absolute `end` in seconds. Use `index` with `list`. Vimeo accepts `#t=30s&end=60s`. Use `t` for Loom, LISTEN and Spotify episodes, and `from` for Niconico.
+- Google Slides accepts `?start=true&loop=true&delayms=3000` for automatic progression, repetition and the interval in milliseconds. A slide ID such as `#slide=id.p2` selects the starting slide. For Docswell use `#p2`, Slides.com `#/2`, Speaker Deck `?slide=2` and SlideShare `?startSlide=2`.
+- For published Google Sheets, use `/pubhtml?gid=0&single=true&range=A1:B20` with the actual published sheet ID. A fragment such as `#gid=42` also works. Query values take precedence. An unavailable sheet may require sign-in.
+- Select a file with `file` in StackBlitz or `module` in CodeSandbox. Use `node-id` for Figma, `moveToWidget` or `moveToViewport` for Miro, `marker` or `mlat` and `mlon` for OpenStreetMap, and `tab`, `time` and `country` for Our World in Data.
+
+Players may ignore options or restrict playback.
+
 ### Video and audio
 
 For local Niconico playback, use localhost. The player may return HTTP 403 on 127.0.0.1.
 
 - YouTube accepts playlist links or a video with a list ID. TikTok uses the official player at up to 360 px wide. The player may display an app prompt. Instagram supports posts and reels.
 - Apple Podcasts accepts shows and episodes (the i parameter selects the episode). Spotify accepts tracks, albums, artists, playlists, shows and episodes. All six work with regular links, language prefixes such as `/intl-ja/` and `/embed/` URLs. Use a stand.fm episode page for a single broadcast.
-- YouTube accepts integer seconds in start or t. Gist accepts file and runs the official script in a sandbox. Bluesky handles are resolved through the public Bluesky API. Bluesky, Instagram and note resize when their frames report a height.
+- Gist accepts file and runs the official script in a sandbox. Bluesky handles are resolved through the public Bluesky API. Bluesky, Instagram and note resize when their frames report a height.
 
 Use `?i=` with an Apple Music album to select a track. Use individual broadcasts for Voicy, Radiotalk and LISTEN. Open TikTok short links in a browser first. With no explicit height, stand.fm uses 219 px below 480 px wide and 182 px otherwise.
 

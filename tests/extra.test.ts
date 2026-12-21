@@ -94,11 +94,11 @@ it("OpenStreetMap は中心座標を保持し、ズームが上がると表示�
 it.each([
   [
     "https://docs.google.com/presentation/d/e/2PACX-123/pub?start=true",
-    "https://docs.google.com/presentation/d/e/2PACX-123/embed",
+    "https://docs.google.com/presentation/d/e/2PACX-123/embed?start=true",
   ],
   [
     "https://docs.google.com/presentation/d/test_ID/edit?usp=sharing#slide=id.p1",
-    "https://docs.google.com/presentation/d/test_ID/embed",
+    "https://docs.google.com/presentation/d/test_ID/embed?slide=id.p1",
   ],
   [
     "https://docs.google.com/presentation/d/test_ID/preview",
@@ -114,7 +114,7 @@ it.each([
   ],
   [
     "https://docs.google.com/presentation/d/e/2PACX-123/pubembed?start=false",
-    "https://docs.google.com/presentation/d/e/2PACX-123/pubembed",
+    "https://docs.google.com/presentation/d/e/2PACX-123/pubembed?start=false",
   ],
   [
     "https://www.openstreetmap.org/export/embed.html?bbox=139.7465373916626%2C35.65%2C139.76%2C35.67",

@@ -442,3 +442,28 @@ test("保護の解除と再設定をプレビューと全形式に反映する",
   await page.getByRole("button", { name: "note", exact: true }).click();
   await expect(toggle).toBeHidden();
 });
+for (const [id, url, expected] of [
+  ["YouTube", "https://youtu.be/jNQXAC9IVRw?t=1m30s&si=removed", "?start=90"],
+  [
+    "Google Slides",
+    "https://docs.google.com/presentation/d/e/2PACX-123/pub?start=true&loop=false&delayms=3000",
+    "?start=true&loop=false&delayms=3000",
+  ],
+  [
+    "Google Sheets",
+    "https://docs.google.com/spreadsheets/d/e/2PACX-1234567890123456789/pubhtml?single=true#gid=42",
+    "?widget=true&headers=false&gid=42&single=true",
+  ],
+] as const) {
+  test(id + " の元 URL を生成コードに保持し、表示指定だけをプレイヤーへ渡す", async ({ page }) => {
+    await page.goto("./");
+    await page.locator("#url").fill(url);
+    await page.getByRole("button", { name: "Preview", exact: true }).click();
+    const player = page.frameLocator("#preview iframe").locator("iframe");
+    await expect(player.contentFrame().locator("p")).toHaveText("fixture");
+    const src = await player.getAttribute("src");
+    expect(new URL(String(src)).search).toBe(expected);
+    const code = new URL(await page.locator("textarea").inputValue());
+    expect(new URLSearchParams(code.hash.slice(1)).get("url")).toBe(url);
+  });
+}
