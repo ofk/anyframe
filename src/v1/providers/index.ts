@@ -42,10 +42,21 @@ const youtube: Provider = {
     "https://www.youtube.com/shorts/{videoId}",
     "https://www.youtube.com/live/{videoId}",
     "https://www.youtube.com/embed/{videoId}",
+    "https://www.youtube-nocookie.com/embed/{videoId}",
     "https://www.youtube.com/playlist?list={playlistId}",
+    ...["www.youtube.com", "www.youtube-nocookie.com"].flatMap((host) => [
+      "https://" + host + "/embed?listType=playlist&list={playlistId}",
+      "https://" + host + "/embed/videoseries?list={playlistId}",
+    ]),
   ],
   name: "YouTube",
-  hosts: ["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"],
+  hosts: [
+    "youtube.com",
+    "www.youtube.com",
+    "m.youtube.com",
+    "youtu.be",
+    "www.youtube-nocookie.com",
+  ],
   example: "https://www.youtube.com/watch?v=jNQXAC9IVRw",
   documentation: "https://developers.google.com/youtube/player_parameters",
   parameters: ["t", "start", "list"],
@@ -55,7 +66,18 @@ const youtube: Provider = {
     const list = p.get("list");
     const playlist = list && /^[\w-]{10,64}$/.test(list) ? list : null;
     const base = "https://www.youtube-nocookie.com/embed/";
-    if (url.hostname !== "youtu.be" && url.pathname === "/playlist") {
+    if (
+      url.hostname === "www.youtube-nocookie.com" &&
+      !url.pathname.startsWith("/embed/") &&
+      url.pathname !== "/embed"
+    )
+      return undefined;
+    if (
+      url.hostname !== "youtu.be" &&
+      (url.pathname === "/playlist" ||
+        url.pathname === "/embed/videoseries" ||
+        (url.pathname === "/embed" && p.get("listType") === "playlist"))
+    ) {
       if (!playlist) return undefined;
       return videoFrame("youtube", base + "videoseries?list=" + playlist, opts.ratio ?? 16 / 9);
     }
@@ -71,6 +93,38 @@ const youtube: Provider = {
     if (/^\d{1,9}$/.test(start)) dest.searchParams.set("start", start);
     if (playlist) dest.searchParams.set("list", playlist);
     return videoFrame("youtube", dest.href, opts.ratio ?? 16 / 9);
+  },
+};
+const vimeo: Provider = {
+  id: "vimeo",
+  name: "Vimeo",
+  hosts: ["vimeo.com", "www.vimeo.com", "player.vimeo.com"],
+  urlPatterns: [
+    "https://vimeo.com/{id}",
+    "https://www.vimeo.com/{id}",
+    "https://vimeo.com/{id}/{hash}",
+    "https://player.vimeo.com/video/{id}",
+    "https://player.vimeo.com/video/{id}?h={hash}",
+  ],
+  example: "https://vimeo.com/76979871",
+  documentation:
+    "https://help.vimeo.com/hc/en-us/articles/12426285089681-About-embedding-background-and-Chromeless-videos",
+  parameters: ["ratio"],
+  sizing: "ratio",
+  match(url, opts) {
+    const player = url.hostname === "player.vimeo.com";
+    const match = player
+      ? /^\/video\/(\d{1,12})\/?$/.exec(url.pathname)
+      : /^\/(\d{1,12})(?:\/([a-fA-F0-9]{10}))?\/?$/.exec(url.pathname);
+    if (!match) return undefined;
+    const hash = player ? url.searchParams.get("h") : match[2];
+    const dest = new URL("https://player.vimeo.com/video/" + match[1]);
+    if (hash != null) {
+      if (!/^[a-fA-F0-9]{10}$/.test(hash) || url.searchParams.getAll("h").length > 1)
+        return undefined;
+      dest.searchParams.set("h", hash);
+    }
+    return videoFrame("vimeo", dest.href, opts.ratio ?? 16 / 9);
   },
 };
 declare global {
@@ -159,7 +213,7 @@ const gist: Provider = {
     };
   },
 };
-export const catalog: Provider[] = [youtube, gist, x, ...extras, ...frames].sort(
+export const catalog: Provider[] = [youtube, vimeo, gist, x, ...extras, ...frames].sort(
   (a, b) => Number(!!a.embedOnly) - Number(!!b.embedOnly) || a.name.localeCompare(b.name, "en"),
 );
 export function select(opts: Options) {

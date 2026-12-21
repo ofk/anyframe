@@ -87,3 +87,19 @@
 | 少年ジャンプ＋         | fixed   | 2    | 480                                                  | 480                         | 480                         | 480                         | 480                          |
 | Bandcamp               | fixed   | 2    | 470                                                  | 470                         | 470                         | 470                         | 470                          |
 | Speaker Deck           | ratio   | 2    | 383                                                  | 270                         | 192                         | 158                         | 383                          |
+
+## 共有リンクと埋め込み URL の追加検証
+
+2026-12-22、[ADR 0015](adr/0015-provider-urls.md) の変更を macOS の Chrome 159 と localhost で確認した。以下は前回の122件とは別集計。24通りの入力に対して幅680、480、340、280、680pxの順で親の外枠と公式プレイヤーの表示を確認した。同一コンテンツの別形式は独立した内容として数えない。
+
+| サービス | 入力数 | 確認した形式                                                             | 高さ（px）                                       |
+| -------- | ------ | ------------------------------------------------------------------------ | ------------------------------------------------ |
+| Spotify  | 14     | 6種類の intl-ja と embed。アーティストは The Beatles と Ed Sheeran の2組 | 曲・エピソードは152、ほかは352。幅による変化なし |
+| YouTube  | 3      | nocookie の動画、両ホストの listType=playlist                            | 383→270→192→158→383                              |
+| Vimeo    | 2      | www 付きの動画とプレイヤー URL。異なる公開動画を使用                     | 383→270→192→158→383                              |
+| Miro     | 2      | 異なるボードの live-embed                                                | 520。幅による変化なし                            |
+| Loom     | 3      | www なしの share と両ホストの embed。動画は2件                           | 383→270→192→158→383                              |
+
+今回の公開例は Spotify のアーティストを追加した。2組とも幅280pxでも曲名と再生操作が表示されたのでアルバムと同じ352pxを採用した。再確認には `https://open.spotify.com/embed/artist/6eUKZXaKkcviH0Ku9w2n3V` も使える。ほかの高さと比率は維持した。
+
+Vimeo の限定公開形式は[公式のパラメータ例](https://help.vimeo.com/hc/en-us/articles/12426285089681-About-embedding-background-and-Chromeless-videos)に従い、架空の値で共有 URL とプレイヤー URL から h への変換、再入力、不正値の拒否を検証した。限定公開動画の実再生は未確認。YouTube は[公式の埋め込み形式](https://developers.google.com/youtube/player_parameters)に加え、anyframe が出力する videoseries 形式の再入力も検証した。

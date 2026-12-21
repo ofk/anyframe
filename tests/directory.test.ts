@@ -61,6 +61,11 @@ it("対応サービスと URL 形式を公開一覧と同期し、サービス�
   expect(filter("  YoUTube ")).toEqual(["youtube"]);
   expect(filter("ニコニコ動画")).toEqual(["nicovideo"]);
   expect(filter("少年ジャンプ＋")).toEqual(["jump"]);
+  expect(filter("intl-")).toEqual(["spotify"]);
+  expect(filter("www.youtube-nocookie.com")).toEqual(["youtube"]);
+  expect(filter("player.vimeo.com")).toEqual(["vimeo"]);
+  expect(filter("live-embed")).toEqual(["miro"]);
+  expect(filter("loom.com/embed")).toEqual(["loom"]);
   expect(filter("youtu.be")).toEqual(["youtube"]);
   expect(filter("youtu.be/")).toEqual(["youtube"]);
   expect(filter("twitter.com/")).toEqual(["x"]);

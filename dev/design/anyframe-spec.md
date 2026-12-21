@@ -303,7 +303,8 @@ v1 の目標と拡張候補を以下に示す。表のサービスは実装済�
 #### 動画・音声の追加形式
 
 - TikTok の動画は player/v1 に ID を渡す。縦横比の初期値は9:16、幅の上限は360px。Instagram リールは通常投稿と同様に高さ通知を検証する。
-- Spotify のトラック・エピソードは152px、アルバム・プレイリスト・番組は352px。stand.fm の放送は182px（枠幅480px未満で高さ未指定なら219px）、Apple Podcasts は番組450px、i 付きのエピソード175pxを初期値とする。
+- YouTube、Vimeo、Spotify、Miro、Loom の共有 URL と公式埋め込み URL の扱いは [ADR 0015](../adr/0015-provider-urls.md) を参照。
+- Spotify のトラック・エピソードは152px、アルバム・アーティスト・プレイリスト・番組は352px。stand.fm の放送は182px（枠幅480px未満で高さ未指定なら219px）、Apple Podcasts は番組450px、i 付きのエピソード175pxを初期値とする。
 
 #### Google フォーム
 

@@ -209,6 +209,7 @@ test("トップから対応形式を検索し、JSON と高さの自動調整を
 });
 
 for (const [id, key, expected] of [
+  ["spotify", "spotify-artist", "/embed/artist/"],
   ["spotify", "spotify-playlist", "/embed/playlist/"],
   ["slides", "slides", "/embed$"],
   ["slideshare", "slideshare", "/slideshow/embed_code/6435157"],

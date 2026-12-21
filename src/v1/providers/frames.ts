@@ -11,6 +11,8 @@ function frame(
   originalUrl?: string,
 ): Provider {
   const { origin, hostname } = new URL(example);
+  const hosts = id === "loom" ? [hostname, "loom.com"] : [hostname];
+  const origins = hosts.map((host) => "https://" + host);
   const sizing = height ? "fixed" : "ratio";
   return {
     id,
@@ -18,13 +20,13 @@ function frame(
     example,
     documentation,
     sizing,
-    hosts: [hostname],
-    urlPatterns: forms.map((form) => origin + form),
+    hosts,
+    urlPatterns: origins.flatMap((base) => forms.map((form) => base + form)),
     ...(originalUrl ? { embedOnly: true, originalUrl } : {}),
     parameters: height ? (id === "applemusic" ? ["height", "i"] : ["height"]) : ["ratio"],
     match(url, opts) {
-      if (url.origin !== origin || !path.test(url.pathname)) return undefined;
-      const dest = new URL(url.pathname.replace(path, target), url.origin);
+      if (!origins.includes(url.origin) || !path.test(url.pathname)) return undefined;
+      const dest = new URL(url.pathname.replace(path, target), origin);
       let pixels = height;
       if (id === "applemusic") {
         const song = url.searchParams.get("i");
@@ -130,7 +132,7 @@ export const frames = [
     "loom",
     "Loom",
     "https://www.loom.com/share/55d97a35530c4db5ab2b691514b4f39c",
-    ["/share/{id}"],
+    ["/share/{id}", "/embed/{id}"],
     /^\/(?:share|embed)\/([a-f0-9]{32})\/?$/,
     "/embed/$1",
     0,
@@ -168,7 +170,7 @@ export const frames = [
     "miro",
     "Miro",
     "https://miro.com/app/board/uXjVPZH3NrA=/",
-    ["/app/board/{id}/"],
+    ["/app/board/{id}/", "/app/live-embed/{id}/"],
     /^\/app\/(?:board|live-embed)\/([\w-]{8,32}={0,2})\/?$/,
     "/app/live-embed/$1/",
     520,

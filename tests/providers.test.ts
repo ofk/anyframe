@@ -83,3 +83,92 @@ it("X のウィジェット成功・失敗を扱う", async () => {
   script().dispatchEvent(new Event("load"));
   await expect(ok).resolves.toBeUndefined();
 });
+
+const playlistId = "PL590L5WQmH8fJ54F369BLDSqIwcs-TCfs";
+const loomId = "55d97a35530c4db5ab2b691514b4f39c";
+const listSrc = "https://www.youtube-nocookie.com/embed/videoseries?list=" + playlistId;
+const player = "https://player.vimeo.com/video/123456789";
+const hash = "abcdef1234";
+it.each([
+  [
+    "https://www.youtube-nocookie.com/embed/" + video + "?start=4&autoplay=1",
+    "https://www.youtube-nocookie.com/embed/" + video + "?start=4",
+  ],
+  ...["www.youtube.com", "www.youtube-nocookie.com"].flatMap((host) => [
+    ["https://" + host + "/embed?listType=playlist&list=" + playlistId, listSrc],
+    ["https://" + host + "/embed/videoseries?list=" + playlistId, listSrc],
+  ]),
+  ["https://www.vimeo.com/123456789", player],
+  ["https://vimeo.com/123456789/" + hash + "?share=copy", player + "?h=" + hash],
+  ["https://www.vimeo.com/123456789/" + hash + "/", player + "?h=" + hash],
+  [player + "?h=" + hash + "&autoplay=1", player + "?h=" + hash],
+  [
+    "https://miro.com/app/live-embed/uXjVPZH3NrA=/?moveToViewport=1",
+    "https://miro.com/app/live-embed/uXjVPZH3NrA=/",
+  ],
+  ...["www.loom.com", "loom.com"].flatMap((host) =>
+    ["share", "embed"].map((kind) => [
+      "https://" + host + "/" + kind + "/" + loomId + "?sid=abc",
+      "https://www.loom.com/embed/" + loomId,
+    ]),
+  ),
+])("公式 URL に正規化し再入力しても同じ結果になる %s", async (input, expected) => {
+  await Promise.all(
+    [input, expected].map(async (url) => {
+      const item = plan(url);
+      expect.assert(item);
+      const box = document.createElement("div");
+      await item.render(box, signal);
+      expect(box.querySelector("iframe")?.src).toBe(expected);
+    }),
+  );
+});
+it.each(
+  (
+    [
+      ["track", 152],
+      ["episode", 152],
+      ["album", 352],
+      ["artist", 352],
+      ["playlist", 352],
+      ["show", 352],
+    ] as const
+  ).flatMap(([kind, height]) =>
+    ["", "intl-ja/", "embed/"].map((prefix) => ({
+      kind,
+      prefix,
+      height,
+    })),
+  ),
+)("Spotify の $prefix$kind を同じプレイヤーへ変換する", async ({ kind, prefix, height }) => {
+  const path = kind + "/0123456789abcdefghijAB";
+  const url = "https://open.spotify.com/" + prefix + path + "/?si=tracking";
+  const item = plan(url);
+  expect.assert(item);
+  expect(item).toMatchObject({ provider: "spotify", recommendedHeight: height });
+  expect(plan(url, "&height=277")).toMatchObject({ recommendedHeight: 277 });
+  const box = document.createElement("div");
+  await item.render(box, signal);
+  expect(box.querySelector("iframe")?.src).toBe("https://open.spotify.com/embed/" + path);
+});
+it.each([
+  "https://www.youtube-nocookie.com/watch?v=" + video,
+  "https://www.youtube-nocookie.com/playlist?list=" + playlistId,
+  "https://www.youtube-nocookie.com/embed/videoseries",
+  "https://www.youtube.com/embed?listType=user_uploads&list=" + playlistId,
+  "https://www.youtube.com/embed?listType=playlist&list=x",
+  "https://youtu.be/embed?listType=playlist&list=" + playlistId,
+  "https://player.vimeo.com/123456789",
+  "https://vimeo.com/video/123456789",
+  "https://vimeo.com/123456789/invalid",
+  player + "?h=abc",
+  player + "?h=",
+  player + "?h=abcdefghij",
+  player + "?h=" + hash + "&h=" + hash,
+  "https://player.vimeo.com.evil/video/123456789",
+  "https://loom.com.evil/share/" + loomId,
+  "https://open.spotify.com/intl-ja/embed/artist/0123456789abcdefghijAB",
+  "https://open.spotify.com/embed/user/0123456789abcdefghijAB",
+])("ホストやパス、識別子の不正な組み合わせを拒否する %s", (url) => {
+  expect(plan(url)).toBeUndefined();
+});

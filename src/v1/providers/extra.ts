@@ -148,7 +148,7 @@ function embed(
           defaultHeight = 175;
         }
       }
-      if (id === "spotify" && /^\/embed\/(album|playlist|show)\//.test(dest.pathname))
+      if (id === "spotify" && /^\/embed\/(album|artist|playlist|show)\//.test(dest.pathname))
         defaultHeight = 352;
       if (id === "codepen") {
         const tab = url.searchParams.get("default-tab");
@@ -336,21 +336,17 @@ export const extras = [
   ),
 
   embed(
-    "vimeo",
-    "Vimeo",
-    "/{id}",
-    "https://vimeo.com/76979871",
-    /^\/(\d{1,12})$/,
-    "https://player.vimeo.com/video/$1",
-    0,
-    "https://help.vimeo.com/",
-  ),
-  embed(
     "spotify",
     "Spotify",
-    ["track", "album", "playlist", "show", "episode"].map((type) => "/" + type + "/{id}"),
+    [
+      ...["track", "album", "artist", "playlist", "show", "episode"].map(
+        (type) => "/" + type + "/{id}",
+      ),
+      "/intl-{lang}/{type}/{id}",
+      "/embed/{type}/{id}",
+    ],
     "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT",
-    /^\/(?:intl-[a-z]{2}\/)?(track|album|playlist|show|episode)\/([a-zA-Z0-9]{22})\/?$/,
+    /^\/(?:(?:intl-[a-z]{2}|embed)\/)?(track|album|artist|playlist|show|episode)\/([a-zA-Z0-9]{22})\/?$/,
     "https://open.spotify.com/embed/$1/$2",
     152,
     "https://developer.spotify.com/documentation/embeds",

@@ -74,6 +74,12 @@ export const samples: Sample[] = [
     url: "https://note.com/8maki/n/n387ea6eb973c",
   },
   {
+    id: "spotify-artist",
+    provider: "spotify",
+    label: "an artist",
+    url: "https://open.spotify.com/intl-ja/artist/3WrFJ7ztbogyGnTHbHJFl2",
+  },
+  {
     id: "spotify-album",
     provider: "spotify",
     label: "an album",

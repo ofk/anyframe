@@ -159,9 +159,11 @@ TypeScript の strict モードと Vite、Vitest、Playwright を使います。
 
 ### 動画と音声のサンプル
 
-トップの「All examples」から YouTube の再生リスト、Instagram リール、Spotify のアルバム・プレイリスト・番組・エピソード、Apple Podcasts のエピソードを試せます。
+トップの「All examples」から YouTube の再生リスト、Instagram リール、Spotify のアルバム・アーティスト・プレイリスト・番組・エピソード、Apple Podcasts のエピソードを試せます。
 
-- YouTube は動画の URL に含まれる `list` と開始秒（`start` または `t` の整数）を併用できます。
+- Spotify は曲、アルバム、アーティスト、プレイリスト、番組、エピソードの全6種類で通常の URL、`/intl-ja/` などの言語付き URL、`/embed/` 付き URL に対応します。
+- Vimeo の限定公開動画では、動画 ID の後ろの16進数10桁またはプレイヤー URL の `?h=` を残してください。生成コードを読める人にはこの値が見えるため、共有してよいリンクだけを使ってください。Vimeo 側の埋め込み制限は引き続き適用されます。
+- YouTube は `www.youtube.com` と `www.youtube-nocookie.com` の動画・再生リストの埋め込み URL に対応します。動画の URL に含まれる `list` と開始秒（`start` または `t` の整数）を併用できます。
 - TikTok はブラウザで動画を開き、`https://www.tiktok.com/@ユーザー名/video/動画ID` を貼ります。既定は縦横比9:16、最大幅360pxです。提供元がアプリへの案内を表示する場合があります。
 - 幅に上限のあるカードは中央に表示します。note は初期高を200pxとし、通知された高さに合わせます。幅の変更が落ち着いたら、カードを表示したまま非表示の枠で同じ記事を読み込んで再計測します。Docswell は既定で 4:3 です。資料に応じて比率を変更できます。
 - stand.fm は高さを指定しない場合、枠幅480px未満で219px、それ以外で182pxになります。stand.fm は放送ページ、Apple Podcasts は番組またはエピソードの共有リンクを使います。エピソードを指定する `?i=…` は残してください。
@@ -250,8 +252,12 @@ TypeScript の strict モードと Vite、Vitest、Playwright を使います。
   - `https://listen.style/p/{show}/{episode}`
 - [Loom](https://www.loom.com/share/55d97a35530c4db5ab2b691514b4f39c) (ratio)
   - `https://www.loom.com/share/{id}`
+  - `https://www.loom.com/embed/{id}`
+  - `https://loom.com/share/{id}`
+  - `https://loom.com/embed/{id}`
 - [Miro](https://miro.com/app/board/uXjVPZH3NrA=/) (fixed)
   - `https://miro.com/app/board/{id}/`
+  - `https://miro.com/app/live-embed/{id}/`
 - [Mixcloud](https://www.mixcloud.com/vegarecords/blue-note-mix-by-louie-vega-january-16-17-2024/) (fixed)
   - `https://www.mixcloud.com/{user}/{mix}/`
 - [note](https://note.com/ruindig/n/n523d7ec4d403) (content)
@@ -276,9 +282,12 @@ TypeScript の strict モードと Vite、Vitest、Playwright を使います。
 - [Spotify](https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT) (fixed)
   - `https://open.spotify.com/track/{id}`
   - `https://open.spotify.com/album/{id}`
+  - `https://open.spotify.com/artist/{id}`
   - `https://open.spotify.com/playlist/{id}`
   - `https://open.spotify.com/show/{id}`
   - `https://open.spotify.com/episode/{id}`
+  - `https://open.spotify.com/intl-{lang}/{type}/{id}`
+  - `https://open.spotify.com/embed/{type}/{id}`
 - [StackBlitz](https://stackblitz.com/edit/angular) (fixed)
   - `https://stackblitz.com/edit/{id}`
 - [stand.fm](https://stand.fm/episodes/640802374fb050173b3c6e97) (fixed)
@@ -289,6 +298,10 @@ TypeScript の strict モードと Vite、Vitest、Playwright を使います。
   - `https://www.tiktok.com/@{user}/video/{id}`
 - [Vimeo](https://vimeo.com/76979871) (ratio)
   - `https://vimeo.com/{id}`
+  - `https://www.vimeo.com/{id}`
+  - `https://vimeo.com/{id}/{hash}`
+  - `https://player.vimeo.com/video/{id}`
+  - `https://player.vimeo.com/video/{id}?h={hash}`
 - [Voicy](https://voicy.jp/channel/767/119222) (fixed)
   - `https://voicy.jp/channel/{channel}/{id}`
 - [X](https://x.com/jack/status/20) (content)
@@ -301,7 +314,12 @@ TypeScript の strict モードと Vite、Vitest、Playwright を使います。
   - `https://www.youtube.com/shorts/{videoId}`
   - `https://www.youtube.com/live/{videoId}`
   - `https://www.youtube.com/embed/{videoId}`
+  - `https://www.youtube-nocookie.com/embed/{videoId}`
   - `https://www.youtube.com/playlist?list={playlistId}`
+  - `https://www.youtube.com/embed?listType=playlist&list={playlistId}`
+  - `https://www.youtube.com/embed/videoseries?list={playlistId}`
+  - `https://www.youtube-nocookie.com/embed?listType=playlist&list={playlistId}`
+  - `https://www.youtube-nocookie.com/embed/videoseries?list={playlistId}`
 - [くらげバンチ](https://kuragebunch.com/episode/14079602755256254898) (fixed)
   - `https://kuragebunch.com/episode/{id}`
 - [コミックDAYS](https://comic-days.com/episode/2550912965979479118) (fixed)

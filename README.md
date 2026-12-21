@@ -138,6 +138,8 @@ The stack uses strict TypeScript, Vite, Vitest and Playwright. Set `DEV_SLOT` an
 
 Niconico accepts watch pages and `nico.ms` links. Use article URLs for note and either presentation or embed URLs for Docswell. Google Slides accepts published links ending in `/pub` and publicly shared presentations ending in `/edit`. SlideShare accepts slideshow links ending in a numeric ID. OpenStreetMap converts `#map=zoom/lat/lon` to bounds using the actual iframe dimensions at first display. Subsequent resizes preserve the map’s current pan and zoom. Google Slides, SlideShare and OpenStreetMap also accept their embed URLs.
 
+YouTube accepts video and playlist embeds from `www.youtube.com` and `www.youtube-nocookie.com`. For unlisted Vimeo videos, keep the ten hexadecimal characters after the video ID or the player's `?h=` parameter. Anyone who can read the generated code can see this value. Only share links you are authorized to distribute. Vimeo's embedding restrictions still apply.
+
 Google Maps uses the initial iframe height to convert a map center and zoom into a shared embed. A coordinate search adds a pin. The directory also includes satellite and facility examples. This conversion depends on an undocumented format. For shortened links, directions, or unsupported locations, use the iframe URL from Share → Embed a map.
 
 Google Maps accepts `/maps/@35.65858,139.74543,15z` for a center and zoom or `/maps/search/?api=1&query=35.65858,139.74543` for a pin at zoom 15. For satellite imagery use `map_action=map` with `basemap=satellite`. Use a CID, FTID or place URL with identifiers for a facility. Google controls the card details and final zoom.
@@ -149,7 +151,7 @@ Use published Google Docs links ending in `/pub` and Sheets links ending in `/pu
 For local Niconico playback, use localhost. The player may return HTTP 403 on 127.0.0.1.
 
 - YouTube accepts playlist links or a video with a list ID. TikTok uses the official player at up to 360 px wide. The player may display an app prompt. Instagram supports posts and reels.
-- Apple Podcasts accepts shows and episodes (the i parameter selects the episode). Spotify accepts tracks, albums, playlists, shows and episodes. Use a stand.fm episode page for a single broadcast.
+- Apple Podcasts accepts shows and episodes (the i parameter selects the episode). Spotify accepts tracks, albums, artists, playlists, shows and episodes. All six work with regular links, language prefixes such as `/intl-ja/` and `/embed/` URLs. Use a stand.fm episode page for a single broadcast.
 - YouTube accepts integer seconds in start or t. Gist accepts file and runs the official script in a sandbox. Bluesky handles are resolved through the public Bluesky API. Bluesky, Instagram and note resize when their frames report a height.
 
 Use `?i=` with an Apple Music album to select a track. Use individual broadcasts for Voicy, Radiotalk and LISTEN. Open TikTok short links in a browser first. With no explicit height, stand.fm uses 219 px below 480 px wide and 182 px otherwise.
@@ -233,8 +235,12 @@ Select a service name to open a real example. In the URL patterns, replace place
   - `https://listen.style/p/{show}/{episode}`
 - [Loom](https://www.loom.com/share/55d97a35530c4db5ab2b691514b4f39c) (ratio)
   - `https://www.loom.com/share/{id}`
+  - `https://www.loom.com/embed/{id}`
+  - `https://loom.com/share/{id}`
+  - `https://loom.com/embed/{id}`
 - [Miro](https://miro.com/app/board/uXjVPZH3NrA=/) (fixed)
   - `https://miro.com/app/board/{id}/`
+  - `https://miro.com/app/live-embed/{id}/`
 - [Mixcloud](https://www.mixcloud.com/vegarecords/blue-note-mix-by-louie-vega-january-16-17-2024/) (fixed)
   - `https://www.mixcloud.com/{user}/{mix}/`
 - [note](https://note.com/ruindig/n/n523d7ec4d403) (content)
@@ -259,9 +265,12 @@ Select a service name to open a real example. In the URL patterns, replace place
 - [Spotify](https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT) (fixed)
   - `https://open.spotify.com/track/{id}`
   - `https://open.spotify.com/album/{id}`
+  - `https://open.spotify.com/artist/{id}`
   - `https://open.spotify.com/playlist/{id}`
   - `https://open.spotify.com/show/{id}`
   - `https://open.spotify.com/episode/{id}`
+  - `https://open.spotify.com/intl-{lang}/{type}/{id}`
+  - `https://open.spotify.com/embed/{type}/{id}`
 - [StackBlitz](https://stackblitz.com/edit/angular) (fixed)
   - `https://stackblitz.com/edit/{id}`
 - [stand.fm](https://stand.fm/episodes/640802374fb050173b3c6e97) (fixed)
@@ -272,6 +281,10 @@ Select a service name to open a real example. In the URL patterns, replace place
   - `https://www.tiktok.com/@{user}/video/{id}`
 - [Vimeo](https://vimeo.com/76979871) (ratio)
   - `https://vimeo.com/{id}`
+  - `https://www.vimeo.com/{id}`
+  - `https://vimeo.com/{id}/{hash}`
+  - `https://player.vimeo.com/video/{id}`
+  - `https://player.vimeo.com/video/{id}?h={hash}`
 - [Voicy](https://voicy.jp/channel/767/119222) (fixed)
   - `https://voicy.jp/channel/{channel}/{id}`
 - [X](https://x.com/jack/status/20) (content)
@@ -284,7 +297,12 @@ Select a service name to open a real example. In the URL patterns, replace place
   - `https://www.youtube.com/shorts/{videoId}`
   - `https://www.youtube.com/live/{videoId}`
   - `https://www.youtube.com/embed/{videoId}`
+  - `https://www.youtube-nocookie.com/embed/{videoId}`
   - `https://www.youtube.com/playlist?list={playlistId}`
+  - `https://www.youtube.com/embed?listType=playlist&list={playlistId}`
+  - `https://www.youtube.com/embed/videoseries?list={playlistId}`
+  - `https://www.youtube-nocookie.com/embed?listType=playlist&list={playlistId}`
+  - `https://www.youtube-nocookie.com/embed/videoseries?list={playlistId}`
 - [くらげバンチ](https://kuragebunch.com/episode/14079602755256254898) (fixed)
   - `https://kuragebunch.com/episode/{id}`
 - [コミックDAYS](https://comic-days.com/episode/2550912965979479118) (fixed)
