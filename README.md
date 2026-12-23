@@ -174,7 +174,7 @@ For local Niconico playback, use localhost. The player may return HTTP 403 on 12
 
 - YouTube accepts playlist links or a video with a list ID. TikTok uses the official player at up to 360 px wide. The player may display an app prompt. Instagram supports posts and reels.
 - Apple Podcasts accepts shows and episodes (the i parameter selects the episode). Spotify accepts tracks, albums, artists, playlists, shows and episodes. All six work with regular links, language prefixes such as `/intl-ja/` and `/embed/` URLs. Use a stand.fm episode page for a single broadcast.
-- Gist accepts file and runs the official script in a sandbox. Bluesky handles are resolved through the public Bluesky API. Bluesky, Instagram and note resize when their frames report a height.
+- Gist runs the official script in a sandbox. Paste a [file link](https://gist.github.com/yyx990803/762ec427882a61be3e4affe02f8af555#file-counter-vue) to display only that file. A nonempty `?file=counter.vue` takes priority. An anchor loads the whole Gist and shows all files if no file ID matches. Bluesky handles are resolved through the public Bluesky API. Bluesky, Instagram and note resize when their frames report a height.
 
 Use `?i=` with an Apple Music album to select a track. Use individual broadcasts for Voicy, Radiotalk and LISTEN. Open TikTok short links in a browser first. With no explicit height, stand.fm uses 219 px below 480 px wide and 182 px otherwise.
 

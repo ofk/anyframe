@@ -29,7 +29,7 @@
 | docswell      | 保留 | 公開資料とスライドの埋め込み                                                                                                               |
 | figma         | 保留 | [埋め込み設定](https://developers.figma.com/docs/embeds/embed-figma-file/)の embed-host と node-id                                         |
 | geogebra      | 保留 | 教材 iframe とアプレットの表示・操作設定                                                                                                   |
-| gist          | 保留 | 公式スクリプトの file 指定。専用 sandbox を維持                                                                                            |
+| gist          | 保留 | file 指定は公式スクリプトへ。アンカーは専用 sandbox 内で照合し外部に送らない                                                               |
 | googledocs    | 保留 | ウェブ公開文書の表示オプション                                                                                                             |
 | googleforms   | 保留 | 回答用 viewform の embedded。送信権限はフォームだけに限定                                                                                  |
 | googlesheets  | 保留 | ウェブ公開シートの widget と headers                                                                                                       |
