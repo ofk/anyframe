@@ -14,7 +14,7 @@ anyframe は、外部サービスのコンテンツを共通の iframe インタ
 
 ### 1.1 目的
 
-- X、YouTube、GitHub Gist、CodePen、地図、スライドなどの埋め込み方法を統一する。
+- X、YouTube、GitHub、GitHub Gist、CodePen、地図、スライドなどの埋め込み方法を統一する。
 - 外部サービスのスクリプトを利用側のページから分離する。
 - コンテンツに応じた高さを共通 API で通知する。
 - URL 入力、表示設定、実際のプレビュー、コード生成を提供する。
@@ -262,7 +262,7 @@ v1 の目標と拡張候補を以下に示す。表のサービスは実装済�
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
 | SNS            | X、Bluesky、Instagram、TikTok                                                                                                                                       | Threads、Mastodon、Reddit |
 | 動画・音楽     | YouTube、Vimeo、Spotify、SoundCloud、ニコニコ動画、stand.fm、Apple Podcasts、Apple Music、Bandcamp、Mixcloud、Voicy、LISTEN、Radiotalk、TED、Loom、Internet Archive | Twitch                    |
-| 開発           | GitHub Gist、CodePen、JSFiddle、CodeSandbox、StackBlitz、blueprintUE、Scratch                                                                                       | Observable、Replit        |
+| 開発           | GitHub、GitHub Gist、CodePen、JSFiddle、CodeSandbox、StackBlitz、blueprintUE、Scratch                                                                               | Observable、Replit        |
 | スライド       | Speaker Deck、Docswell、SlideShare、Google Slides、Canva、Slides.com                                                                                                | —                         |
 | デザイン・文書 | Figma、note、Google フォーム、Miro、Google Docs、Google Sheets                                                                                                      | 公開 PDF                  |
 | 教材・統計     | GeoGebra、Desmos、Our World in Data                                                                                                                                 | —                         |
@@ -277,6 +277,7 @@ v1 の目標と拡張候補を以下に示す。表のサービスは実装済�
 | -------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
 | X        | x.com、twitter.com、mobile.twitter.com の /{user}/status/{id}。ID は数字1〜20桁                                                | 公式 widgets.js の createTweet                                 |
 | YouTube  | youtube.com、www.youtube.com、m.youtube.com の /watch?v=、/shorts/、/embed/、/live/。youtu.be/{id}。ID は英数字・_・- の11文字 | youtube-nocookie.com/embed/{id}（standard は www.youtube.com） |
+| GitHub   | github.com/{owner}/{repo}/blob/{ref}/{path}。#L3、#L1-L3 に対応                                                                | 公開テキストを取得し行番号付きで描画                           |
 | Gist     | gist.github.com/{user}/{id}。ユーザー名は英数字・- の1〜39文字、ID は16進20〜40文字。必要に応じて ?file=                       | 公式スクリプトを隔離して実行                                   |
 | CodePen  | codepen.io/{user}/pen/{id}                                                                                                     | 公式 embed URL。default-tab を許可                             |
 | Bluesky  | bsky.app/profile/{actor}/post/{rkey}                                                                                           | 公式埋め込み                                                   |
@@ -290,10 +291,14 @@ v1 の目標と拡張候補を以下に示す。表のサービスは実装済�
 - サイズ方式は content。ウィジェットのレイアウト変更を計測する。
 - 元 URL の conversation=none 等は公式仕様を検証したうえで許可する。
 
+#### GitHub
+
+[ADR 0020](../adr/0020-github-files.md) に基づき公開 blob の UTF-8 テキストを取得する。行指定は1始まりで両端を含む。単一行はその行だけ、未指定は全文を表示する。行番号は元の番号を使い、非テキストは元ページへ案内する。
+
 #### Gist
 
 - 検証済みの Gist URL に .js を付け、任意の file だけを引き継ぐ。公式スクリプトの document.write は allow-same-origin を付与しない子 iframe に隔離する。
-- [ADR 0005](../adr/0005-embeds.md) に従い、GitHub ファイルの独自描画や画像・動画ファイルの直接表示は対象外とする。
+- [ADR 0005](../adr/0005-embeds.md) に従い、画像・動画ファイルの直接表示は対象外とする。
 
 #### YouTube
 

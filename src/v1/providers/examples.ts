@@ -1,5 +1,6 @@
 import { catalog } from "./index.ts";
 const primaryLabels = new Map([
+  ["github", "a Markdown excerpt"],
   ["bandcamp", "Indian Talking Machine"],
   ["speakerdeck", "Shortcuts"],
   ["applemusic", "an album"],
@@ -187,6 +188,30 @@ export const samples: Sample[] = [
     provider: "geogebra",
     label: "a circle",
     url: "https://www.geogebra.org/m/srh4ensg",
+  },
+  {
+    id: "github-full",
+    provider: "github",
+    label: "a complete file",
+    url: "https://github.com/octocat/Hello-World/blob/master/README",
+  },
+  {
+    id: "github-line",
+    provider: "github",
+    label: "a single line",
+    url: "https://github.com/octocat/Spoon-Knife/blob/main/README.md#L3",
+  },
+  {
+    id: "github-tag",
+    provider: "github",
+    label: "a tagged release",
+    url: "https://github.com/ofk/anyframe/blob/v1.1.0/src/v1/params.ts",
+  },
+  {
+    id: "github-code",
+    provider: "github",
+    label: "TypeScript at a commit",
+    url: "https://github.com/ofk/anyframe/blob/1aa2d037e612af80bb2d6a1b77e53676366898ac/src/v1/params.ts#L1-L14",
   },
   {
     id: "gist-shell",

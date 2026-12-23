@@ -118,7 +118,7 @@ SDK には設定後の `src.href` を渡し、同じ値を iframe に指定し�
 - `url` は必須です。HTTPS で8192文字以内、認証情報や標準以外のポートを含まない URL を指定します。同じキーが複数ある場合は最初の値を使い、不正なオプションは無視します。
 - `id` は枠の識別用です。アクセス権限は付与しません。手動受信では省略時に `null` と照合してください。
 - `privacy` は `enhanced`（既定、生成時は省略）または `standard` です。手動で解除する場合は、元の URL をエンコードした後、anyframe のフラグメント末尾に `&privacy=standard` を追加します。不正値は `enhanced` として扱い、`parameters` に `privacy` がないサービスは[この設定](#プライバシー保護)を無視します。
-- `theme` は `light`、`dark`、`auto`（既定）です。`lang` は言語タグで、省略時はブラウザの言語を使います。X は両方を、Google マップの新規変換は言語と地域を参照します。
+- `theme` は `light`、`dark`、`auto`（既定）です。`lang` は言語タグで、省略時はブラウザの言語を使います。X は両方を、GitHub はテーマを、Google マップの新規変換は言語と地域を参照します。
 - `height` は固定高の上書き用で1〜4000pxの整数です。`ratio` は幅を高さで割った値で0.25〜4を指定します。既定は16:9、TikTok は9:16、Docswell は4:3です。内容に合わせる場合は外枠を計測します。固定高の枠には余白やスクロールが残る場合があります。
 
 通知には `source`（`embed`）、`version`（1）、`id`、`type` が含まれます。[JSON スキーマ](https://ofk.github.io/anyframe/v1/schema.json)と [TypeScript の型定義](https://ofk.github.io/anyframe/v1/types.d.ts) で型を確認できます。
@@ -164,9 +164,13 @@ TypeScript の strict モードと Vite、Vitest、Playwright を使います。
 - 漫画は各話のページを指定します。閲覧範囲は配信元の設定に従います。
 - Apple Music はアルバムと曲（`?i=曲ID`）に対応します。Voicy、Radiotalk、LISTEN は放送やエピソードごとの URL を使います。
 - Speaker Deck と Bandcamp のアルバムは埋め込み専用 URL が必要です。共有画面の埋め込みコードから iframe の src の値だけをコピーし、通常と同じ入力欄または `url` に指定します。HTML 全体は入力できません。
-- Bluesky のハンドルは公式 API で解決します。Bluesky、Instagram、note は提供元からの通知で高さを調整します。Gist は `file` を指定でき、公式スクリプトで表示します。GitHub のファイルページと画像・動画ファイルの直リンクは対象外です。
+- Bluesky のハンドルは公式 API で解決します。Bluesky、Instagram、note は提供元からの通知で高さを調整します。Gist は `file` を指定でき、公式スクリプトで表示します。画像・動画ファイルの直リンクは対象外です。
 
 ニコニコ動画のローカル確認には localhost を使ってください。127.0.0.1 ではプレーヤーが表示されても再生時に 403 が返る場合があります。
+
+### GitHub のファイル
+
+ブランチ・タグ・コミットを指定した公開ファイルの `/blob/` URL を貼ります。全文、[単一行](https://github.com/octocat/Spoon-Knife/blob/main/README.md#L3)、[行範囲](https://github.com/octocat/Spoon-Knife/blob/main/README.md#L1-L3)に対応します。内容を固定するにはコミットへのパーマリンクを使います。行指定でも閲覧者のブラウザが raw.githubusercontent.com から資格情報なしでファイルを取得します。対象は 1 MiB までの UTF-8 テキストです。画像、バイナリ、範囲外の場合は GitHub へのリンクを表示します。長文や未知の言語は単色で表示します。
 
 ### 元 URL の表示指定
 
@@ -237,6 +241,10 @@ TypeScript の strict モードと Vite、Vitest、Playwright を使います。
   - `https://www.figma.com/design/{key}`
 - [GeoGebra](https://www.geogebra.org/m/aSnkRwUX) (fixed)
   - `https://www.geogebra.org/m/{id}`
+- [GitHub](https://github.com/octocat/Spoon-Knife/blob/main/README.md#L1-L3) (content)
+  - `https://github.com/{owner}/{repo}/blob/{ref}/{path}`
+  - `https://github.com/{owner}/{repo}/blob/{ref}/{path}#L{start}`
+  - `https://github.com/{owner}/{repo}/blob/{ref}/{path}#L{start}-L{end}`
 - [GitHub Gist](https://gist.github.com/octocat/6cad326836d38bd3a7ae) (content)
   - `https://gist.github.com/{user}/{id}`
 - [Google Docs](https://docs.google.com/document/d/e/2PACX-1vS-0YLNvxSeaMkfZKwKx9q6K4T-lTOFAQzYvuBQvMLon20Ns31EFBWlxv4VC0hgj-eVCCUl2xkLjkI3/pub) (fixed)

@@ -1,3 +1,4 @@
+import { github } from "./github.ts";
 import { videoPosition } from "./parameters.ts";
 import { listen } from "./height.ts";
 import { frames } from "./frames.ts";
@@ -225,7 +226,7 @@ const gist: Provider = {
     };
   },
 };
-export const catalog: Provider[] = [youtube, vimeo, gist, x, ...extras, ...frames].sort(
+export const catalog: Provider[] = [youtube, vimeo, github, gist, x, ...extras, ...frames].sort(
   (a, b) => Number(!!a.embedOnly) - Number(!!b.embedOnly) || a.name.localeCompare(b.name, "en"),
 );
 export function select(opts: Options) {

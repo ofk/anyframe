@@ -112,7 +112,7 @@ Pass the updated URL to both the SDK and the iframe. A manual receiver must chec
 - `url` is required (HTTPS, up to 8192 characters, no credentials or custom ports). First value wins. Invalid optional values are ignored.
 - `id` identifies a frame. See [Identify multiple frames](#identify-multiple-frames).
 - `privacy` accepts `enhanced` (default, omitted in generated code) or `standard`. Append `&privacy=standard` to the anyframe URL fragment, outside the encoded content URL. Invalid values use `enhanced`. Only services listing `privacy` in `parameters` support [this setting](#enhanced-privacy).
-- `theme` accepts light, dark or auto (default). `lang` accepts a language tag and defaults to the browser language. X receives both settings. Google Maps uses the language and optional region when generating a new embed. A supplied pb keeps its own settings.
+- `theme` accepts light, dark or auto (default). `lang` accepts a language tag and defaults to the browser language. X receives both settings. GitHub uses the theme. Google Maps uses the language and optional region when generating a new embed. A supplied pb keeps its own settings.
 - `height` overrides fixed embeds (integer 1–4000 px). `ratio` overrides width divided by height (0.25–4, default 16:9, TikTok 9:16, Docswell 4:3). Content embeds use the measured wrapper. Width-limited cards are centered. A note card starts at 200px and adjusts to the reported height. After a width change settles, a hidden frame loads the article again to measure it while the original card stays visible. Fixed embeds such as Google Forms may still have internal whitespace or scrolling.
 
 All messages carry source "embed", version 1, id and type. See the [JSON schema](https://ofk.github.io/anyframe/v1/schema.json) and [TypeScript types](https://ofk.github.io/anyframe/v1/types.d.ts) for the full contract.
@@ -155,7 +155,11 @@ Google Maps uses the initial iframe height to convert a map center and zoom into
 
 Google Maps accepts `/maps/@35.65858,139.74543,15z` for a center and zoom or `/maps/search/?api=1&query=35.65858,139.74543` for a pin at zoom 15. For satellite imagery use `map_action=map` with `basemap=satellite`. Use a CID, FTID or place URL with identifiers for a facility. Google controls the card details and final zoom.
 
-Use published Google Docs links ending in `/pub` and Sheets links ending in `/pubhtml`. Edit links are unsupported. For comics use a single episode URL. Speaker Deck and Bandcamp albums require the iframe URL. Direct media and GitHub file URLs are unsupported.
+Use published Google Docs links ending in `/pub` and Sheets links ending in `/pubhtml`. Edit links are unsupported. For comics use a single episode URL. Speaker Deck and Bandcamp albums require the iframe URL. Direct media URLs are unsupported.
+
+### GitHub files
+
+Paste a public GitHub file URL containing `/blob/` and a branch, tag or commit. Show the whole file, [one line](https://github.com/octocat/Spoon-Knife/blob/main/README.md#L3) or [a range](https://github.com/octocat/Spoon-Knife/blob/main/README.md#L1-L3). Use a commit permalink to keep the lines stable. Each viewer fetches the file from raw.githubusercontent.com without credentials, even for a single line. Public UTF-8 text up to 1 MiB is supported. Images, binary files and unavailable ranges link back to GitHub. Long excerpts and unknown languages use plain text.
 
 ### Options in the original URL
 
@@ -220,6 +224,10 @@ Select a service name to open a real example. In the URL patterns, replace place
   - `https://www.figma.com/design/{key}`
 - [GeoGebra](https://www.geogebra.org/m/aSnkRwUX) (fixed)
   - `https://www.geogebra.org/m/{id}`
+- [GitHub](https://github.com/octocat/Spoon-Knife/blob/main/README.md#L1-L3) (content)
+  - `https://github.com/{owner}/{repo}/blob/{ref}/{path}`
+  - `https://github.com/{owner}/{repo}/blob/{ref}/{path}#L{start}`
+  - `https://github.com/{owner}/{repo}/blob/{ref}/{path}#L{start}-L{end}`
 - [GitHub Gist](https://gist.github.com/octocat/6cad326836d38bd3a7ae) (content)
   - `https://gist.github.com/{user}/{id}`
 - [Google Docs](https://docs.google.com/document/d/e/2PACX-1vS-0YLNvxSeaMkfZKwKx9q6K4T-lTOFAQzYvuBQvMLon20Ns31EFBWlxv4VC0hgj-eVCCUl2xkLjkI3/pub) (fixed)

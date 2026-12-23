@@ -467,3 +467,21 @@ for (const [id, url, expected] of [
     expect(new URLSearchParams(code.hash.slice(1)).get("url")).toBe(url);
   });
 }
+
+test("GitHub の範囲と単一行を公式ファイルの行番号で表示する", async ({ page }) => {
+  await page.route("https://raw.githubusercontent.com/**", (r) =>
+    r.fulfill({
+      headers: { "Access-Control-Allow-Origin": "*" },
+      body: "### Well hello there!\n\nThird line\n",
+    }),
+  );
+  await page.goto("./?sample=github");
+  const box = page.frameLocator("#preview iframe").locator(".github");
+  await expect(box.locator("p")).toHaveText("Lines 1 to 3 in main");
+  await expect(box).toHaveCSS("height", "133px");
+  await expect(box.locator("header")).toHaveCSS("line-height", "15px");
+  await expect(box.locator("code")).toHaveCSS("line-height", "20px");
+  await page.goto("./?sample=github-line");
+  await expect(box.locator("code")).toHaveText("Third line");
+  await expect(box.locator(".numbers")).toHaveText("3");
+});
