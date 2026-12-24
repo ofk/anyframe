@@ -54,6 +54,22 @@
               d="M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0"
             />
           </svg>
+          <label hidden id="maxWidth"
+            >Max width (px)<input
+              name="maxWidth"
+              aria-describedby="width-help"
+              type="number"
+              min="1"
+              max="4000"
+              placeholder="Auto"
+          /></label>
+          <label hidden id="align"
+            >Alignment<select name="align">
+              <option value="">Center</option>
+              <option value="left">Left</option>
+              <option value="right">Right</option>
+            </select></label
+          >
           <label hidden id="theme"
             >Theme<select name="theme">
               <option value="auto">Auto</option>
@@ -65,7 +81,8 @@
             >Language<input name="lang" placeholder="Auto" title="For example, ja or en-US"
           /></label>
           <label hidden id="ratio"
-            >Aspect ratio (width ÷ height)<input
+            >Aspect ratio<input
+              title="Width divided by height"
               name="ratio"
               type="number"
               min=".25"
@@ -81,6 +98,7 @@
             Enhanced privacy
           </label>
         </div>
+        <p id="width-help" role="status"></p>
       </form>
       <div class="workspace">
         <section class="viewer">

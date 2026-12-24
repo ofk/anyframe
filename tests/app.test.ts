@@ -157,7 +157,10 @@ it("保護の解除は現在の URL に限り、非対応では表示と出力�
     field.value = url;
     form.dispatchEvent(new Event("submit"));
   };
+  preview("https://x.com/jack/status/20");
+  expect(document.querySelector("#width-help")?.textContent).toContain("300 px");
   preview("https://vimeo.com/123456789");
+  expect(document.querySelector("#width-help")?.textContent).toBe("");
   expect(toggle.checked).toBe(true);
   expect(code.value).not.toContain("privacy=");
   toggle.click();

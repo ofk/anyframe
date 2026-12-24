@@ -1,3 +1,4 @@
+import { widths } from "../v1/width";
 import { samples } from "../v1/providers/examples";
 import { unsupportedHint } from "../v1/hint";
 import { mount, markup, automatic } from "./parent";
@@ -50,6 +51,21 @@ function update() {
   copy.disabled = !plan;
   status.classList.toggle("error", !plan);
   const settings = new Set(provider?.parameters);
+  const help = required(form.querySelector("#width-help"));
+  help.textContent = "";
+  if (provider) {
+    settings.add("maxWidth");
+    settings.add("align");
+    const width = required(form.querySelector<HTMLInputElement>("[name=maxWidth]"));
+    const limits = widths.get(provider.id);
+    width.placeholder = limits ? String(limits.maxWidth) : "Auto";
+    if (limits) {
+      help.textContent = provider.name + " embeds are up to " + limits.maxWidth + " px wide.";
+      if (limits.minWidth)
+        help.textContent +=
+          " Below " + limits.minWidth + " px, scroll horizontally to see the full post.";
+    }
+  }
   if (plan?.sizing === "ratio") settings.add("ratio");
   if (provider?.id === "maps" && options.url?.pathname === "/maps/embed") settings.delete("lang");
   for (const field of form.querySelectorAll<HTMLLabelElement>(".settings label")) {

@@ -20,6 +20,14 @@ Turn a public URL into an iframe that can report its size to the parent page. Us
 
 A resize describes the embed box. Playback and access depend on the provider. Third parties may use storage or make network requests.
 
+### Width and alignment
+
+**Max width (px)** limits an embed without making it wider than its container. Leave it empty for the service default. **Alignment** places a narrower embed on the left, in the center (default), or on the right. To set these options manually, append `&maxWidth=400&align=left` to the anyframe fragment. Use whole CSS pixels from 1 to 4000 and `left`, `center` or `right`.
+
+Both HTML formats size and position the iframe itself. With just the embed URL, the options apply inside your iframe. A 400 px limit still fits a 320 px column. When handling resize messages, update only the height so the frame can grow again.
+
+Default caps are TikTok 360 px, Radiotalk 460 px, X 550 px, Bluesky 600 px, GeoGebra 640 px, and Bandcamp and note 700 px. A smaller user limit wins. X scrolls horizontally inside frames narrower than 300 px. Other services use the available width and may keep their own internal margins.
+
 ### Enhanced privacy
 
 For YouTube, Vimeo and X, **Enhanced privacy** is on by default. Clear it to try the provider’s standard player settings if content fails to display or you need analytics. This reloads the preview and updates the generated code. A new URL starts with protection on. A failed embed never switches modes automatically.

@@ -174,15 +174,17 @@ embed.hash = new URLSearchParams({
 
 ### 5.2 共通パラメータ
 
-| 名前    | 型・形式                                     | 既定値          | 説明                                                                   |
-| ------- | -------------------------------------------- | --------------- | ---------------------------------------------------------------------- |
-| url     | HTTPS URL                                    | 必須            | 対象 URL                                                               |
-| privacy | enhanced / standard                          | enhanced        | [公式の保護機能](../adr/0016-privacy.md)を優先。非対応では無視         |
-| theme   | light / dark / auto                          | auto            | auto は prefers-color-scheme に従う                                    |
-| lang    | BCP 47 言語タグ                              | ブラウザの言語  | 非対応の言語は公式ウィジェットの既定値に任せる                         |
-| id      | 英数字、ハイフン、アンダースコア、最大64文字 | null            | 利用側が決める識別子                                                   |
-| height  | 正整数、1〜4000                              | Provider に依存 | 固定サイズの Provider の高さを指定する。比率・コンテンツ型では無視する |
-| ratio   | 正の有限数、0.25〜4                          | Provider に依存 | 比率型 Provider の幅÷高さを上書きする。その他の型では無視する          |
+| 名前     | 型・形式                                     | 既定値                 | 説明                                                                   |
+| -------- | -------------------------------------------- | ---------------------- | ---------------------------------------------------------------------- |
+| url      | HTTPS URL                                    | 必須                   | 対象 URL                                                               |
+| privacy  | enhanced / standard                          | enhanced               | [公式の保護機能](../adr/0016-privacy.md)を優先。非対応では無視         |
+| theme    | light / dark / auto                          | auto                   | auto は prefers-color-scheme に従う                                    |
+| lang     | BCP 47 言語タグ                              | ブラウザの言語         | 非対応の言語は公式ウィジェットの既定値に任せる                         |
+| id       | 英数字、ハイフン、アンダースコア、最大64文字 | null                   | 利用側が決める識別子                                                   |
+| maxWidth | 正整数、1〜4000                              | サービス上限または親幅 | 親幅とサービス上限を超えない最大幅（CSS px）                           |
+| align    | left、center、right                          | center                 | 余った幅の中での配置                                                   |
+| height   | 正整数、1〜4000                              | Provider に依存        | 固定サイズの Provider の高さを指定する。比率・コンテンツ型では無視する |
+| ratio    | 正の有限数、0.25〜4                          | Provider に依存        | 比率型 Provider の幅÷高さを上書きする。その他の型では無視する          |
 
 - fragment は `URLSearchParams` で解析する。
 - 必須の url がない、無効、非対応の場合は unsupported とする。
@@ -208,6 +210,8 @@ interface EmbedOptions {
   theme: "light" | "dark";
   lang?: string;
   id: string | null;
+  maxWidth?: number;
+  align: "left" | "center" | "right";
   height?: number;
   ratio?: number;
 }
@@ -348,6 +352,7 @@ YouTube、スライド等の内側 iframe が持つ文書の実際の高さは�
 
 - html と body は余白なし、透過背景、overflow: hidden を基本とする。
 - 埋め込みページではヘッダー、フッター、ツールバーを表示しない。
+- [ADR 0021](../adr/0021-embed-width.md) に従って main に幅の上限と配置を適用し、resize.width には実効幅を入れる。外側の iframe の幅を通知値で固定しない。
 - 計測用の `<main id="embed">` を設け、display: flow-root、width: 100% とする。
 - Provider の表示要素は計測用ラッパー内に収める。原則として 100vh や親 iframe の現在の高さに依存したレイアウトにしない。
 - 表示幅に上限のあるカードは中央に配置する。Bluesky は最大600px、note は最大700px とし、狭い枠では枠幅に合わせる。Docswell の既定比率は 4:3 とする。

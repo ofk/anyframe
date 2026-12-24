@@ -530,3 +530,65 @@ test("Gist はファイルのアンカーだけを選び、未一致なら全件
   await expect(files).toHaveText(["counter"]);
   expect(requests).toEqual(["", "", "?file=commits.vue", "", ""]);
 });
+test("入力した幅と配置をプレビュー、埋め込み URL、両 HTML で共有する", async ({ page }) => {
+  await page.goto("./?sample=youtube");
+  const width = page.locator("[name=maxWidth]");
+  const align = page.locator("[name=align]");
+  await width.fill("320");
+  await width.blur();
+  await align.selectOption("right");
+  const frame = page.locator("#preview iframe");
+  await expect(frame).toHaveCSS("width", "320px");
+  await expect(frame).toHaveCSS("height", "180px");
+  await expect(frame).toHaveCSS("margin-right", "0px");
+  await expect(page.locator("textarea")).toHaveValue(/maxWidth=320&align=right/);
+  async function checkCode(kind: string) {
+    await page.locator("#kind").selectOption(kind);
+    await expect(page.locator("textarea")).toHaveValue(/max-width: 320px/);
+  }
+  await checkCode("auto");
+  await checkCode("html");
+  await page.locator("#kind").selectOption("url");
+  await align.selectOption("");
+  await width.clear();
+  await width.blur();
+  await expect(page.locator("textarea")).not.toHaveValue(/maxWidth=|align=/);
+});
+test("URL だけでも右寄せし、狭い枠から戻すと上限まで広がる", async ({ page }) => {
+  await page.goto("./v1/#url=https://youtu.be/jNQXAC9IVRw&maxWidth=400&align=right");
+  async function checkWidth(width: number) {
+    await page.setViewportSize({ width, height: 600 });
+    await expect(page.locator("iframe")).toHaveCSS("width", Math.min(400, width) + "px");
+    expect((await page.locator("iframe").boundingBox())?.x).toBe(Math.max(0, width - 400));
+  }
+  await checkWidth(960);
+  await checkWidth(280);
+  await checkWidth(960);
+});
+test("狭い X の投稿は外側をはみ出さずに最後までスクロールできる", async ({ page }) => {
+  await page.route("https://platform.twitter.com/widgets.js", (r) =>
+    r.fulfill({
+      contentType: "text/javascript",
+      body: 'window.twttr={widgets:{createTweet:async(id,root)=>{root.textContent="tweet";return root}}}',
+    }),
+  );
+  await page.goto("./v1/#url=https://x.com/jack/status/20&maxWidth=280");
+  const main = page.locator("main");
+  await expect(main).toHaveText("tweet");
+  expect(
+    await main.evaluate((e) => {
+      e.scrollLeft = 100;
+      return [e.clientWidth, e.scrollWidth, e.scrollLeft];
+    }),
+  ).toEqual([280, 300, 20]);
+});
+test("画面が広くても指定した枠幅に合わせて高さを切り替える", async ({ page }) => {
+  await page.setViewportSize({ width: 960, height: 800 });
+  const src = "./v1/#url=https://stand.fm/episodes/640802374fb050173b3c6e97&align=left&maxWidth=";
+  await page.goto(src + "479");
+  await expect(page.locator("iframe")).toHaveCSS("height", "219px");
+  expect((await page.locator("iframe").boundingBox())?.x).toBe(0);
+  await page.goto(src + "480");
+  await page.reload();
+  await expect(page.locator("iframe")).toHaveCSS("height", "182px");
+});

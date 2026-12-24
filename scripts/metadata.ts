@@ -1,3 +1,4 @@
+import { widths } from "../src/v1/width.ts";
 import { samples } from "../src/v1/providers/examples.ts";
 import { catalog } from "../src/v1/providers/index.ts";
 const pixel = { type: "integer", minimum: 1, maximum: Number.MAX_SAFE_INTEGER };
@@ -57,7 +58,9 @@ export const providers = catalog.map(
     embedOnly,
     originalUrl,
     sizing,
-    parameters,
+    parameters: [...parameters, "maxWidth", "align"],
+    maxWidth: widths.get(id)?.maxWidth,
+    minWidth: widths.get(id)?.minWidth,
     documentation,
     urlPatterns,
     examples: samples.filter((item) => item.provider === id).map((item) => item.url),
@@ -76,7 +79,8 @@ export const listing = providers
 export const guide = `# anyframe
 
 Embed public content on a separate HTTPS origin. Resolve ./v1/ relative to this directory.
-Set the fragment with URLSearchParams({ url, id, theme, lang, privacy }). Never include secrets.
+Set the fragment with URLSearchParams({ url, id, theme, lang, privacy, maxWidth, align }). Never include secrets.
+Use maxWidth (1–4000 CSS px) and align (left, center or right, default center) in the anyframe fragment. Respect each provider’s maxWidth. A minWidth applies inside the embed only.
 Omit privacy for enhanced privacy. Only use privacy=standard when explicitly requested for a service listing privacy in parameters. External requests and cookies are still possible.
 For Google Forms only, include allow-forms in the outer iframe sandbox. For embedOnly entries use the official iframe src as url. Only use formats listed in [providers](./v1/providers.json).
 Verify message origin, source, id and version. [Events](./v1/schema.json) include ready, rendered, resize, error and unsupported.

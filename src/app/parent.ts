@@ -1,3 +1,4 @@
+import { applyWidth } from "../v1/width";
 import { parse } from "../v1/params";
 import { catalog, select } from "../v1/providers";
 import { attachResize, isMessage } from "../v1/resize";
@@ -22,14 +23,11 @@ function create(src: string, auto = true) {
   frame.setAttribute("referrerpolicy", "no-referrer");
   frame.setAttribute("loading", "lazy");
   frame.style.cssText = "display:block;width:100%;height:360px;border:0";
+  if (plan) applyWidth(frame, plan.provider, opts);
   if (auto && plan) {
     if (plan.sizing === "ratio") {
       frame.style.height = "auto";
       frame.style.aspectRatio = String(plan.ratio);
-      if (plan.provider === "tiktok") {
-        frame.style.maxWidth = "360px";
-        frame.style.marginInline = "auto";
-      }
     } else {
       const height =
         plan.sizing === "fixed"

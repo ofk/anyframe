@@ -104,3 +104,19 @@ it("代替表示も幅と高さが正のときに測定する", () => {
   job.update();
   expect(job.events[1]).toMatchObject({ type: "resize" });
 });
+it("X の最小幅は内側だけに適用し、通知は実際の外枠幅を使う", async () => {
+  const job = start({
+    ...base,
+    provider: "x",
+    render: async () => {
+      await Promise.resolve();
+    },
+  });
+  job.box.width = 280;
+  job.box.height = 220;
+  await job.done;
+  expect(job.root.style.maxWidth).toBe("550px");
+  expect(job.root.style.overflowX).toBe("auto");
+  expect(job.root.querySelector("div")?.style.minWidth).toBe("300px");
+  expect(job.events.at(-1)).toMatchObject({ type: "resize", width: 280 });
+});

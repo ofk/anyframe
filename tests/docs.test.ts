@@ -76,7 +76,8 @@ it("全サービスの元 URL の調査記録と公開設定を照合する", ()
   expect(rows.map(serviceId).sort()).toEqual(providers.map((p) => p.id).sort());
   for (const provider of providers) {
     const names = provider.parameters.filter(
-      (name) => !["lang", "theme", "privacy", "height", "ratio"].includes(name),
+      (name) =>
+        !["lang", "theme", "privacy", "height", "ratio", "maxWidth", "align"].includes(name),
     );
     const row = rows.find((r) => serviceId(r) === provider.id);
     expect([provider.id, row?.[2]?.trim().replace(/^—$/, "")]).toEqual([
@@ -84,4 +85,10 @@ it("全サービスの元 URL の調査記録と公開設定を照合する", ()
       names.join(", "),
     ]);
   }
+});
+it("全サービスで幅と配置を公開し、既定の上限と最小幅を識別できる", () => {
+  for (const item of providers)
+    expect(item.parameters).toEqual(expect.arrayContaining(["maxWidth", "align"]));
+  expect(providers.find((p) => p.id === "x")).toMatchObject({ maxWidth: 550, minWidth: 300 });
+  expect(providers.find((p) => p.id === "youtube")?.maxWidth).toBeUndefined();
 });

@@ -61,3 +61,16 @@ it.each([
 ])("明示的な standard 以外では保護する %s", (hash) => {
   expect(parse(hash, false).privacy).toBe("enhanced");
 });
+it("最大幅と配置の既定値、境界、重複を扱う", () => {
+  expect(parse("", false)).toMatchObject({ maxWidth: undefined, align: "center" });
+  expect(parse("maxWidth=1&maxWidth=2&align=right", false)).toMatchObject({
+    maxWidth: 1,
+    align: "right",
+  });
+  expect(parse("maxWidth=4000&align=left", false)).toMatchObject({ maxWidth: 4000, align: "left" });
+  for (const v of ["0", "-1", "1.5", "4001", "1e3", "100%", ""])
+    expect(parse("maxWidth=" + v + "&align=bad", false)).toMatchObject({
+      maxWidth: undefined,
+      align: "center",
+    });
+});
