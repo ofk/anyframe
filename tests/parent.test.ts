@@ -79,3 +79,13 @@ it.each([
     size.mockRestore();
   }
 });
+it.each([markup, automatic])("両方の HTML で親幅、サービス上限、指定幅を併用する", (generate) => {
+  const src = "https://example.org/v1/#url=https://x.com/jack/status/20";
+  expect(generate(src)).toContain("max-width: 550px");
+  expect(generate(src + "&maxWidth=760")).toContain("max-width: 550px");
+  expect(generate(src + "&maxWidth=400&align=left")).toContain("max-width: 400px");
+  expect(generate(src + "&maxWidth=400&align=right")).toContain("margin-left: auto");
+  expect(
+    generate("https://example.org/v1/#url=https://youtu.be/jNQXAC9IVRw&maxWidth=480"),
+  ).toContain("max-width: 480px");
+});

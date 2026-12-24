@@ -191,8 +191,6 @@ function embed(
         async render(root, signal) {
           const frame = document.createElement("iframe");
           frame.title = name;
-          if (id === "tiktok") frame.className = "portrait";
-          if (id === "note" || id === "bluesky") frame.className = id;
           if (!opts.height && (id === "standfm" || id === "googleforms")) frame.className = id;
           const actor = pathname.split("/")[2];
           if (id === "bluesky" && actor && !did.test(actor)) {

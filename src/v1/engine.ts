@@ -1,3 +1,4 @@
+import { applyWidth } from "./width.ts";
 import { unsupportedHint } from "./hint.ts";
 import type { Options } from "./params";
 import type { Code, EmbedMessage, Payload, Sizing } from "./resize";
@@ -14,10 +15,11 @@ export class Failure extends Error {
 }
 export async function run(
   root: HTMLElement,
-  { id, url, theme }: Options,
+  options: Options,
   plan: Plan | undefined,
   post: (message: EmbedMessage) => void,
 ) {
+  const { id, url, theme } = options;
   root.style.colorScheme = theme;
   const send = (data: Payload) => post({ source: "embed", version: 1, id, ...data });
   let previous = "";
@@ -44,6 +46,11 @@ export async function run(
     const { render, ...info } = plan;
     send({ type: "ready", ...info });
     const child = document.createElement("div");
+    const minimum = applyWidth(root, plan.provider, options);
+    if (minimum) {
+      root.style.overflowX = "auto";
+      child.style.minWidth = minimum + "px";
+    }
     root.replaceChildren(child);
     const control = new AbortController();
     let timer: number | undefined;

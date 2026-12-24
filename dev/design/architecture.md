@@ -28,3 +28,5 @@
 元 URL の表示指定は[ADR 0017](../adr/0017-provider-parameters.md)に従う。providers/parameters.ts の共通規則と各 Provider の固有変換で送信先を構築する。新規追加時は[判断表](../provider-parameters.md)に非採用の理由も記す。
 
 [GitHub](../adr/0020-github-files.md) は公開ファイルを子ページで読み、サイズを既存の ResizeObserver で通知する。ファイルの内容は textContent で設定し、既知の言語かつ選択部分が 32,768 文字（UTF-16 コード単位）以下の場合に色分けする。highlight.js の共通言語セットは拡張子を持つ短い抜粋で遅延読み込みする。Octicons のマークとライブラリのライセンスは public/THIRD-PARTY-NOTICES.txt に収録する。
+
+[幅と配置](../adr/0021-embed-width.md)の制約は src/v1/width.ts に集約する。app/parent.ts は固定・自動調整の生成コードとプレビューに、engine.ts は main に同じ上限と配置を適用する。マニフェストの maxWidth はサービス上限、minWidth は枠内で確保する幅で、利用者の上書き値とは区別する。Google Forms と stand.fm は main のコンテナークエリで高さを変更する。
