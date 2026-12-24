@@ -164,7 +164,7 @@ TypeScript の strict モードと Vite、Vitest、Playwright を使います。
 - 漫画は各話のページを指定します。閲覧範囲は配信元の設定に従います。
 - Apple Music はアルバムと曲（`?i=曲ID`）に対応します。Voicy、Radiotalk、LISTEN は放送やエピソードごとの URL を使います。
 - Speaker Deck と Bandcamp のアルバムは埋め込み専用 URL が必要です。共有画面の埋め込みコードから iframe の src の値だけをコピーし、通常と同じ入力欄または `url` に指定します。HTML 全体は入力できません。
-- Bluesky のハンドルは公式 API で解決します。Bluesky、Instagram、note は提供元からの通知で高さを調整します。Gist は `file` を指定でき、公式スクリプトで表示します。画像・動画ファイルの直リンクは対象外です。
+- Bluesky のハンドルは公式 API で解決します。Bluesky、Instagram、note は提供元からの通知で高さを調整します。Gist は公式スクリプトを隔離して実行します。[ファイルへのリンク](https://gist.github.com/yyx990803/762ec427882a61be3e4affe02f8af555#file-counter-vue)を貼ると、そのファイルだけを表示します。空でない `?file=counter.vue` が優先です。アンカー指定では全ファイルを読み込み、ファイル ID が一致しない場合は全件を表示します。画像・動画ファイルの直リンクは対象外です。
 
 ニコニコ動画のローカル確認には localhost を使ってください。127.0.0.1 ではプレーヤーが表示されても再生時に 403 が返る場合があります。
 

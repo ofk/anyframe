@@ -214,6 +214,12 @@ export const samples: Sample[] = [
     url: "https://github.com/ofk/anyframe/blob/1aa2d037e612af80bb2d6a1b77e53676366898ac/src/v1/params.ts#L1-L14",
   },
   {
+    id: "gist-counter",
+    provider: "gist",
+    label: "counter.vue from a multi-file Gist",
+    url: "https://gist.github.com/yyx990803/762ec427882a61be3e4affe02f8af555#file-counter-vue",
+  },
+  {
     id: "gist-shell",
     provider: "gist",
     label: "a shell script",

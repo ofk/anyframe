@@ -485,3 +485,48 @@ test("GitHub の範囲と単一行を公式ファイルの行番号で表示す�
   await expect(box.locator("code")).toHaveText("Third line");
   await expect(box.locator(".numbers")).toHaveText("3");
 });
+
+test("Gist はファイルのアンカーだけを選び、未一致なら全件を残す", async ({ page }) => {
+  const base = "https://gist.github.com/yyx990803/762ec427882a61be3e4affe02f8af555";
+  const requests: string[] = [];
+  await page.route(base + ".js*", async (route) => {
+    const src = new URL(route.request().url());
+    requests.push(src.search);
+    const names = src.searchParams.has("file") ? ["commits"] : ["commits", "counter", "grid"];
+    const html = names
+      .map(
+        (name) =>
+          '<div class="gist-file"><div class="file" id="file-' +
+          name +
+          '-vue"><span id="file-' +
+          name +
+          '-vue-L1">' +
+          name +
+          "</span></div></div>",
+      )
+      .join("");
+    await route.fulfill({
+      contentType: "text/javascript",
+      body: "document.write(" + JSON.stringify('<div class="gist">' + html + "</div>") + ")",
+    });
+  });
+  const files = page.frameLocator("#preview iframe").frameLocator("iframe").locator(".gist-file");
+  await page.goto("./");
+  async function preview(suffix: string) {
+    await page.locator("#url").fill(base + suffix);
+    await page.getByRole("button", { name: "Preview", exact: true }).click();
+    await expect(page.locator("#status")).toContainText("px");
+  }
+  await preview("#file-counter-vue");
+  await expect(files).toHaveText(["counter"]);
+  await preview("#file-missing");
+  await expect(files).toHaveText(["commits", "counter", "grid"]);
+  await preview("?file=commits.vue#file-counter-vue");
+  await expect(files).toHaveText(["commits"]);
+  await preview("#file-counter-vue-L1");
+  await expect(files).toHaveText(["commits", "counter", "grid"]);
+  await page.goto("./?sample=gist-counter");
+  await expect(page.locator("#url")).toHaveValue(base + "#file-counter-vue");
+  await expect(files).toHaveText(["counter"]);
+  expect(requests).toEqual(["", "", "?file=commits.vue", "", ""]);
+});

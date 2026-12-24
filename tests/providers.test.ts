@@ -39,25 +39,29 @@ it("動画の開始秒と縦横比を正規化する", async () => {
   expect(plan("https://youtube.com/watch?v=x")).toBeUndefined();
   expect(plan("https://youtu.be/" + video + "?start=x")).toBeDefined();
 });
-it.each(["", "?file=a%26b"])("Gist は隔離した公式スクリプトで表示する %s", async (query) => {
-  const host = document.createElement("div");
-  document.body.append(host);
-  const done = plan(gist + query)?.render(host, signal);
-  const frame = host.querySelector("iframe");
-  expect.assert(frame);
-  expect(frame.srcdoc).toContain(gist + ".js" + query);
-  expect(frame.getAttribute("sandbox")).not.toContain("allow-same-origin");
-  window.dispatchEvent(
-    new MessageEvent("message", {
-      source: frame.contentWindow,
-      origin: "null",
-      data: { height: 123 },
-    }),
-  );
-  await done;
-  expect(frame.height).toBe("123");
-  host.remove();
-});
+it.each(["", "?file=a%26b", "#file-counter-vue", "?file=other#file-counter-vue"])(
+  "Gist は隔離した公式スクリプトで表示する %s",
+  async (query) => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    const done = plan(gist + query)?.render(host, signal);
+    const frame = host.querySelector("iframe");
+    expect.assert(frame);
+    expect(frame.srcdoc).toContain(gist + ".js" + new URL(gist + query).search);
+    expect(frame.srcdoc.includes('data-anchor="file-counter-vue"')).toBe(query.startsWith("#"));
+    expect(frame.getAttribute("sandbox")).not.toContain("allow-same-origin");
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        source: frame.contentWindow,
+        origin: "null",
+        data: { height: 123 },
+      }),
+    );
+    await done;
+    expect(frame.height).toBe("123");
+    host.remove();
+  },
+);
 it("X のウィジェット成功・失敗を扱う", async () => {
   const x = plan("https://twitter.com/user/status/20");
   const render = () => x?.render(root, signal);
