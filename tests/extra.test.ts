@@ -179,7 +179,6 @@ it.each([
   "https://nico.ms/watch/sm9",
   "https://note.com/a/n/nxyz",
   "https://www.docswell.com/s/a/ABC",
-  "https://github.com/github/gitignore/blob/main/Node.gitignore",
   "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
   "https://www.google.com/maps/embed?pb=bad",
   "https://codepen.io.fake/user/pen/Abc",
@@ -555,12 +554,17 @@ function notifyGist(box: HTMLElement) {
       }),
     );
 }
+async function publicSample(url: string) {
+  return url.startsWith("https://raw.githubusercontent.com/")
+    ? new Response("a\nb\nc\nd\ne")
+    : Response.json({ did: "did:plc:z72i7hdynmk6r22z27h6tvur" });
+}
 const unchanged = cases.filter(
   ({ id }) => !catalog.find((item) => item.id === id)?.parameters.includes("privacy"),
 );
 it.each(unchanged)("$id では privacy の指定で送信先や設定が変わらない", async ({ urls }) => {
   // 外部 API と Gist の読み込み通知を固定し、生成する公式フレームを比較する。
-  vi.stubGlobal("fetch", async () => Response.json({ did: "did:plc:z72i7hdynmk6r22z27h6tvur" }));
+  vi.stubGlobal("fetch", publicSample);
   async function snapshot(url: string, privacy: string) {
     const opts = parse(new URLSearchParams({ url }).toString() + privacy, false);
     const item = select(opts);

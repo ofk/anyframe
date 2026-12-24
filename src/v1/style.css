@@ -42,3 +42,111 @@ a {
     height: 219px;
   }
 }
+
+.github {
+  --border: 1px solid rgba(160, 160, 160, 0.3);
+  --header: #f6f8fa;
+  --muted: #65717b;
+  --number: #6e7781;
+  --link: #0f83fd;
+  --keyword: #d73a49;
+  --constant: #005cc5;
+  --string: #032f62;
+  --function: #6f42c1;
+  font:
+    16px -apple-system,
+    system-ui,
+    "Hiragino Kaku Gothic ProN",
+    "Hiragino Sans",
+    Meiryo,
+    sans-serif;
+  background: white;
+  color: #24292e;
+  border: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.github.dark {
+  --header: #161b22;
+  --muted: #a3adb9;
+  --number: #9198a1;
+  --link: #58a6ff;
+  --keyword: #ff7b72;
+  --constant: #79c0ff;
+  --string: #a5d6ff;
+  --function: #d2a8ff;
+  background: #0d1117;
+  color: #e6edf3;
+}
+.github header {
+  position: relative;
+  padding: 8px 16px 8px 45px;
+  border-bottom: var(--border);
+  background: var(--header);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 15px;
+  word-break: break-all;
+}
+.github header::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  transform: translateY(-50%);
+  width: 21px;
+  height: 21px;
+  background: currentColor;
+  mask: url("./mark-github.svg?no-inline") center/contain no-repeat;
+}
+.github p {
+  margin: 0;
+}
+.github a {
+  color: var(--link);
+  text-decoration: none;
+  font-weight: 600;
+}
+.github a:hover {
+  text-decoration: underline;
+}
+.github > a {
+  display: block;
+  text-align: center;
+  padding: 26px 0;
+  font: 400 14.4px/21px system-ui;
+}
+.github pre {
+  display: flex;
+  margin: 0;
+  padding: 13px 26px;
+  max-height: 300px;
+  overflow: auto;
+  font: 13px/20px monospace;
+}
+.github .numbers {
+  user-select: none;
+  text-align: right;
+  color: var(--number);
+}
+.github code {
+  padding-left: 16px;
+  font-family:
+    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+.github :is(.hljs-keyword, .hljs-selector-tag, .hljs-doctag) {
+  color: var(--keyword);
+}
+.github
+  :is(.hljs-section, .hljs-attr, .hljs-number, .hljs-literal, .hljs-built_in, .hljs-attribute) {
+  color: var(--constant);
+}
+.github :is(.hljs-string, .hljs-regexp, .hljs-meta) {
+  color: var(--string);
+}
+.github :is(.hljs-title, .hljs-type) {
+  color: var(--function);
+}
+.github .hljs-comment {
+  color: var(--number);
+}

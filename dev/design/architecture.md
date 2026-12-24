@@ -26,3 +26,5 @@
 新規追加・形式変更では、[プライバシー設定の判断](../adr/0016-privacy.md)に従い公式の保護機能、送信先、既定値、制限、標準設定への戻し方を調べる。対応しない場合も[調査記録](../provider-privacy.md)に理由を残す。
 
 元 URL の表示指定は[ADR 0017](../adr/0017-provider-parameters.md)に従う。providers/parameters.ts の共通規則と各 Provider の固有変換で送信先を構築する。新規追加時は[判断表](../provider-parameters.md)に非採用の理由も記す。
+
+[GitHub](../adr/0020-github-files.md) は公開ファイルを子ページで読み、サイズを既存の ResizeObserver で通知する。ファイルの内容は textContent で設定し、既知の言語かつ選択部分が 32,768 文字（UTF-16 コード単位）以下の場合に色分けする。highlight.js の共通言語セットは拡張子を持つ短い抜粋で遅延読み込みする。Octicons のマークとライブラリのライセンスは public/THIRD-PARTY-NOTICES.txt に収録する。

@@ -467,3 +467,66 @@ for (const [id, url, expected] of [
     expect(new URLSearchParams(code.hash.slice(1)).get("url")).toBe(url);
   });
 }
+
+test("GitHub の範囲と単一行を公式ファイルの行番号で表示する", async ({ page }) => {
+  await page.route("https://raw.githubusercontent.com/**", (r) =>
+    r.fulfill({
+      headers: { "Access-Control-Allow-Origin": "*" },
+      body: "### Well hello there!\n\nThird line\n",
+    }),
+  );
+  await page.goto("./?sample=github");
+  const box = page.frameLocator("#preview iframe").locator(".github");
+  await expect(box.locator("p")).toHaveText("Lines 1 to 3 in main");
+  await expect(box).toHaveCSS("height", "133px");
+  await expect(box.locator("header")).toHaveCSS("line-height", "15px");
+  await expect(box.locator("code")).toHaveCSS("line-height", "20px");
+  await page.goto("./?sample=github-line");
+  await expect(box.locator("code")).toHaveText("Third line");
+  await expect(box.locator(".numbers")).toHaveText("3");
+});
+
+test("Gist はファイルのアンカーだけを選び、未一致なら全件を残す", async ({ page }) => {
+  const base = "https://gist.github.com/yyx990803/762ec427882a61be3e4affe02f8af555";
+  const requests: string[] = [];
+  await page.route(base + ".js*", async (route) => {
+    const src = new URL(route.request().url());
+    requests.push(src.search);
+    const names = src.searchParams.has("file") ? ["commits"] : ["commits", "counter", "grid"];
+    const html = names
+      .map(
+        (name) =>
+          '<div class="gist-file"><div class="file" id="file-' +
+          name +
+          '-vue"><span id="file-' +
+          name +
+          '-vue-L1">' +
+          name +
+          "</span></div></div>",
+      )
+      .join("");
+    await route.fulfill({
+      contentType: "text/javascript",
+      body: "document.write(" + JSON.stringify('<div class="gist">' + html + "</div>") + ")",
+    });
+  });
+  const files = page.frameLocator("#preview iframe").frameLocator("iframe").locator(".gist-file");
+  await page.goto("./");
+  async function preview(suffix: string) {
+    await page.locator("#url").fill(base + suffix);
+    await page.getByRole("button", { name: "Preview", exact: true }).click();
+    await expect(page.locator("#status")).toContainText("px");
+  }
+  await preview("#file-counter-vue");
+  await expect(files).toHaveText(["counter"]);
+  await preview("#file-missing");
+  await expect(files).toHaveText(["commits", "counter", "grid"]);
+  await preview("?file=commits.vue#file-counter-vue");
+  await expect(files).toHaveText(["commits"]);
+  await preview("#file-counter-vue-L1");
+  await expect(files).toHaveText(["commits", "counter", "grid"]);
+  await page.goto("./?sample=gist-counter");
+  await expect(page.locator("#url")).toHaveValue(base + "#file-counter-vue");
+  await expect(files).toHaveText(["counter"]);
+  expect(requests).toEqual(["", "", "?file=commits.vue", "", ""]);
+});

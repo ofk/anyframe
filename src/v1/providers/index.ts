@@ -1,3 +1,4 @@
+import { github } from "./github.ts";
 import { videoPosition } from "./parameters.ts";
 import { listen } from "./height.ts";
 import { frames } from "./frames.ts";
@@ -196,7 +197,7 @@ const gist: Provider = {
   example: "https://gist.github.com/octocat/6cad326836d38bd3a7ae",
   documentation:
     "https://docs.github.com/en/get-started/writing-on-github/editing-and-sharing-content-with-gists/creating-gists",
-  parameters: ["file"],
+  parameters: ["file", "#file-"],
   sizing: "content",
   match(url) {
     const id = /^\/[A-Za-z0-9-]{1,39}\/([\da-f]{20,40})$/i.exec(url.pathname)?.[1];
@@ -210,13 +211,16 @@ const gist: Provider = {
         const src = new URL(url.origin + url.pathname + ".js");
         if (file) src.searchParams.set("file", file);
         script.src = src.href;
+        const helper = document.createElement("script");
+        helper.src = "./gist.js";
+        if (!file && url.hash.startsWith("#file-")) helper.dataset["anchor"] = url.hash.slice(1);
         const frame = document.createElement("iframe");
         frame.title = "GitHub Gist";
         frame.setAttribute("sandbox", "allow-scripts allow-popups allow-popups-to-escape-sandbox");
         frame.srcdoc =
           '<!doctype html><base target="_blank"><style>.gist .gist-file:last-child{margin-bottom:0}</style><body style="margin:0;display:flow-root">' +
           script.outerHTML +
-          '<script src="./gist.js"></script>';
+          helper.outerHTML;
         return new Promise<void>((resolve) => {
           listen(frame, "null", signal, resolve);
           root.append(frame);
@@ -225,7 +229,7 @@ const gist: Provider = {
     };
   },
 };
-export const catalog: Provider[] = [youtube, vimeo, gist, x, ...extras, ...frames].sort(
+export const catalog: Provider[] = [youtube, vimeo, github, gist, x, ...extras, ...frames].sort(
   (a, b) => Number(!!a.embedOnly) - Number(!!b.embedOnly) || a.name.localeCompare(b.name, "en"),
 );
 export function select(opts: Options) {

@@ -95,3 +95,13 @@ Notion は別 origin の親で HTTP 429、Dailymotion は Forbidden、Lichess �
 2. 公式資料と公開例で指定の有無による違いを確認し、名称、単位、許容値、優先順、適用する形式を決める。追跡、秘密、個人情報、権限・保護の上書きは除く。未確認の効果を保証しない。
 3. 省略・正常・上限外・重複・競合・エンコードと無関係な値の混在をテストする。生成コードから元 URL が復元でき、内側の URL に許可した値だけが残ることを検証する。実ブラウザで最終 URL と表示を別々に確認し、未確認の操作を残す。
 4. 採用がなくても[全サービスの判断表](provider-parameters.md)に理由と確認先を記入する。公開マニフェスト、日英 README、テストを同期する。表の行と設定名は tests/docs.test.ts で照合する。
+
+### GitHub の公開テキスト
+
+2026-12-24、macOS の Chrome で [Zenn の例](https://zenn.dev/zenn/articles/markdown-guide#github)と比較した。Spoon-Knife の README.md の1〜3行目は幅708px、345pxとも高さ135px。非テキスト用の例では幅708pxで高さ122px。行番号と見出しの配置は[画面設計](design/interface.md)を参照。
+
+Chrome で公開例5件を幅680 → 480 → 340 → 280 → 680pxで確認した。初期値は135px。Hello-World の全文と Spoon-Knife の単一行は95px、3行の範囲は135px、タグ指定の長いファイルは375px。コミット指定の14行は355px、幅340・280pxでは見出しが折り返して370px、幅を戻すと355px。各幅で最小95px、中央値135px、最大375pxのため初期値を維持した。いずれも取得は1回。Chromium の通知でも全文・単一行・行範囲・コミット指定の初回高さと幅変更後の寸法を記録した。
+
+### Gist のファイル選択
+
+[複数ファイルの公開例](https://gist.github.com/yyx990803/762ec427882a61be3e4affe02f8af555#file-counter-vue)を Chrome で確認した。プレビュー幅を 500 → 346 → 500px と変更しても、アンカーと ?file=counter.vue はともに counter.vue だけを表示し、高さは 920px だった。未一致では4ファイルを残し、既存の高さ上限 4000px を適用した。?file=commits.vue とアンカーの併用では commits.vue のみを表示した。表示高は検証時の観測値で固定しない。
